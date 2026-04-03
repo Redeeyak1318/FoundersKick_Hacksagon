@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Outlet } from 'react-router-dom';
+import { useNavigate, useLocation, Outlet } from 'react-router-dom';
+
+const SIDEBAR_LINKS = [
+  { label: 'Explore', path: '/dashboard/explore', icon: '🔍' },
+  { label: 'My Startups', path: '/dashboard/my-startups', icon: '📦' },
+];
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [profile, setProfile] = useState(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem('userProfile');
@@ -26,12 +33,22 @@ const Dashboard = () => {
       <div className="fixed inset-0 dot-pattern opacity-20 pointer-events-none z-0" />
       <div className="scanline" />
 
+      {/* Navbar */}
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-black/60 backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
-        <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/dashboard')}>
-          <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
-            <div className="w-4 h-4 bg-red-600" />
+        <div className="flex items-center gap-4">
+          {/* Mobile sidebar toggle */}
+          <button
+            className="md:hidden font-mono text-white/50 hover:text-white transition-colors mr-2 cursor-pointer"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+          >
+            ☰
+          </button>
+          <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/dashboard')}>
+            <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
+              <div className="w-4 h-4 bg-red-600" />
+            </div>
+            <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
           </div>
-          <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
         </div>
         <div className="flex items-center gap-4">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
@@ -66,8 +83,71 @@ const Dashboard = () => {
         </div>
       </nav>
 
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
-      <div className="relative z-10 pt-20">
+      {/* Sidebar */}
+      <aside
+        className={`
+          fixed top-[73px] left-0 bottom-0 w-56 z-40
+          border-r border-white/5 bg-[#050505]/95 backdrop-blur-lg
+          flex flex-col py-8 px-4 gap-2
+          transition-transform duration-300
+          md:translate-x-0
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        `}
+      >
+        <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/20 mb-4 px-3">
+          Navigation
+        </p>
+
+        {SIDEBAR_LINKS.map((link) => {
+          const isActive = location.pathname === link.path;
+          return (
+            <button
+              key={link.path}
+              onClick={() => { navigate(link.path); setSidebarOpen(false); }}
+              className={`
+                flex items-center gap-3 px-3 py-2.5 rounded-xl font-mono text-[11px] tracking-wider uppercase
+                transition-all duration-200 cursor-pointer text-left w-full
+                ${isActive
+                  ? 'bg-red-600/10 border border-red-600/30 text-red-400 shadow-[0_0_16px_rgba(255,45,45,0.08)]'
+                  : 'border border-transparent text-white/35 hover:text-white/60 hover:bg-white/[0.03]'
+                }
+              `}
+            >
+              <span className="text-sm">{link.icon}</span>
+              <span>{link.label}</span>
+            </button>
+          );
+        })}
+
+        <div className="mt-auto">
+          <div className="h-px bg-white/5 mb-4" />
+          <button
+            onClick={() => { navigate('/dashboard'); setSidebarOpen(false); }}
+            className={`
+              flex items-center gap-3 px-3 py-2.5 rounded-xl font-mono text-[11px] tracking-wider uppercase
+              transition-all duration-200 cursor-pointer text-left w-full
+              ${location.pathname === '/dashboard'
+                ? 'text-red-400'
+                : 'text-white/25 hover:text-white/50'
+              }
+            `}
+          >
+            <span className="text-sm">🏠</span>
+            <span>Home</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="relative z-10 pt-20 md:pl-56">
         <Outlet context={{ profile }} />
       </div>
     </div>
