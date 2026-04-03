@@ -8,7 +8,6 @@ const DashboardHome = () => {
     <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
 
-        {/* Decorative accent */}
         <div className="w-16 h-16 border border-red-600/30 rounded-2xl flex items-center justify-center mb-8 glow-red">
           <div className="w-6 h-6 bg-red-600/60 rounded-lg" />
         </div>
@@ -26,7 +25,7 @@ const DashboardHome = () => {
 
         <div className="h-px w-48 bg-gradient-to-r from-transparent via-red-600/30 to-transparent mt-10" />
 
-        {/* Quick stats placeholder */}
+
         <div className="grid grid-cols-3 gap-8 mt-12">
           {[
             { label: 'Projects', value: '—' },

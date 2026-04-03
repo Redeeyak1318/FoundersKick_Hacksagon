@@ -37,7 +37,6 @@ const Dashboard = () => {
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
           <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase">Dashboard</span>
 
-          {/* Profile Icon */}
           <button
             onClick={() => navigate('/dashboard/profile')}
             className="w-9 h-9 rounded-full border-2 border-red-600/50 bg-red-600/10 flex items-center justify-center ml-2 hover:border-red-500 hover:shadow-[0_0_16px_rgba(255,45,45,0.3)] transition-all duration-300 cursor-pointer group"
