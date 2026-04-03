@@ -35,7 +35,7 @@ const MyStartups = () => {
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-      {/* Header */}
+
       <div className="mb-10">
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">Your Ventures</p>
         <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
@@ -44,7 +44,7 @@ const MyStartups = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
       </div>
 
-      {/* Tabs */}
+
       <div className="flex items-center gap-3 mb-8">
         {[
           { key: 'startups', label: 'My Startups', icon: '📦' },
@@ -73,7 +73,7 @@ const MyStartups = () => {
         ))}
       </div>
 
-      {/* Startups tab */}
+
       {activeTab === 'startups' && (
         <>
           {startups.length === 0 ? (
@@ -102,11 +102,11 @@ const MyStartups = () => {
         </>
       )}
 
-      {/* Requests tab */}
+
       {activeTab === 'requests' && (
         <div className="space-y-10">
 
-          {/* Received Requests */}
+
           <div>
             <div className="flex items-center gap-2 mb-5">
               <span className="text-sm">↓</span>
@@ -143,7 +143,7 @@ const MyStartups = () => {
             )}
           </div>
 
-          {/* Sent Requests */}
+
           <div>
             <div className="flex items-center gap-2 mb-5">
               <span className="text-sm">↑</span>
