@@ -33,10 +33,9 @@ const Dashboard = () => {
       <div className="fixed inset-0 dot-pattern opacity-20 pointer-events-none z-0" />
       <div className="scanline" />
 
-      {/* Navbar */}
+
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-black/60 backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
         <div className="flex items-center gap-4">
-          {/* Mobile sidebar toggle */}
           <button
             className="md:hidden font-mono text-white/50 hover:text-white transition-colors mr-2 cursor-pointer"
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -83,7 +82,7 @@ const Dashboard = () => {
         </div>
       </nav>
 
-      {/* Mobile sidebar overlay */}
+
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-30 md:hidden"
@@ -91,7 +90,6 @@ const Dashboard = () => {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed top-[73px] left-0 bottom-0 w-56 z-40
@@ -146,7 +144,7 @@ const Dashboard = () => {
         </div>
       </aside>
 
-      {/* Main Content */}
+
       <div className="relative z-10 pt-20 md:pl-56">
         <Outlet context={{ profile }} />
       </div>
