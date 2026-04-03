@@ -223,7 +223,34 @@ const StartupLaunch = () => {
               ← Back
             </button>
             <button
-              onClick={() => { }}
+              onClick={() => {
+                const startup = {
+                  id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+                  name: name.trim(),
+                  tagline: tagline.trim(),
+                  description: description.trim(),
+                  problem: problem.trim(),
+                  stage,
+                  reason: reason.trim(),
+                  market: market.trim(),
+                  solution: solution.trim(),
+                  isPublicSolution,
+                  contact: {
+                    email: email.trim(),
+                    phone: phone.trim(),
+                    instagram: instagram.trim(),
+                    linkedin: linkedin.trim(),
+                    facebook: facebook.trim(),
+                  },
+                  createdAt: new Date().toISOString(),
+                };
+
+                const existing = JSON.parse(localStorage.getItem('myStartups') || '[]');
+                existing.push(startup);
+                localStorage.setItem('myStartups', JSON.stringify(existing));
+
+                navigate('/dashboard');
+              }}
               className="font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_30px_rgba(255,45,45,0.2)]"
             >
               🚀 Launch Startup
