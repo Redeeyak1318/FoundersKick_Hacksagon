@@ -63,12 +63,12 @@ const ExploreNetwork = () => {
       createdAt: new Date().toISOString(),
     };
 
-    // Save to sent
+
     const sent = JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]');
     sent.push(request);
     localStorage.setItem('sentConnectionRequests', JSON.stringify(sent));
 
-    // Simulate received
+
     const received = JSON.parse(localStorage.getItem('receivedConnectionRequests') || '[]');
     received.push(request);
     localStorage.setItem('receivedConnectionRequests', JSON.stringify(received));
@@ -79,7 +79,7 @@ const ExploreNetwork = () => {
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-      {/* Header */}
+
       <div className="mb-10">
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
           Discover People
@@ -94,7 +94,7 @@ const ExploreNetwork = () => {
         {MOCK_USERS.length} people in the ecosystem
       </p>
 
-      {/* User grid */}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {MOCK_USERS.map((user) => {
           const alreadySent = connectedIds.has(user.id);
@@ -104,7 +104,7 @@ const ExploreNetwork = () => {
               key={user.id}
               className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group"
             >
-              {/* Top row */}
+
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bebas text-xl tracking-wide text-white group-hover:text-red-400 transition-colors truncate">
@@ -114,7 +114,7 @@ const ExploreNetwork = () => {
                     {user.username}
                   </p>
                 </div>
-                {/* Connect button */}
+
                 {alreadySent ? (
                   <span className="shrink-0 ml-3 font-mono text-[9px] tracking-widest uppercase text-green-400/60 border border-green-500/20 px-3 py-1.5 rounded-full">
                     ✓ Sent
@@ -129,12 +129,12 @@ const ExploreNetwork = () => {
                 )}
               </div>
 
-              {/* Role */}
+
               <p className="font-mono text-[11px] text-white/40 mb-3">
                 {user.role}
               </p>
 
-              {/* Skills */}
+
               <div className="flex flex-wrap gap-1.5">
                 {user.skills.map((skill) => (
                   <span

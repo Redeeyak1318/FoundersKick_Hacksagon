@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 
 const SIDEBAR_LINKS = [
-  { label: 'Explore', path: '/dashboard/explore', icon: '🔍' },
+  { label: 'Explore Startups', path: '/dashboard/explore', icon: '🔍' },
   { label: 'My Startups', path: '/dashboard/my-startups', icon: '📦' },
+  { label: 'Explore Network', path: '/dashboard/explore-network', icon: '🌐' },
+  { label: 'My Network', path: '/dashboard/my-network', icon: '🤝' },
 ];
 
 const Dashboard = () => {
