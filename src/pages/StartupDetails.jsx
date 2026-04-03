@@ -106,7 +106,7 @@ const StartupDetails = () => {
     const found = all.find((s) => s.id === id);
     setStartup(found || null);
 
-    // Check if already sent a request
+
     const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
     if (sent.some((r) => r.startupId === id)) {
       setJoinSent(true);
@@ -126,12 +126,12 @@ const StartupDetails = () => {
       createdAt: new Date().toISOString(),
     };
 
-    // Save to sent requests
+
     const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
     sent.push(request);
     localStorage.setItem('sentStartupRequests', JSON.stringify(sent));
 
-    // Simulate received — also store same request in received
+
     const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
     received.push(request);
     localStorage.setItem('receivedStartupRequests', JSON.stringify(received));
@@ -164,7 +164,7 @@ const StartupDetails = () => {
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-      {/* Back button */}
+
       <button
         onClick={() => navigate(-1)}
         className="font-mono text-[10px] text-white/30 hover:text-white/60 transition-colors uppercase tracking-widest mb-8 cursor-pointer"
@@ -172,7 +172,7 @@ const StartupDetails = () => {
         ← Back
       </button>
 
-      {/* Header */}
+
       <div className="mb-10">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
@@ -193,7 +193,7 @@ const StartupDetails = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-6" />
       </div>
 
-      {/* Details card */}
+
       <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">
 
         <DetailRow label="Description" value={startup.description} />
@@ -202,7 +202,7 @@ const StartupDetails = () => {
         <DetailRow label="Target Market" value={startup.market} />
         <DetailRow label="Reason" value={startup.reason} />
 
-        {/* Solution — visibility aware */}
+
         <div className="space-y-1.5">
           <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30">
             Solution
@@ -227,7 +227,7 @@ const StartupDetails = () => {
         </div>
       </div>
 
-      {/* Join + Metadata */}
+
       <div className="flex items-center justify-between mt-6 px-2">
         <div className="flex items-center gap-4">
           {startup.createdAt && (
@@ -242,7 +242,6 @@ const StartupDetails = () => {
           )}
         </div>
 
-        {/* Join button — only for non-owners */}
         {!isOwner && (
           joinSent ? (
             <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/60 border border-green-500/20 px-4 py-2 rounded-full">
@@ -259,7 +258,7 @@ const StartupDetails = () => {
         )}
       </div>
 
-      {/* Join Modal */}
+
       {showJoinModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
@@ -312,11 +311,10 @@ const StartupDetails = () => {
               <button
                 disabled={!joinRole.trim()}
                 onClick={handleJoinSubmit}
-                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${
-                  joinRole.trim()
+                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${joinRole.trim()
                     ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
                     : 'border border-white/10 text-white/20 cursor-not-allowed'
-                }`}
+                  }`}
               >
                 Send Request
               </button>
