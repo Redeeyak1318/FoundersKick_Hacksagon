@@ -8,6 +8,7 @@ import Profile from './pages/Profile';
 import StartupLaunch from './pages/StartupLaunch';
 import MyStartups from './pages/MyStartups';
 import ExploreStartups from './pages/ExploreStartups';
+import StartupDetails from './pages/StartupDetails';
 
 const App = () => {
   return (
@@ -20,6 +21,7 @@ const App = () => {
         <Route path="launch" element={<StartupLaunch />} />
         <Route path="my-startups" element={<MyStartups />} />
         <Route path="explore" element={<ExploreStartups />} />
+        <Route path="startup/:id" element={<StartupDetails />} />
       </Route>
     </Routes>
   );

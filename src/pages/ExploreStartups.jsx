@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import StartupCard from '../components/StartupCard';
 
 const MOCK_STARTUPS = [
@@ -65,6 +66,7 @@ const MOCK_STARTUPS = [
 ];
 
 const ExploreStartups = () => {
+  const navigate = useNavigate();
   const [startups, setStartups] = useState([]);
 
   useEffect(() => {
@@ -101,7 +103,7 @@ const ExploreStartups = () => {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {startups.map((startup) => (
-              <StartupCard key={startup.id} startup={startup} />
+              <StartupCard key={startup.id} startup={startup} onClick={() => navigate(`/dashboard/startup/${startup.id}`)} />
             ))}
           </div>
         </>

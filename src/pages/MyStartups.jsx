@@ -48,7 +48,7 @@ const MyStartups = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {startups.map((startup) => (
-            <StartupCard key={startup.id} startup={startup} />
+            <StartupCard key={startup.id} startup={startup} onClick={() => navigate(`/dashboard/startup/${startup.id}`)} />
           ))}
         </div>
       )}

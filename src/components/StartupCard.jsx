@@ -8,11 +8,14 @@ const STAGE_COLORS = {
   'Growth': 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10',
 };
 
-const StartupCard = ({ startup, showSolution = true }) => {
+const StartupCard = ({ startup, showSolution = true, onClick }) => {
   const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
 
   return (
-    <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 md:p-8 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group">
+    <div
+      onClick={onClick}
+      className={`border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 md:p-8 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group ${onClick ? 'cursor-pointer' : ''}`}
+    >
 
 
       <div className="flex items-start justify-between mb-4">
