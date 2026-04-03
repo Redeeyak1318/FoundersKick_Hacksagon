@@ -26,6 +26,37 @@ const MyStartups = () => {
     }
   }, []);
 
+  const handleAccept = (req) => {
+    // Remove from received requests
+    const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
+    setReceivedRequests(updatedReceived);
+    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+
+    // Add user to startup team
+    const currentStartups = JSON.parse(localStorage.getItem('myStartups') || '[]');
+    const updatedStartups = currentStartups.map((s) => {
+      if (s.id === req.startupId) {
+        const team = s.team || [];
+        team.push({
+          name: req.userName || 'Unknown',
+          role: req.requestedRole,
+          joinedAt: new Date().toISOString(),
+        });
+        return { ...s, team };
+      }
+      return s;
+    });
+    setStartups(updatedStartups);
+    localStorage.setItem('myStartups', JSON.stringify(updatedStartups));
+  };
+
+  const handleReject = (req) => {
+    // Remove from received requests
+    const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
+    setReceivedRequests(updatedReceived);
+    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+  };
+
   const STATUS_STYLE = {
     pending: 'border-amber-500/30 text-amber-400/70 bg-amber-500/10',
     accepted: 'border-green-500/30 text-green-400/70 bg-green-500/10',
@@ -44,7 +75,7 @@ const MyStartups = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
       </div>
 
-
+      {/* Tabs */}
       <div className="flex items-center gap-3 mb-8">
         {[
           { key: 'startups', label: 'My Startups', icon: '📦' },
@@ -93,9 +124,36 @@ const MyStartups = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-8">
               {startups.map((startup) => (
-                <StartupCard key={startup.id} startup={startup} onClick={() => navigate(`/dashboard/startup/${startup.id}`)} />
+                <div key={startup.id}>
+                  <StartupCard startup={startup} onClick={() => navigate(`/dashboard/startup/${startup.id}`)} />
+
+                  {/* Team members */}
+                  {startup.team && startup.team.length > 0 && (
+                    <div className="mt-3 ml-4 border-l-2 border-white/5 pl-4 space-y-2">
+                      <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25 mb-2">
+                        Team ({startup.team.length})
+                      </p>
+                      {startup.team.map((member, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-3 py-1.5"
+                        >
+                          <div className="w-6 h-6 rounded-full border border-green-500/30 bg-green-500/10 flex items-center justify-center shrink-0">
+                            <span className="font-mono text-[8px] text-green-400">
+                              {member.name ? member.name.charAt(0).toUpperCase() : '?'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-mono text-[11px] text-white/50">{member.name}</span>
+                            <span className="font-mono text-[9px] text-white/20 ml-2">• {member.role}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           )}
@@ -134,9 +192,20 @@ const MyStartups = () => {
                         Wants to join as <span className="text-red-400/60">{req.requestedRole}</span>
                       </p>
                     </div>
-                    <span className={`shrink-0 ml-4 px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${STATUS_STYLE[req.status] || STATUS_STYLE.pending}`}>
-                      {req.status}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0 ml-4">
+                      <button
+                        onClick={() => handleAccept(req)}
+                        className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all uppercase tracking-widest cursor-pointer"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        onClick={() => handleReject(req)}
+                        className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all uppercase tracking-widest cursor-pointer"
+                      >
+                        Reject
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
