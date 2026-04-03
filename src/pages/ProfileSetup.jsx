@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
 
-/* ── static data ───────────────────────────────────────────────── */
+
 
 const COUNTRIES = ['India', 'United States', 'United Kingdom', 'Canada', 'Australia', 'Germany', 'Singapore', 'UAE', 'Other'];
 
@@ -64,7 +64,6 @@ const HASHTAG_GROUPS = [
   },
 ];
 
-/* ── component ─────────────────────────────────────────────────── */
 
 const ProfileSetup = () => {
   const navigate = useNavigate();
@@ -89,7 +88,6 @@ const ProfileSetup = () => {
   // hashtags
   const [selectedHashtags, setSelectedHashtags] = useState([]);
 
-  /* ── handlers ────────────────────────────────────────────────── */
 
   const toggleSkill = (skill) => {
     setSelectedSkills((prev) =>
@@ -130,11 +128,11 @@ const ProfileSetup = () => {
     navigate('/dashboard');
   };
 
-  /* ── derived data ────────────────────────────────────────────── */
+
   const stateOptions = STATES_BY_COUNTRY[country] || [];
   const districtOptions = DISTRICTS_BY_STATE[state] || DISTRICTS_BY_STATE.Default || [];
 
-  /* ── shared input styles ─────────────────────────────────────── */
+
   const inputClass =
     'w-full bg-white/[0.04] border border-white/10 rounded-lg px-4 py-3 font-mono text-sm text-white placeholder-white/20 focus:outline-none focus:border-red-600/60 focus:ring-1 focus:ring-red-600/30 transition-all';
 
@@ -148,14 +146,14 @@ const ProfileSetup = () => {
     </div>
   );
 
-  /* ── render ──────────────────────────────────────────────────── */
+
   return (
     <div className="min-h-screen bg-[#050505] relative overflow-hidden">
-      {/* background effects */}
+
       <div className="fixed inset-0 dot-pattern opacity-20 pointer-events-none z-0" />
       <div className="scanline" />
 
-      {/* top bar */}
+
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-black/60 backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
         <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
@@ -169,7 +167,7 @@ const ProfileSetup = () => {
         </div>
       </nav>
 
-      {/* form */}
+
       <form onSubmit={handleSubmit} className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
         <div className="text-center mb-12">
           <h1 className="font-bebas text-5xl md:text-7xl tracking-tight mb-2">
@@ -180,7 +178,7 @@ const ProfileSetup = () => {
           </p>
         </div>
 
-        {/* ── 1. Basic Info ──────────────────────────────── */}
+
         <section className="mb-10">
           {sectionTitle('Basic Info', 'Your public identity')}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -220,7 +218,7 @@ const ProfileSetup = () => {
           </div>
         </section>
 
-        {/* ── 2. Address ─────────────────────────────────── */}
+
         <section className="mb-10">
           {sectionTitle('Location', 'Where are you based?')}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -263,7 +261,7 @@ const ProfileSetup = () => {
           </div>
         </section>
 
-        {/* ── 3. Role ────────────────────────────────────── */}
+
         <section className="mb-10">
           {sectionTitle('Your Role', 'What best describes you?')}
           <select
@@ -277,7 +275,7 @@ const ProfileSetup = () => {
           </select>
         </section>
 
-        {/* ── 4. Skills ──────────────────────────────────── */}
+
         <section className="mb-10">
           {sectionTitle('Skills', 'Select your strengths — or add your own')}
           <div className="flex flex-wrap gap-2 mb-4">
@@ -289,7 +287,7 @@ const ProfileSetup = () => {
                 onClick={() => toggleSkill(skill)}
               />
             ))}
-            {/* show custom skills that aren't in the default list */}
+
             {selectedSkills
               .filter((s) => !SKILL_OPTIONS.includes(s))
               .map((skill) => (
@@ -322,7 +320,7 @@ const ProfileSetup = () => {
           </div>
         </section>
 
-        {/* ── 5. Hashtags ────────────────────────────────── */}
+
         <section className="mb-12">
           {sectionTitle('Hashtags', `Select up to 5 tags that define you — ${selectedHashtags.length}/5 selected`)}
 
@@ -355,7 +353,7 @@ const ProfileSetup = () => {
           )}
         </section>
 
-        {/* ── Submit ──────────────────────────────────────── */}
+
         <div className="flex justify-center">
           <button
             type="submit"

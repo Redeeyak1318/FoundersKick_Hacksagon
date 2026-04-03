@@ -30,11 +30,11 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#050505] relative overflow-hidden">
-      {/* background */}
+
       <div className="fixed inset-0 dot-pattern opacity-20 pointer-events-none z-0" />
       <div className="scanline" />
 
-      {/* nav */}
+
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-black/60 backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
         <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
@@ -57,9 +57,9 @@ const Dashboard = () => {
         </div>
       </nav>
 
-      {/* content */}
+
       <div className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
-        {/* header */}
+
         <div className="mb-12">
           <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">Dashboard</p>
           <h1 className="font-bebas text-5xl md:text-7xl tracking-tight">
@@ -68,11 +68,11 @@ const Dashboard = () => {
           <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
         </div>
 
-        {/* profile card */}
+
         <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">
-          {/* identity */}
+
           <div className="flex items-start gap-6">
-            {/* avatar placeholder */}
+
             <div className="w-20 h-20 rounded-full border-2 border-red-600/40 bg-red-600/10 flex items-center justify-center shrink-0">
               <span className="font-bebas text-3xl text-red-500">
                 {profile.name ? profile.name.charAt(0).toUpperCase() : '?'}
@@ -87,10 +87,10 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* divider */}
+
           <div className="h-px bg-white/5" />
 
-          {/* details grid */}
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <InfoRow label="Role" value={profile.role} />
             <InfoRow label="Country" value={profile.country} />
@@ -98,10 +98,10 @@ const Dashboard = () => {
             <InfoRow label="District" value={profile.district} />
           </div>
 
-          {/* divider */}
+
           <div className="h-px bg-white/5" />
 
-          {/* skills */}
+
           {profile.skills && profile.skills.length > 0 && (
             <div>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30 mb-3">Skills</p>
@@ -113,7 +113,7 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* hashtags */}
+
           {profile.hashtags && profile.hashtags.length > 0 && (
             <div>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30 mb-3">Hashtags</p>
@@ -126,7 +126,7 @@ const Dashboard = () => {
           )}
         </div>
 
-        {/* edit button */}
+
         <div className="flex justify-center mt-10">
           <button
             onClick={() => navigate('/setup-profile')}
