@@ -64,15 +64,13 @@ const ExploreStartups = () => {
   const [startups, setStartups] = useState([]);
 
   useEffect(() => {
-    // In the future this will fetch from a backend API.
-    // For now, we combine mock data to simulate a global feed.
     setStartups(MOCK_STARTUPS);
   }, []);
 
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-      {/* Header */}
+
       <div className="mb-10">
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">Discover</p>
         <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
@@ -82,7 +80,7 @@ const ExploreStartups = () => {
       </div>
 
       {startups.length === 0 ? (
-        /* Empty State */
+
         <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
           <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
             <span className="text-2xl opacity-30">🔍</span>
