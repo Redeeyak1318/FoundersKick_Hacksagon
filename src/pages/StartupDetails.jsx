@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import Chip from '../components/Chip';
+
+const JOIN_ROLES = ['Co-Founder', 'Developer', 'Designer', 'Marketing', 'Sales'];
 
 const MOCK_STARTUPS = [
   {
@@ -92,13 +95,52 @@ const StartupDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [startup, setStartup] = useState(null);
+  const [showJoinModal, setShowJoinModal] = useState(false);
+  const [joinRole, setJoinRole] = useState('');
+  const [customJoinRole, setCustomJoinRole] = useState('');
+  const [joinSent, setJoinSent] = useState(false);
 
   useEffect(() => {
     const myStartups = JSON.parse(localStorage.getItem('myStartups') || '[]');
     const all = [...myStartups, ...MOCK_STARTUPS];
     const found = all.find((s) => s.id === id);
     setStartup(found || null);
+
+    // Check if already sent a request
+    const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
+    if (sent.some((r) => r.startupId === id)) {
+      setJoinSent(true);
+    }
   }, [id]);
+
+  const handleJoinSubmit = () => {
+    const role = joinRole.trim();
+    if (!role) return;
+
+    const request = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      startupId: startup.id,
+      startupName: startup.name,
+      requestedRole: role,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+
+    // Save to sent requests
+    const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
+    sent.push(request);
+    localStorage.setItem('sentStartupRequests', JSON.stringify(sent));
+
+    // Simulate received — also store same request in received
+    const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
+    received.push(request);
+    localStorage.setItem('receivedStartupRequests', JSON.stringify(received));
+
+    setJoinSent(true);
+    setShowJoinModal(false);
+    setJoinRole('');
+    setCustomJoinRole('');
+  };
 
   if (!startup) {
     return (
@@ -122,6 +164,7 @@ const StartupDetails = () => {
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
+      {/* Back button */}
       <button
         onClick={() => navigate(-1)}
         className="font-mono text-[10px] text-white/30 hover:text-white/60 transition-colors uppercase tracking-widest mb-8 cursor-pointer"
@@ -129,6 +172,7 @@ const StartupDetails = () => {
         ← Back
       </button>
 
+      {/* Header */}
       <div className="mb-10">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
@@ -149,6 +193,7 @@ const StartupDetails = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-6" />
       </div>
 
+      {/* Details card */}
       <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">
 
         <DetailRow label="Description" value={startup.description} />
@@ -157,6 +202,7 @@ const StartupDetails = () => {
         <DetailRow label="Target Market" value={startup.market} />
         <DetailRow label="Reason" value={startup.reason} />
 
+        {/* Solution — visibility aware */}
         <div className="space-y-1.5">
           <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30">
             Solution
@@ -181,18 +227,103 @@ const StartupDetails = () => {
         </div>
       </div>
 
+      {/* Join + Metadata */}
       <div className="flex items-center justify-between mt-6 px-2">
-        {startup.createdAt && (
-          <p className="font-mono text-[9px] text-white/15 tracking-wider">
-            Launched {new Date(startup.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-          </p>
-        )}
-        {isOwner && (
-          <span className="font-mono text-[9px] tracking-widest uppercase text-red-500/50 border border-red-500/20 px-3 py-1 rounded-full">
-            Your Startup
-          </span>
+        <div className="flex items-center gap-4">
+          {startup.createdAt && (
+            <p className="font-mono text-[9px] text-white/15 tracking-wider">
+              Launched {new Date(startup.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            </p>
+          )}
+          {isOwner && (
+            <span className="font-mono text-[9px] tracking-widest uppercase text-red-500/50 border border-red-500/20 px-3 py-1 rounded-full">
+              Your Startup
+            </span>
+          )}
+        </div>
+
+        {/* Join button — only for non-owners */}
+        {!isOwner && (
+          joinSent ? (
+            <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/60 border border-green-500/20 px-4 py-2 rounded-full">
+              ✓ Request Sent
+            </span>
+          ) : (
+            <button
+              onClick={() => setShowJoinModal(true)}
+              className="font-mono text-[10px] px-6 py-2.5 border border-red-600/50 rounded-full text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
+            >
+              🤝 Join Startup
+            </button>
+          )
         )}
       </div>
+
+      {/* Join Modal */}
+      {showJoinModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowJoinModal(false)}
+          />
+          <div className="relative z-10 w-full max-w-md border border-white/10 rounded-2xl bg-[#0a0a0a] p-8 space-y-6 animate-fade-in">
+
+            <div>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-red-500/70 mb-1">
+                Join Request
+              </p>
+              <h2 className="font-bebas text-3xl tracking-tight">
+                JOIN {startup.name.toUpperCase()}
+              </h2>
+            </div>
+
+            <div className="h-px bg-white/5" />
+
+            <div className="space-y-3">
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
+                Select Role <span className="text-red-500 ml-1">*</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {JOIN_ROLES.map((r) => (
+                  <Chip
+                    key={r}
+                    label={r}
+                    selected={joinRole === r}
+                    onClick={() => { setJoinRole(r); setCustomJoinRole(''); }}
+                  />
+                ))}
+              </div>
+              <input
+                type="text"
+                value={customJoinRole}
+                onChange={(e) => { setCustomJoinRole(e.target.value); setJoinRole(e.target.value); }}
+                placeholder="Or type a custom role..."
+                className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all duration-300"
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <button
+                onClick={() => setShowJoinModal(false)}
+                className="font-mono text-[10px] px-5 py-2.5 border border-white/10 rounded-full text-white/40 hover:border-white/20 hover:text-white/60 transition-all uppercase tracking-widest cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={!joinRole.trim()}
+                onClick={handleJoinSubmit}
+                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${
+                  joinRole.trim()
+                    ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
+                    : 'border border-white/10 text-white/20 cursor-not-allowed'
+                }`}
+              >
+                Send Request
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
