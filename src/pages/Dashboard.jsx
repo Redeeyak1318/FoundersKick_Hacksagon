@@ -38,6 +38,13 @@ const Dashboard = () => {
           <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase">Dashboard</span>
 
           <button
+            onClick={() => navigate('/dashboard/launch')}
+            className="font-mono text-[10px] px-4 py-2 border border-red-600/30 text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest rounded-full"
+          >
+            🚀 Launch
+          </button>
+
+          <button
             onClick={() => navigate('/dashboard/profile')}
             className="w-9 h-9 rounded-full border-2 border-red-600/50 bg-red-600/10 flex items-center justify-center ml-2 hover:border-red-500 hover:shadow-[0_0_16px_rgba(255,45,45,0.3)] transition-all duration-300 cursor-pointer group"
             title="View Profile"

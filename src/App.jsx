@@ -5,6 +5,7 @@ import ProfileSetup from './pages/ProfileSetup';
 import Dashboard from './pages/Dashboard';
 import DashboardHome from './pages/DashboardHome';
 import Profile from './pages/Profile';
+import StartupLaunch from './pages/StartupLaunch';
 
 const App = () => {
   return (
@@ -14,6 +15,7 @@ const App = () => {
       <Route path="/dashboard" element={<Dashboard />}>
         <Route index element={<DashboardHome />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="launch" element={<StartupLaunch />} />
       </Route>
     </Routes>
   );
