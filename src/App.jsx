@@ -10,6 +10,7 @@ import MyStartups from './pages/MyStartups';
 import ExploreStartups from './pages/ExploreStartups';
 import StartupDetails from './pages/StartupDetails';
 import ExploreNetwork from './pages/ExploreNetwork';
+import MyNetwork from './pages/MyNetwork';
 
 const App = () => {
   return (
@@ -24,6 +25,7 @@ const App = () => {
         <Route path="explore" element={<ExploreStartups />} />
         <Route path="startup/:id" element={<StartupDetails />} />
         <Route path="explore-network" element={<ExploreNetwork />} />
+        <Route path="my-network" element={<MyNetwork />} />
       </Route>
     </Routes>
   );
