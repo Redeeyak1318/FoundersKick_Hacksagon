@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import FormTextarea from '../components/FormTextarea';
 import FormSelect from '../components/FormSelect';
+import VisibilityToggle from '../components/VisibilityToggle';
 
 const STAGES = ['Idea', 'Validation', 'MVP', 'Early Traction', 'Growth'];
 
@@ -33,7 +34,7 @@ const StartupLaunch = () => {
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-      {/* Header */}
+
       <div className="mb-10">
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
           New Venture
@@ -44,7 +45,7 @@ const StartupLaunch = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
       </div>
 
-      {/* Step Indicator */}
+
       <div className="flex items-center gap-4 mb-10">
         {[1, 2].map((step) => (
           <button
@@ -58,9 +59,8 @@ const StartupLaunch = () => {
               }
             `}
           >
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono border ${
-              section === step ? 'border-red-600 text-red-400' : 'border-white/20 text-white/30'
-            }`}>
+            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono border ${section === step ? 'border-red-600 text-red-400' : 'border-white/20 text-white/30'
+              }`}>
               {step}
             </span>
             <span className="font-mono text-[10px] tracking-widest uppercase">
@@ -70,7 +70,7 @@ const StartupLaunch = () => {
         ))}
       </div>
 
-      {/* Section 1: Startup Details */}
+
       {section === 1 && (
         <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
           <FormInput
@@ -148,10 +148,10 @@ const StartupLaunch = () => {
         </div>
       )}
 
-      {/* Section 2: Solution + Contact */}
+
       {section === 2 && (
         <div className="space-y-8">
-          {/* Solution Card */}
+
           <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
             <div className="flex items-center justify-between mb-2">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">Solution</p>
@@ -164,35 +164,13 @@ const StartupLaunch = () => {
               placeholder="Describe how you plan to solve the problem..."
               rows={5}
             />
-
-            {/* Visibility Toggle — placeholder, will be enhanced in next commit */}
-            <div className="flex items-center gap-4">
-              <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
-                Solution Visibility
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsPublicSolution(!isPublicSolution)}
-                className={`
-                  relative inline-flex items-center gap-2 px-4 py-2 rounded-full border font-mono text-[10px] tracking-widest uppercase transition-all duration-300 cursor-pointer
-                  ${isPublicSolution
-                    ? 'border-green-500/50 bg-green-500/10 text-green-400'
-                    : 'border-amber-500/50 bg-amber-500/10 text-amber-400'
-                  }
-                `}
-              >
-                {isPublicSolution ? '🌐 Public' : '🔒 Private'}
-              </button>
-            </div>
-            <p className="font-mono text-[9px] text-white/20">
-              {isPublicSolution
-                ? 'Your solution will be visible to everyone in listings.'
-                : 'Your solution will be hidden from public listings.'
-              }
-            </p>
+            <VisibilityToggle
+              isPublic={isPublicSolution}
+              onToggle={() => setIsPublicSolution(!isPublicSolution)}
+            />
           </div>
 
-          {/* Contact Card */}
+
           <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
             <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 mb-2">Contact Details</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -236,7 +214,7 @@ const StartupLaunch = () => {
             </div>
           </div>
 
-          {/* Actions */}
+
           <div className="flex items-center justify-between pt-4">
             <button
               onClick={() => setSection(1)}
@@ -245,7 +223,7 @@ const StartupLaunch = () => {
               ← Back
             </button>
             <button
-              onClick={() => {/* submission logic in later commit */}}
+              onClick={() => { }}
               className="font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_30px_rgba(255,45,45,0.2)]"
             >
               🚀 Launch Startup
