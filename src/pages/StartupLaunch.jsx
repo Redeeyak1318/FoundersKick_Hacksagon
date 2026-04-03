@@ -4,8 +4,10 @@ import FormInput from '../components/FormInput';
 import FormTextarea from '../components/FormTextarea';
 import FormSelect from '../components/FormSelect';
 import VisibilityToggle from '../components/VisibilityToggle';
+import Chip from '../components/Chip';
 
 const STAGES = ['Idea', 'Validation', 'MVP', 'Early Traction', 'Growth'];
+const ROLES = ['Founder', 'Co-Founder', 'Owner', 'Developer', 'Designer', 'Marketer'];
 
 const StartupLaunch = () => {
   const navigate = useNavigate();
@@ -19,6 +21,8 @@ const StartupLaunch = () => {
   const [stage, setStage] = useState('');
   const [reason, setReason] = useState('');
   const [market, setMarket] = useState('');
+  const [role, setRole] = useState('');
+  const [customRole, setCustomRole] = useState('');
 
   // Section 2 — Solution + Contact
   const [solution, setSolution] = useState('');
@@ -29,7 +33,7 @@ const StartupLaunch = () => {
   const [linkedin, setLinkedin] = useState('');
   const [facebook, setFacebook] = useState('');
 
-  const canProceed = name.trim() && tagline.trim() && description.trim() && problem.trim() && stage;
+  const canProceed = name.trim() && tagline.trim() && description.trim() && problem.trim() && stage && role.trim();
 
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
@@ -129,6 +133,32 @@ const StartupLaunch = () => {
             onChange={(e) => setMarket(e.target.value)}
             placeholder="e.g. Gen-Z remote workers, SaaS startups"
           />
+
+          {/* Role Selector */}
+          <div className="flex flex-col gap-3">
+            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
+              Your Role <span className="text-red-500 ml-1">*</span>
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {ROLES.map((r) => (
+                <Chip
+                  key={r}
+                  label={r}
+                  selected={role === r}
+                  onClick={() => { setRole(r); setCustomRole(''); }}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-3 mt-1">
+              <input
+                type="text"
+                value={customRole}
+                onChange={(e) => { setCustomRole(e.target.value); setRole(e.target.value); }}
+                placeholder="Or type a custom role..."
+                className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all duration-300"
+              />
+            </div>
+          </div>
 
           <div className="flex justify-end pt-4">
             <button
@@ -231,6 +261,7 @@ const StartupLaunch = () => {
                   description: description.trim(),
                   problem: problem.trim(),
                   stage,
+                  role: role.trim(),
                   reason: reason.trim(),
                   market: market.trim(),
                   solution: solution.trim(),
