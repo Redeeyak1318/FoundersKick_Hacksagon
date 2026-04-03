@@ -11,6 +11,7 @@ import ExploreStartups from './pages/ExploreStartups';
 import StartupDetails from './pages/StartupDetails';
 import ExploreNetwork from './pages/ExploreNetwork';
 import MyNetwork from './pages/MyNetwork';
+import ProfileDetails from './pages/ProfileDetails';
 
 const App = () => {
   return (
@@ -20,6 +21,7 @@ const App = () => {
       <Route path="/dashboard" element={<Dashboard />}>
         <Route index element={<DashboardHome />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="profile/:id" element={<ProfileDetails />} />
         <Route path="launch" element={<StartupLaunch />} />
         <Route path="my-startups" element={<MyStartups />} />
         <Route path="explore" element={<ExploreStartups />} />

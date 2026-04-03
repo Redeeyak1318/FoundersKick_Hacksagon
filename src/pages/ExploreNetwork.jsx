@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const MOCK_USERS = [
   {
@@ -46,12 +47,14 @@ const MOCK_USERS = [
 ];
 
 const ExploreNetwork = () => {
+  const navigate = useNavigate();
   const [connectedIds, setConnectedIds] = useState(() => {
     const sent = JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]');
     return new Set(sent.map((r) => r.userId));
   });
 
-  const handleConnect = (user) => {
+  const handleConnect = (e, user) => {
+    e.stopPropagation();
     if (connectedIds.has(user.id)) return;
 
     const request = {
@@ -63,11 +66,9 @@ const ExploreNetwork = () => {
       createdAt: new Date().toISOString(),
     };
 
-
     const sent = JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]');
     sent.push(request);
     localStorage.setItem('sentConnectionRequests', JSON.stringify(sent));
-
 
     const received = JSON.parse(localStorage.getItem('receivedConnectionRequests') || '[]');
     received.push(request);
@@ -102,7 +103,8 @@ const ExploreNetwork = () => {
           return (
             <div
               key={user.id}
-              className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group"
+              onClick={() => navigate(`/dashboard/profile/${user.id}`)}
+              className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group cursor-pointer"
             >
 
               <div className="flex items-start justify-between mb-3">
@@ -121,7 +123,7 @@ const ExploreNetwork = () => {
                   </span>
                 ) : (
                   <button
-                    onClick={() => handleConnect(user)}
+                    onClick={(e) => handleConnect(e, user)}
                     className="shrink-0 ml-3 font-mono text-[9px] px-4 py-1.5 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_12px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
                   >
                     Connect
