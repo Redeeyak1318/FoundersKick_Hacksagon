@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { searchProfiles } from '../backend/services/profileService';
@@ -64,7 +64,7 @@ const SearchBar = () => {
   const hasSearch = query.trim().length > 0;
   const isSearchActive = hasSearch || hasActiveFilters;
 
-  // ── Perform Supabase search (debounced) ────────────────────────────
+  // â”€â”€ Perform Supabase search (debounced) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const performSearch = useCallback(async (q, f) => {
     const hasQuery = q.trim().length > 0;
     const hasFilters = !!(f.state || f.district || f.stage);
@@ -120,7 +120,7 @@ const SearchBar = () => {
     }
   }, [filters, hasActiveFilters]);
 
-  // Click outside — closes dropdown and filter panel
+  // Click outside â€” closes dropdown and filter panel
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
@@ -150,7 +150,7 @@ const SearchBar = () => {
     setShowResults(true);
   };
 
-  // ── Navigate to full-page results on Enter ─────────────────────────
+  // â”€â”€ Navigate to full-page results on Enter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -159,7 +159,7 @@ const SearchBar = () => {
   };
 
   const navigateToFullResults = () => {
-    // Build URL with ALL active params — text + filter popup values
+    // Build URL with ALL active params â€” text + filter popup values
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
     if (filters.state) params.set('state', filters.state);
@@ -186,16 +186,11 @@ const SearchBar = () => {
     inputRef.current?.focus();
   };
 
-  // FIXED: Don't collapse when filter panel is open — prevents blur from
-  // killing the search bar when user clicks filter chips
+  // FIXED: Don't collapse when filter panel is open
   const handleBlur = (e) => {
-    // If focus is moving to another element inside the container, don't collapse
     if (containerRef.current?.contains(e.relatedTarget)) return;
-    // If filter panel is open, don't collapse
     if (showFilters) return;
-    // If there are active filters or query, don't collapse
     if (query || hasActiveFilters) return;
-    // Otherwise allow collapse on next tick (gives click handlers time to fire)
     setTimeout(() => {
       if (!showFilters && !query && !hasActiveFilters) {
         setExpanded(false);
@@ -219,10 +214,14 @@ const SearchBar = () => {
             flex items-center overflow-hidden rounded-full border
             transition-all duration-300 ease-in-out
             ${expanded
-              ? 'w-[280px] border-white/15 bg-white/[0.04] shadow-[0_0_20px_rgba(255,45,45,0.06)]'
-              : 'w-9 h-9 border-white/10 hover:border-white/20 bg-white/[0.02] cursor-pointer'
+              ? 'w-[280px] shadow-[0_0_20px_rgba(var(--accent-red-rgb),0.06)]'
+              : 'w-9 h-9 cursor-pointer'
             }
           `}
+          style={{
+            borderColor: expanded ? 'var(--border-active)' : 'var(--border-primary)',
+            backgroundColor: expanded ? 'var(--bg-surface)' : 'var(--bg-surface)',
+          }}
           onClick={!expanded ? handleExpand : undefined}
         >
 
@@ -235,7 +234,8 @@ const SearchBar = () => {
             title="Search"
           >
             <svg
-              className={`w-4 h-4 transition-colors duration-200 ${expanded ? 'text-red-400' : 'text-white/40 hover:text-white/60'}`}
+              className={`w-4 h-4 transition-colors duration-200 ${expanded ? 'text-red-400' : ''}`}
+              style={!expanded ? { color: 'var(--text-muted)' } : undefined}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -254,7 +254,10 @@ const SearchBar = () => {
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
               placeholder="Search users or startups..."
-              className="flex-1 bg-transparent border-none outline-none font-mono text-[11px] text-white/80 placeholder:text-white/20 pr-2 py-2 tracking-wider"
+              className="flex-1 bg-transparent border-none outline-none font-mono text-[11px] pr-2 py-2 tracking-wider"
+              style={{
+                color: 'var(--text-secondary)',
+              }}
             />
           )}
 
@@ -264,7 +267,8 @@ const SearchBar = () => {
                 <button
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleClear}
-                  className="w-5 h-5 flex items-center justify-center text-white/30 hover:text-white/60 transition-colors cursor-pointer"
+                  className="w-5 h-5 flex items-center justify-center transition-colors cursor-pointer"
+                  style={{ color: 'var(--text-muted)' }}
                   title="Clear"
                 >
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -279,9 +283,10 @@ const SearchBar = () => {
                   w-6 h-6 flex items-center justify-center rounded-full transition-all cursor-pointer
                   ${showFilters || hasActiveFilters
                     ? 'bg-red-600/20 text-red-400'
-                    : 'text-white/30 hover:text-white/50'
+                    : ''
                   }
                 `}
+                style={!(showFilters || hasActiveFilters) ? { color: 'var(--text-muted)' } : undefined}
                 title="Filters"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -298,20 +303,20 @@ const SearchBar = () => {
         <div className="absolute top-full left-0 right-0 mt-1.5 flex flex-wrap gap-1.5 z-[60]">
           {filters.state && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600/10 border border-red-600/20 font-mono text-[9px] text-red-400/80 tracking-wider uppercase">
-              📍 {filters.state}
-              <button onClick={() => removeFilter('state')} className="ml-0.5 hover:text-red-300 cursor-pointer">×</button>
+              ðŸ“ {filters.state}
+              <button onClick={() => removeFilter('state')} className="ml-0.5 hover:text-red-300 cursor-pointer">Ã—</button>
             </span>
           )}
           {filters.district && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600/10 border border-blue-600/20 font-mono text-[9px] text-blue-400/80 tracking-wider uppercase">
-              🏘 {filters.district}
-              <button onClick={() => removeFilter('district')} className="ml-0.5 hover:text-blue-300 cursor-pointer">×</button>
+              ðŸ˜ {filters.district}
+              <button onClick={() => removeFilter('district')} className="ml-0.5 hover:text-blue-300 cursor-pointer">Ã—</button>
             </span>
           )}
           {filters.stage && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/10 border border-purple-600/20 font-mono text-[9px] text-purple-400/80 tracking-wider uppercase">
-              🚀 {filters.stage}
-              <button onClick={() => removeFilter('stage')} className="ml-0.5 hover:text-purple-300 cursor-pointer">×</button>
+              ðŸš€ {filters.stage}
+              <button onClick={() => removeFilter('stage')} className="ml-0.5 hover:text-purple-300 cursor-pointer">Ã—</button>
             </span>
           )}
         </div>
@@ -337,10 +342,14 @@ const SearchBar = () => {
             className={`mt-2 w-[300px] py-2.5 rounded-xl border font-mono text-[10px] tracking-widest uppercase transition-all duration-300 cursor-pointer ${
               isSearchActive
                 ? 'border-red-600/50 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)]'
-                : 'border-white/10 text-white/20 cursor-not-allowed'
+                : 'cursor-not-allowed'
             }`}
+            style={!isSearchActive ? {
+              borderColor: 'var(--border-primary)',
+              color: 'var(--text-ghost)',
+            } : undefined}
           >
-            🔍 Search with Filters
+            ðŸ” Search with Filters
           </button>
         </div>
       )}
@@ -349,11 +358,16 @@ const SearchBar = () => {
       {expanded && showResults && isSearchActive && !showFilters && (
         <div
           className={`
-            absolute top-full left-0 right-0 z-[59] border border-white/10 rounded-xl
-            bg-[#0a0a0a]/95 backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.6)]
+            absolute top-full left-0 right-0 z-[59] rounded-xl
+            backdrop-blur-xl
             max-h-[360px] overflow-y-auto custom-scroll
             ${hasActiveFilters ? 'mt-10' : 'mt-2'}
           `}
+          style={{
+            backgroundColor: 'var(--bg-dropdown)',
+            border: '1px solid var(--border-primary)',
+            boxShadow: 'var(--shadow-elevated)',
+          }}
           onMouseDown={(e) => e.preventDefault()}
         >
           {searching ? (
@@ -361,16 +375,16 @@ const SearchBar = () => {
               <div className="w-5 h-5 border border-red-600/40 flex items-center justify-center animate-pulse">
                 <div className="w-2.5 h-2.5 bg-red-600/60" />
               </div>
-              <span className="ml-3 font-mono text-[10px] text-white/25 tracking-wider">Searching...</span>
+              <span className="ml-3 font-mono text-[10px] tracking-wider" style={{ color: 'var(--text-faint)' }}>Searching...</span>
             </div>
           ) : !hasResults ? (
             <div className="flex flex-col items-center justify-center py-10">
-              <div className="w-10 h-10 border border-white/10 rounded-xl flex items-center justify-center mb-3">
-                <span className="text-lg opacity-20">🔍</span>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ border: '1px solid var(--border-primary)' }}>
+                <span className="text-lg opacity-20">ðŸ”</span>
               </div>
-              <p className="font-mono text-[11px] text-white/25 tracking-wider">No results found</p>
+              <p className="font-mono text-[11px] tracking-wider" style={{ color: 'var(--text-faint)' }}>No results found</p>
               {hasActiveFilters && (
-                <p className="font-mono text-[9px] text-white/15 mt-1">Try adjusting your filters</p>
+                <p className="font-mono text-[9px] mt-1" style={{ color: 'var(--text-ghost)' }}>Try adjusting your filters</p>
               )}
             </div>
           ) : (
@@ -380,9 +394,9 @@ const SearchBar = () => {
               {searchUsers.length > 0 && (
                 <div>
                   <div className="px-4 py-2 flex items-center gap-2">
-                    <span className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/20">Users</span>
-                    <span className="font-mono text-[8px] text-white/15">{searchUsers.length}</span>
-                    <div className="flex-1 h-px bg-white/5" />
+                    <span className="font-mono text-[8px] tracking-[0.4em] uppercase" style={{ color: 'var(--text-ghost)' }}>Users</span>
+                    <span className="font-mono text-[8px]" style={{ color: 'var(--text-ghost)' }}>{searchUsers.length}</span>
+                    <div className="flex-1 h-px" style={{ backgroundColor: 'var(--border-secondary)' }} />
                   </div>
                   {searchUsers.slice(0, 5).map((user) => (
                     <button
@@ -393,13 +407,15 @@ const SearchBar = () => {
                         setShowResults(false);
                         setQuery('');
                       }}
-                      className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-white/[0.03] transition-colors cursor-pointer text-left group"
+                      className="w-full px-4 py-2.5 flex items-center gap-3 transition-colors cursor-pointer text-left group"
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
                       <div className="w-7 h-7 rounded-full border border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
                         <span className="font-bebas text-[10px] text-red-400">{(user.name || '?').charAt(0)}</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-mono text-[11px] text-white/70 group-hover:text-white/90 truncate transition-colors">
+                        <p className="font-mono text-[11px] truncate transition-colors" style={{ color: 'var(--text-tertiary)' }}>
                           <HighlightText text={user.name} query={query} />
                         </p>
                         <p className="font-mono text-[9px] text-red-400/40 truncate">
@@ -411,7 +427,7 @@ const SearchBar = () => {
                         return score > 0 ? <MatchBadge score={score} /> : null;
                       })()}
                       {user.state && (
-                        <span className="font-mono text-[8px] text-white/15 uppercase tracking-wider shrink-0">
+                        <span className="font-mono text-[8px] uppercase tracking-wider shrink-0" style={{ color: 'var(--text-ghost)' }}>
                           {user.state}
                         </span>
                       )}
@@ -424,9 +440,9 @@ const SearchBar = () => {
               {searchStartupsData.length > 0 && (
                 <div>
                   <div className="px-4 py-2 flex items-center gap-2">
-                    <span className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/20">Startups</span>
-                    <span className="font-mono text-[8px] text-white/15">{searchStartupsData.length}</span>
-                    <div className="flex-1 h-px bg-white/5" />
+                    <span className="font-mono text-[8px] tracking-[0.4em] uppercase" style={{ color: 'var(--text-ghost)' }}>Startups</span>
+                    <span className="font-mono text-[8px]" style={{ color: 'var(--text-ghost)' }}>{searchStartupsData.length}</span>
+                    <div className="flex-1 h-px" style={{ backgroundColor: 'var(--border-secondary)' }} />
                   </div>
                   {searchStartupsData.slice(0, 5).map((startup) => (
                     <button
@@ -437,22 +453,24 @@ const SearchBar = () => {
                         setShowResults(false);
                         setQuery('');
                       }}
-                      className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-white/[0.03] transition-colors cursor-pointer text-left group"
+                      className="w-full px-4 py-2.5 flex items-center gap-3 transition-colors cursor-pointer text-left group"
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
-                      <div className="w-7 h-7 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center shrink-0">
-                        <span className="text-[11px]">🚀</span>
+                      <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ border: '1px solid var(--border-primary)', backgroundColor: 'var(--bg-surface)' }}>
+                        <span className="text-[11px]">ðŸš€</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-mono text-[11px] text-white/70 group-hover:text-white/90 truncate transition-colors">
+                        <p className="font-mono text-[11px] truncate transition-colors" style={{ color: 'var(--text-tertiary)' }}>
                           <HighlightText text={startup.name} query={query} />
                         </p>
-                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={startup.tagline || ''} query={query} /></p>
+                        <p className="font-mono text-[9px] truncate" style={{ color: 'var(--text-faint)' }}><HighlightText text={startup.tagline || ''} query={query} /></p>
                       </div>
                       {(() => {
                         const score = currentUser ? calculateStartupMatchScore(currentUser, startup) : 0;
                         return score > 0 ? <MatchBadge score={score} /> : null;
                       })()}
-                      <span className={`shrink-0 font-mono text-[8px] px-2 py-0.5 rounded-full border tracking-wider uppercase ${STAGE_COLORS[startup.stage] || 'text-white/30 border-white/10'}`}>
+                      <span className={`shrink-0 font-mono text-[8px] px-2 py-0.5 rounded-full border tracking-wider uppercase ${STAGE_COLORS[startup.stage] || 'text-[var(--text-muted)] border-[var(--border-primary)]'}`}>
                         {startup.stage}
                       </span>
                     </button>
@@ -461,12 +479,12 @@ const SearchBar = () => {
               )}
 
               {/* "View all" link to full-page results */}
-              <div className="px-4 pt-2 pb-3 border-t border-white/5 mt-2">
+              <div className="px-4 pt-2 pb-3 mt-2" style={{ borderTop: '1px solid var(--border-secondary)' }}>
                 <button
                   onClick={navigateToFullResults}
                   className="w-full text-center font-mono text-[10px] text-red-400/70 hover:text-red-400 tracking-widest uppercase py-2 transition-colors cursor-pointer"
                 >
-                  View All Results →
+                  View All Results â†’
                 </button>
               </div>
             </div>

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
+import ThemeToggle from '../components/ThemeToggle';
 import AIModeToggle from '../components/AIModeToggle';
 import { useAuth } from '../backend/auth/AuthContext';
 
 const SIDEBAR_LINKS = [
+  { label: 'Dashboard', path: '/dashboard', icon: '🏠', exact: true },
   { label: 'Explore Startups', path: '/dashboard/explore', icon: '🔍' },
   { label: 'My Startups', path: '/dashboard/my-startups', icon: '📦' },
   { label: 'Explore Network', path: '/dashboard/explore-network', icon: '🌐' },
@@ -35,16 +37,23 @@ const Dashboard = () => {
   if (!profile) return null;
 
   return (
-    <div className="min-h-screen bg-[#050505] relative overflow-hidden">
+    <div className="min-h-screen relative overflow-hidden" style={{ backgroundColor: 'var(--bg-primary)' }}>
 
       <div className="fixed inset-0 dot-pattern opacity-20 pointer-events-none z-0" />
       <div className="scanline" />
 
 
-      <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-black/60 backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
+      <nav
+        className="fixed top-0 w-full z-50 px-6 py-4 md:px-12 flex justify-between items-center backdrop-blur-md"
+        style={{
+          backgroundColor: 'var(--bg-nav)',
+          borderBottom: '1px solid var(--border-secondary)',
+        }}
+      >
         <div className="flex items-center gap-4">
           <button
-            className="md:hidden font-mono text-white/50 hover:text-white transition-colors mr-2 cursor-pointer"
+            className="md:hidden font-mono hover:opacity-80 transition-colors mr-2 cursor-pointer"
+            style={{ color: 'var(--text-muted)' }}
             onClick={() => setSidebarOpen(!sidebarOpen)}
           >
             ☰
@@ -53,12 +62,12 @@ const Dashboard = () => {
             <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
               <div className="w-4 h-4 bg-red-600" />
             </div>
-            <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
+            <span className="font-bebas text-2xl tracking-widest" style={{ color: 'var(--text-primary)' }}>FOUNDERSKICK</span>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-          <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase hidden sm:inline">Dashboard</span>
+          <span className="font-mono text-[9px] tracking-tighter uppercase hidden sm:inline" style={{ color: 'var(--text-ghost)' }}>Dashboard</span>
 
           {aiMode && (
             <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-600/30 bg-red-600/[0.07] font-mono text-[9px] tracking-wider uppercase text-red-400/80 animate-pulse shadow-[0_0_16px_rgba(255,45,45,0.1)]">
@@ -68,6 +77,8 @@ const Dashboard = () => {
           )}
 
           <SearchBar />
+
+          <ThemeToggle />
 
           <button
             onClick={() => navigate('/dashboard/launch')}
@@ -91,7 +102,19 @@ const Dashboard = () => {
               await signOut();
               navigate('/', { replace: true });
             }}
-            className="font-mono text-[10px] px-4 py-2 border border-white/10 hover:border-red-600/60 hover:text-red-400 transition-all uppercase tracking-widest"
+            className="font-mono text-[10px] px-4 py-2 border transition-all uppercase tracking-widest"
+            style={{
+              borderColor: 'var(--border-primary)',
+              color: 'var(--text-muted)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(var(--accent-red-rgb), 0.6)';
+              e.currentTarget.style.color = 'var(--accent-red)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-primary)';
+              e.currentTarget.style.color = 'var(--text-muted)';
+            }}
           >
             Logout
           </button>
@@ -101,7 +124,8 @@ const Dashboard = () => {
 
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 z-30 md:hidden"
+          style={{ backgroundColor: 'var(--bg-overlay)' }}
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -109,19 +133,25 @@ const Dashboard = () => {
       <aside
         className={`
           fixed top-[73px] left-0 bottom-0 w-56 z-40
-          border-r border-white/5 bg-[#050505]/95 backdrop-blur-lg
+          backdrop-blur-lg
           flex flex-col py-8 px-4 gap-2
           transition-transform duration-300
           md:translate-x-0
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
+        style={{
+          backgroundColor: 'var(--bg-primary)',
+          borderRight: '1px solid var(--border-secondary)',
+        }}
       >
-        <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/20 mb-4 px-3">
+        <p className="font-mono text-[8px] tracking-[0.4em] uppercase mb-4 px-3" style={{ color: 'var(--text-ghost)' }}>
           Navigation
         </p>
 
         {SIDEBAR_LINKS.map((link) => {
-          const isActive = location.pathname === link.path;
+          const isActive = link.exact
+            ? location.pathname === link.path
+            : location.pathname === link.path;
           return (
             <button
               key={link.path}
@@ -131,9 +161,12 @@ const Dashboard = () => {
                 transition-all duration-200 cursor-pointer text-left w-full
                 ${isActive
                   ? 'bg-red-600/10 border border-red-600/30 text-red-400 shadow-[0_0_16px_rgba(255,45,45,0.08)]'
-                  : 'border border-transparent text-white/35 hover:text-white/60 hover:bg-white/[0.03]'
+                  : 'border border-transparent hover:bg-[var(--bg-surface-hover)]'
                 }
               `}
+              style={!isActive ? { color: 'var(--text-muted)' } : undefined}
+              onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-tertiary)'; }}
+              onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-muted)'; }}
             >
               <span className="text-sm">{link.icon}</span>
               <span>{link.label}</span>
@@ -142,25 +175,8 @@ const Dashboard = () => {
         })}
 
         <div className="mt-auto">
-          <div className="h-px bg-white/5 mb-4" />
-
+          <div className="h-px mb-4" style={{ backgroundColor: 'var(--border-secondary)' }} />
           <AIModeToggle />
-
-          <div className="h-px bg-white/5 my-4" />
-          <button
-            onClick={() => { navigate('/dashboard'); setSidebarOpen(false); }}
-            className={`
-              flex items-center gap-3 px-3 py-2.5 rounded-xl font-mono text-[11px] tracking-wider uppercase
-              transition-all duration-200 cursor-pointer text-left w-full
-              ${location.pathname === '/dashboard'
-                ? 'text-red-400'
-                : 'text-white/25 hover:text-white/50'
-              }
-            `}
-          >
-            <span className="text-sm">🏠</span>
-            <span>Home</span>
-          </button>
         </div>
       </aside>
 

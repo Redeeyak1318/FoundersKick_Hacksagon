@@ -27,28 +27,49 @@ const AuthModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div 
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm" 
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-sm"
+      style={{ backgroundColor: 'var(--bg-overlay)' }}
       onClick={onClose}
     >
-      <div 
-        className="bg-[#0a0a0a] border border-white/10 p-8 w-full max-w-sm relative shadow-2xl shadow-red-900/10" 
+      <div
+        className="p-8 w-full max-w-sm relative shadow-2xl shadow-red-900/10"
+        style={{
+          backgroundColor: 'var(--bg-elevated)',
+          border: '1px solid var(--border-primary)',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <button 
-          className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors" 
+        <button
+          className="absolute top-4 right-4 transition-colors"
+          style={{ color: 'var(--text-muted)' }}
           onClick={onClose}
+          onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-primary)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; }}
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-        
-        <h2 className="font-bebas text-3xl mb-8 tracking-wide text-center">Sign in to FoundersKick</h2>
-        
+
+        <h2 className="font-bebas text-3xl mb-8 tracking-wide text-center" style={{ color: 'var(--text-primary)' }}>Sign in to FoundersKick</h2>
+
         <button
           onClick={handleGoogleSignIn}
-          className="w-full flex items-center justify-center gap-3 px-6 py-4 border border-white/20 hover:border-white transition-all bg-white/5 hover:bg-white/10 font-mono text-xs tracking-widest uppercase"
+          className="w-full flex items-center justify-center gap-3 px-6 py-4 transition-all font-mono text-xs tracking-widest uppercase"
+          style={{
+            border: '1px solid var(--border-hover)',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-secondary)',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'var(--text-primary)';
+            e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'var(--border-hover)';
+            e.currentTarget.style.backgroundColor = 'var(--bg-surface)';
+          }}
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
             <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />

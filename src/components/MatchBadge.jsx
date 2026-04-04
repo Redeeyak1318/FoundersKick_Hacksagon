@@ -13,7 +13,7 @@ const MatchBadge = ({ score, variant = 'badge' }) => {
             <circle
               cx="18" cy="18" r="15.5"
               fill="none"
-              stroke="rgba(255,255,255,0.06)"
+              stroke="var(--border-secondary)"
               strokeWidth="3"
             />
             <circle

@@ -173,32 +173,32 @@ const ProfileSetup = () => {
 
 
   const inputClass =
-    'w-full bg-white/[0.04] border border-white/10 rounded-lg px-4 py-3 font-mono text-sm text-white placeholder-white/20 focus:outline-none focus:border-red-600/60 focus:ring-1 focus:ring-red-600/30 transition-all';
+    'w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-lg px-4 py-3 font-mono text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none focus:border-red-600/60 focus:ring-1 focus:ring-red-600/30 transition-all';
 
-  const labelClass = 'block font-mono text-[10px] tracking-[0.25em] uppercase text-white/40 mb-2';
+  const labelClass = 'block font-mono text-[10px] tracking-[0.25em] uppercase text-[var(--text-muted)] mb-2';
 
   const sectionTitle = (text, sub) => (
     <div className="mb-6">
-      <h3 className="font-bebas text-2xl tracking-wide text-white/90">{text}</h3>
-      {sub && <p className="font-mono text-[10px] tracking-widest uppercase text-white/30 mt-1">{sub}</p>}
+      <h3 className="font-bebas text-2xl tracking-wide text-[var(--text-secondary)]">{text}</h3>
+      {sub && <p className="font-mono text-[10px] tracking-widest uppercase text-[var(--text-muted)] mt-1">{sub}</p>}
       <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-3" />
     </div>
   );
 
 
   return (
-    <div className="min-h-screen bg-[#050505] relative overflow-hidden">
+    <div className="min-h-screen relative overflow-hidden" style={{ backgroundColor: 'var(--bg-primary)' }}>
 
       <div className="fixed inset-0 dot-pattern opacity-20 pointer-events-none z-0" />
       <div className="scanline" />
 
 
-      <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-black/60 backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
+      <nav className="fixed top-0 w-full z-50 border-b border-[var(--border-secondary)] bg-[var(--bg-nav)] backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
         <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
             <div className="w-4 h-4 bg-red-600" />
           </div>
-          <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
+          <span className="font-bebas text-2xl tracking-widest" style={{ color: 'var(--text-primary)' }}>FOUNDERSKICK</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
@@ -209,11 +209,11 @@ const ProfileSetup = () => {
 
       <form onSubmit={handleSubmit} className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
         <div className="text-center mb-12">
-          <h1 className="font-bebas text-5xl md:text-7xl tracking-tight mb-2">
+          <h1 className="font-bebas text-5xl md:text-7xl tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
             {profile ? 'EDIT YOUR ' : 'SET UP YOUR '}<span className="text-red-600">PROFILE</span>
           </h1>
-          <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-white/40">
-            Tell us about yourself — join the founders network
+          <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-[var(--text-muted)]">
+            Tell us about yourself â€” join the founders network
           </p>
         </div>
 
@@ -265,7 +265,7 @@ const ProfileSetup = () => {
               onChange={(e) => setBio(e.target.value)}
               maxLength={280}
             />
-            <p className="text-right font-mono text-[9px] text-white/20 mt-1">{bio.length}/280</p>
+            <p className="text-right font-mono text-[9px] text-[var(--text-faint)] mt-1">{bio.length}/280</p>
           </div>
         </section>
 
@@ -312,7 +312,7 @@ const ProfileSetup = () => {
 
 
         <section className="mb-10">
-          {sectionTitle('Skills', 'Select your strengths — or add your own')}
+          {sectionTitle('Skills', 'Select your strengths â€” or add your own')}
           <div className="flex flex-wrap gap-2 mb-4">
             {SKILL_OPTIONS.map((skill) => (
               <Chip
@@ -348,7 +348,7 @@ const ProfileSetup = () => {
             <button
               type="button"
               onClick={addCustomSkill}
-              className="px-6 py-3 border border-white/10 rounded-lg font-mono text-[10px] tracking-widest uppercase text-white/60 hover:border-red-600/60 hover:text-red-400 transition-all"
+              className="px-6 py-3 border border-[var(--border-primary)] rounded-lg font-mono text-[10px] tracking-widest uppercase text-[var(--text-tertiary)] hover:border-red-600/60 hover:text-red-400 transition-all"
             >
               Add
             </button>
@@ -357,7 +357,7 @@ const ProfileSetup = () => {
 
 
         <section className="mb-12">
-          {sectionTitle('Hashtags', `Select up to 5 tags that define you — ${selectedHashtags.length}/5 selected`)}
+          {sectionTitle('Hashtags', `Select up to 5 tags that define you â€” ${selectedHashtags.length}/5 selected`)}
 
           {HASHTAG_GROUPS.map((group) => (
             <div key={group.title} className="mb-6">
@@ -383,7 +383,7 @@ const ProfileSetup = () => {
 
           {selectedHashtags.length >= 5 && (
             <p className="font-mono text-[10px] text-red-400/80 mt-2 tracking-wider">
-              ✦ Maximum 5 tags selected — remove one to pick a different tag.
+              âœ¦ Maximum 5 tags selected â€” remove one to pick a different tag.
             </p>
           )}
         </section>
@@ -393,9 +393,9 @@ const ProfileSetup = () => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`group relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-white rounded-full bg-gradient-to-br from-red-600 to-red-900 transition-transform ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105'}`}
+            className={`group relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-[var(--text-primary)] rounded-full bg-gradient-to-br from-red-600 to-red-900 transition-transform ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105'}`}
           >
-            <span className="relative px-16 py-4 transition-all ease-in duration-75 bg-black rounded-full group-hover:bg-opacity-0">
+            <span className="relative px-16 py-4 transition-all ease-in duration-75 rounded-full group-hover:bg-opacity-0" style={{ backgroundColor: 'var(--bg-primary)' }}>
               <span className="font-mono tracking-[0.4em] uppercase">
                 {isSubmitting ? 'Saving...' : profile ? 'Save Changes' : 'Launch Profile'}
               </span>

@@ -16,10 +16,10 @@ const DashboardHome = () => {
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-3">
           Dashboard
         </p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
+        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
           WELCOME{profile?.name ? `, ${profile.name.split(' ')[0].toUpperCase()}` : ''}
         </h1>
-        <p className="font-mono text-sm text-white/30 mt-4 max-w-md leading-relaxed">
+        <p className="font-mono text-sm mt-4 max-w-md leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           Your startup command center. <br />
           Build, connect, and launch — all from one place.
         </p>
@@ -34,8 +34,8 @@ const DashboardHome = () => {
             { label: 'Launches', value: '—' },
           ].map((stat) => (
             <div key={stat.label} className="flex flex-col items-center gap-1">
-              <span className="font-bebas text-3xl text-white/20">{stat.value}</span>
-              <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30">
+              <span className="font-bebas text-3xl" style={{ color: 'var(--text-ghost)' }}>{stat.value}</span>
+              <span className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: 'var(--text-muted)' }}>
                 {stat.label}
               </span>
             </div>

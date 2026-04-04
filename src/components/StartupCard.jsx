@@ -10,7 +10,7 @@ const STAGE_COLORS = {
 };
 
 const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) => {
-  const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
+  const stageStyle = STAGE_COLORS[startup.stage] || 'border-[var(--border-hover)] text-[var(--text-tertiary)] bg-[var(--bg-surface-active)]';
 
   // Normalize field names (support both camelCase and snake_case from DB)
   const isPublicSolution = startup.isPublicSolution ?? startup.is_public_solution ?? false;
@@ -19,16 +19,31 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
   return (
     <div
       onClick={onClick}
-      className={`border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 md:p-8 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group ${onClick ? 'cursor-pointer' : ''}`}
+      className={`rounded-2xl backdrop-blur-sm p-6 md:p-8 transition-all duration-300 group ${onClick ? 'cursor-pointer' : ''}`}
+      style={{
+        backgroundColor: 'var(--bg-surface)',
+        border: '1px solid var(--border-primary)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = 'var(--border-hover)';
+        e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = 'var(--border-primary)';
+        e.currentTarget.style.backgroundColor = 'var(--bg-surface)';
+      }}
     >
 
 
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1 min-w-0">
-          <h3 className="font-bebas text-2xl tracking-wide text-white group-hover:text-red-400 transition-colors truncate">
+          <h3
+            className="font-bebas text-2xl tracking-wide group-hover:text-red-400 transition-colors truncate"
+            style={{ color: 'var(--text-primary)' }}
+          >
             {startup.name}
           </h3>
-          <p className="font-mono text-xs text-white/40 mt-1 truncate">
+          <p className="font-mono text-xs mt-1 truncate" style={{ color: 'var(--text-muted)' }}>
             {startup.tagline}
           </p>
         </div>
@@ -38,11 +53,11 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
       </div>
 
 
-      <div className="h-px bg-white/5 my-4" />
+      <div className="h-px my-4" style={{ backgroundColor: 'var(--border-secondary)' }} />
 
 
       {startup.description && (
-        <p className="font-mono text-xs text-white/30 leading-relaxed line-clamp-2 mb-4">
+        <p className="font-mono text-xs leading-relaxed line-clamp-2 mb-4" style={{ color: 'var(--text-muted)' }}>
           {startup.description}
         </p>
       )}
@@ -51,17 +66,17 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
       {showSolution && (
         <div className="mt-3">
           {isPublicSolution && startup.solution ? (
-            <div className="bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3">
+            <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-secondary)' }}>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">
-                🌐 Solution
+                ðŸŒ Solution
               </p>
-              <p className="font-mono text-xs text-white/35 leading-relaxed line-clamp-3">
+              <p className="font-mono text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--text-muted)' }}>
                 {startup.solution}
               </p>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-4 py-3 bg-white/[0.02] border border-white/5 rounded-xl">
-              <span className="text-amber-400/60 text-sm">🔒</span>
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-secondary)' }}>
+              <span className="text-amber-400/60 text-sm">ðŸ”’</span>
               <span className="font-mono text-[10px] text-amber-400/50 tracking-wider uppercase">
                 Solution hidden
               </span>
@@ -71,9 +86,9 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
       )}
 
 
-      <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
+      <div className="flex items-center justify-between mt-4 pt-3" style={{ borderTop: '1px solid var(--border-secondary)' }}>
         {createdAt ? (
-          <p className="font-mono text-[9px] text-white/15 tracking-wider">
+          <p className="font-mono text-[9px] tracking-wider" style={{ color: 'var(--text-ghost)' }}>
             Launched {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </p>
         ) : <div />}

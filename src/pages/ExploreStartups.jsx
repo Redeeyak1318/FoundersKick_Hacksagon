@@ -27,7 +27,7 @@ const ExploreStartups = () => {
       {/* Header */}
       <div className="mb-10">
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">Discover</p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
+        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
           EXPLORE STARTUPS
         </h1>
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
@@ -44,11 +44,11 @@ const ExploreStartups = () => {
 
       {!loading && startups.length === 0 ? (
         <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
-          <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" style={{ border: '1px solid var(--border-primary)' }}>
             <span className="text-2xl opacity-30">🚀</span>
           </div>
-          <p className="font-mono text-sm text-white/30 mb-2">No startups yet. Be the first to launch 🚀</p>
-          <p className="font-mono text-[10px] text-white/15 max-w-xs mb-8">
+          <p className="font-mono text-sm mb-2" style={{ color: 'var(--text-muted)' }}>No startups yet. Be the first to launch 🚀</p>
+          <p className="font-mono text-[10px] max-w-xs mb-8" style={{ color: 'var(--text-ghost)' }}>
             Your next big idea could be the one everyone's been waiting for.
           </p>
           <button
@@ -60,7 +60,7 @@ const ExploreStartups = () => {
         </div>
       ) : !loading && (
         <>
-          <p className="font-mono text-[10px] text-white/25 mb-6 tracking-wider">
+          <p className="font-mono text-[10px] mb-6 tracking-wider" style={{ color: 'var(--text-faint)' }}>
             {startups.length} startup{startups.length !== 1 ? 's' : ''} in the ecosystem
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -3,7 +3,7 @@ import React from 'react';
 const VisibilityToggle = ({ isPublic, onToggle }) => {
   return (
     <div className="flex flex-col gap-3">
-      <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
+      <span className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: 'var(--text-muted)' }}>
         Solution Visibility
       </span>
       <div className="flex items-center gap-3">
@@ -44,7 +44,7 @@ const VisibilityToggle = ({ isPublic, onToggle }) => {
         </span>
       </div>
 
-      <p className="font-mono text-[9px] text-white/20 leading-relaxed">
+      <p className="font-mono text-[9px] leading-relaxed" style={{ color: 'var(--text-faint)' }}>
         {isPublic
           ? 'Your solution will be visible to everyone in listings.'
           : 'Your solution will be hidden from public listings.'}

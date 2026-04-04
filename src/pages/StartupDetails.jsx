@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { getStartupById } from '../backend/services/startupService';
@@ -21,11 +21,11 @@ const DetailRow = ({ label, value, children }) => {
   if (!value && !children) return null;
   return (
     <div className="space-y-1.5">
-      <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30">
+      <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
         {label}
       </p>
       {children || (
-        <p className="font-mono text-sm text-white/70 leading-relaxed">
+        <p className="font-mono text-sm text-[var(--text-tertiary)] leading-relaxed">
           {value}
         </p>
       )}
@@ -49,7 +49,7 @@ const StartupDetails = () => {
   const [submitting, setSubmitting] = useState(false);
   const { profile: currentUser } = useAuth();
 
-  // ── Fetch startup from Supabase ────────────────────────────────────
+  // â”€â”€ Fetch startup from Supabase â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
     const fetchStartup = async () => {
       setLoading(true);
@@ -60,7 +60,7 @@ const StartupDetails = () => {
     fetchStartup();
   }, [id]);
 
-  // ── Check if user already has a pending request ────────────────────
+  // â”€â”€ Check if user already has a pending request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
     const checkPending = async () => {
       if (!user || !id) return;
@@ -74,7 +74,7 @@ const StartupDetails = () => {
     checkPending();
   }, [user, id]);
 
-  // ── Submit join request ────────────────────────────────────────────
+  // â”€â”€ Submit join request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleJoinSubmit = async () => {
     const role = joinRole.trim();
     if (!role || !user || !startup) return;
@@ -104,7 +104,7 @@ const StartupDetails = () => {
     setTimeout(() => setJustJoined(false), 1200);
   };
 
-  // ── Cancel request ─────────────────────────────────────────────────
+  // â”€â”€ Cancel request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleCancelRequest = async () => {
     if (!pendingInviteId) return;
     setCancelling(true);
@@ -122,7 +122,7 @@ const StartupDetails = () => {
     }
   };
 
-  // ── Loading state ──────────────────────────────────────────────────
+  // â”€â”€ Loading state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
@@ -139,19 +139,19 @@ const StartupDetails = () => {
     return (
       <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
         <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
-          <p className="font-mono text-sm text-white/30 mb-4">Startup not found</p>
+          <p className="font-mono text-sm text-[var(--text-muted)] mb-4">Startup not found</p>
           <button
             onClick={() => navigate('/dashboard/explore')}
-            className="font-mono text-[10px] px-6 py-2.5 border border-white/10 rounded-full text-white/40 hover:border-white/20 hover:text-white/60 transition-all uppercase tracking-widest cursor-pointer"
+            className="font-mono text-[10px] px-6 py-2.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
           >
-            ← Back to Explore
+            â† Back to Explore
           </button>
         </div>
       </div>
     );
   }
 
-  const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
+  const stageStyle = STAGE_COLORS[startup.stage] || 'border-[var(--border-hover)] text-[var(--text-tertiary)] bg-[var(--bg-surface)]';
   const isOwner = user && startup.owner_id === user.id;
   const matchScore = (!isOwner && currentUser) ? calculateStartupMatchScore(currentUser, startup) : 0;
 
@@ -161,9 +161,9 @@ const StartupDetails = () => {
       {/* Back */}
       <button
         onClick={() => navigate(-1)}
-        className="font-mono text-[10px] text-white/30 hover:text-white/60 transition-colors uppercase tracking-widest mb-8 cursor-pointer"
+        className="font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-tertiary)] transition-colors uppercase tracking-widest mb-8 cursor-pointer"
       >
-        ← Back
+        â† Back
       </button>
 
       {/* Header */}
@@ -176,7 +176,7 @@ const StartupDetails = () => {
             <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
               {startup.name.toUpperCase()}
             </h1>
-            <p className="font-mono text-sm text-white/40 mt-2">
+            <p className="font-mono text-sm text-[var(--text-muted)] mt-2">
               {startup.tagline}
             </p>
           </div>
@@ -195,7 +195,7 @@ const StartupDetails = () => {
       )}
 
       {/* Details */}
-      <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">
+      <div className="border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm p-8 md:p-10 space-y-8">
         <DetailRow label="Description" value={startup.description} />
         <DetailRow label="Problem Statement" value={startup.problem} />
         <DetailRow label="Creator Role" value={startup.role} />
@@ -212,15 +212,15 @@ const StartupDetails = () => {
 
         {/* Solution */}
         <div className="space-y-1.5">
-          <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30">Solution</p>
+          <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Solution</p>
           {startup.is_public_solution && startup.solution ? (
-            <div className="bg-white/[0.02] border border-white/5 rounded-xl px-5 py-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">🌐 Public</p>
-              <p className="font-mono text-sm text-white/60 leading-relaxed">{startup.solution}</p>
+            <div className="bg-[var(--bg-surface)] border border-[var(--border-secondary)] rounded-xl px-5 py-4">
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">ðŸŒ Public</p>
+              <p className="font-mono text-sm text-[var(--text-tertiary)] leading-relaxed">{startup.solution}</p>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-5 py-4 bg-white/[0.02] border border-white/5 rounded-xl">
-              <span className="text-amber-400/60 text-sm">🔒</span>
+            <div className="flex items-center gap-2 px-5 py-4 bg-[var(--bg-surface)] border border-[var(--border-secondary)] rounded-xl">
+              <span className="text-amber-400/60 text-sm">ðŸ”’</span>
               <span className="font-mono text-[10px] text-amber-400/50 tracking-wider uppercase">Hidden by founder</span>
             </div>
           )}
@@ -229,8 +229,8 @@ const StartupDetails = () => {
 
       {/* Team Members */}
       {startup.startup_members && startup.startup_members.length > 0 && (
-        <div className="mt-6 border border-white/10 rounded-2xl bg-white/[0.02] p-6 md:p-8">
-          <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30 mb-4">
+        <div className="mt-6 border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] p-6 md:p-8">
+          <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] mb-4">
             Team ({startup.startup_members.length})
           </p>
           <div className="space-y-3">
@@ -242,8 +242,8 @@ const StartupDetails = () => {
                   </span>
                 </div>
                 <div>
-                  <span className="font-mono text-[11px] text-white/60">{member.profiles?.name || 'Unknown'}</span>
-                  <span className="font-mono text-[9px] text-white/25 ml-2">• {member.role}</span>
+                  <span className="font-mono text-[11px] text-[var(--text-tertiary)]">{member.profiles?.name || 'Unknown'}</span>
+                  <span className="font-mono text-[9px] text-[var(--text-faint)] ml-2">â€¢ {member.role}</span>
                 </div>
               </div>
             ))}
@@ -255,7 +255,7 @@ const StartupDetails = () => {
       <div className="flex items-center justify-between mt-6 px-2">
         <div className="flex items-center gap-4">
           {startup.created_at && (
-            <p className="font-mono text-[9px] text-white/15 tracking-wider">
+            <p className="font-mono text-[9px] text-[var(--text-ghost)] tracking-wider">
               Launched {new Date(startup.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
             </p>
           )}
@@ -269,7 +269,7 @@ const StartupDetails = () => {
         {!isOwner && user && (
           cancelling ? (
             <span className="font-mono text-[10px] px-6 py-2.5 border border-red-500/50 rounded-full text-red-400 bg-red-600/15 shadow-[0_0_20px_rgba(255,45,45,0.18)] uppercase tracking-widest animate-pulse">
-              ✕ Cancelled
+              âœ• Cancelled
             </span>
           ) : joinSent ? (
             <button
@@ -283,15 +283,15 @@ const StartupDetails = () => {
                 }
               `}
             >
-              <span className="group-hover:hidden">✓ Request Sent</span>
-              <span className="hidden group-hover:inline">✕ Cancel Request</span>
+              <span className="group-hover:hidden">âœ“ Request Sent</span>
+              <span className="hidden group-hover:inline">âœ• Cancel Request</span>
             </button>
           ) : (
             <button
               onClick={() => setShowJoinModal(true)}
               className="font-mono text-[10px] px-6 py-2.5 border border-red-600/50 rounded-full text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.97]"
             >
-              🤝 Join Startup
+              ðŸ¤ Join Startup
             </button>
           )
         )}
@@ -300,8 +300,8 @@ const StartupDetails = () => {
       {/* Join Modal */}
       {showJoinModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowJoinModal(false)} />
-          <div className="relative z-10 w-full max-w-md border border-white/10 rounded-2xl bg-[#0a0a0a] p-8 space-y-6 animate-fade-in">
+          <div className="absolute inset-0 bg-[var(--bg-overlay)] backdrop-blur-sm" onClick={() => setShowJoinModal(false)} />
+          <div className="relative z-10 w-full max-w-md border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-secondary)] p-8 space-y-6 animate-fade-in">
             <div>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-red-500/70 mb-1">Join Request</p>
               <h2 className="font-bebas text-3xl tracking-tight">
@@ -309,10 +309,10 @@ const StartupDetails = () => {
               </h2>
             </div>
 
-            <div className="h-px bg-white/5" />
+            <div className="h-px bg-[var(--bg-surface)]" />
 
             <div className="space-y-3">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
                 Select Role <span className="text-red-500 ml-1">*</span>
               </p>
               <div className="flex flex-wrap gap-2">
@@ -325,14 +325,14 @@ const StartupDetails = () => {
                 value={customJoinRole}
                 onChange={(e) => { setCustomJoinRole(e.target.value); setJoinRole(e.target.value); }}
                 placeholder="Or type a custom role..."
-                className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all duration-300"
+                className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all duration-300"
               />
             </div>
 
             <div className="flex items-center justify-between pt-2">
               <button
                 onClick={() => setShowJoinModal(false)}
-                className="font-mono text-[10px] px-5 py-2.5 border border-white/10 rounded-full text-white/40 hover:border-white/20 hover:text-white/60 transition-all uppercase tracking-widest cursor-pointer"
+                className="font-mono text-[10px] px-5 py-2.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
               >
                 Cancel
               </button>
@@ -342,10 +342,10 @@ const StartupDetails = () => {
                 className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${
                   joinRole.trim() && !submitting
                     ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
-                    : 'border border-white/10 text-white/20 cursor-not-allowed'
+                    : 'border border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
                 }`}
               >
-                {submitting ? '⏳ Sending...' : 'Send Request'}
+                {submitting ? 'â³ Sending...' : 'Send Request'}
               </button>
             </div>
           </div>

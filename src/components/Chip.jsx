@@ -11,15 +11,21 @@ const Chip = ({ label, selected = false, onClick, removable = false, onRemove })
         border transition-all duration-200 cursor-pointer select-none
         ${selected
           ? 'bg-red-600/20 border-red-600 text-red-400 shadow-[0_0_12px_rgba(255,45,45,0.15)]'
-          : 'bg-white/[0.03] border-white/10 text-white/50 hover:border-white/30 hover:text-white/70'
+          : ''
         }
       `}
+      style={!selected ? {
+        backgroundColor: 'var(--bg-surface)',
+        borderColor: 'var(--border-primary)',
+        color: 'var(--text-tertiary)',
+      } : undefined}
     >
       <span>{label}</span>
       {removable && (
         <span
           onClick={(e) => { e.stopPropagation(); onRemove?.(); }}
-          className="ml-1 text-white/40 hover:text-red-400 transition-colors text-sm leading-none"
+          className="ml-1 hover:text-red-400 transition-colors text-sm leading-none"
+          style={{ color: 'var(--text-muted)' }}
         >
           ×
         </span>

@@ -47,7 +47,8 @@ const CustomSelect = ({
       {label && (
         <label
           htmlFor={id}
-          className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40"
+          className="font-mono text-[9px] tracking-[0.3em] uppercase"
+          style={{ color: 'var(--text-muted)' }}
         >
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
@@ -60,14 +61,18 @@ const CustomSelect = ({
         type="button"
         onClick={() => setOpen(!open)}
         className={`
-          relative w-full text-left bg-white/[0.03] border rounded-xl px-4 py-3
+          relative w-full text-left rounded-xl px-4 py-3
           font-mono text-sm transition-all duration-300 cursor-pointer
           ${open
             ? 'border-red-600/50 shadow-[0_0_16px_rgba(255,45,45,0.08)]'
-            : 'border-white/10 hover:border-white/20'
+            : ''
           }
-          ${displayValue ? 'text-white/90' : 'text-white/25'}
         `}
+        style={{
+          backgroundColor: 'var(--bg-input)',
+          border: `1px solid ${open ? 'rgba(var(--accent-red-rgb), 0.5)' : 'var(--border-primary)'}`,
+          color: displayValue ? 'var(--text-secondary)' : 'var(--text-faint)',
+        }}
       >
         <span className="block truncate pr-6">
           {displayValue || placeholder}
@@ -79,7 +84,7 @@ const CustomSelect = ({
           ${open ? 'rotate-180' : ''}
         `}>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M3 4.5L6 7.5L9 4.5" stroke="#ff2d2d" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="var(--accent-red)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
       </button>
@@ -87,13 +92,12 @@ const CustomSelect = ({
 
       {open && (
         <div
-          className="
-            relative z-50 w-full mt-1 border border-white/10 rounded-xl
-            bg-[#0a0a0a]/98 backdrop-blur-xl
-            shadow-[0_12px_40px_rgba(0,0,0,0.6)]
-            max-h-60 overflow-y-auto custom-scroll
-            animate-fade-in
-          "
+          className="relative z-50 w-full mt-1 rounded-xl backdrop-blur-xl max-h-60 overflow-y-auto custom-scroll animate-fade-in"
+          style={{
+            backgroundColor: 'var(--bg-dropdown)',
+            border: '1px solid var(--border-primary)',
+            boxShadow: 'var(--shadow-elevated)',
+          }}
         >
           <div className="py-1">
             {options.map((opt) => {
@@ -108,9 +112,14 @@ const CustomSelect = ({
                     transition-all duration-150 cursor-pointer
                     ${isSelected
                       ? 'bg-red-600/15 text-red-400 border-l-2 border-red-500'
-                      : 'text-white/60 hover:bg-white/[0.04] hover:text-white/90 border-l-2 border-transparent'
+                      : 'border-l-2 border-transparent'
                     }
                   `}
+                  style={!isSelected ? {
+                    color: 'var(--text-tertiary)',
+                  } : undefined}
+                  onMouseEnter={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)'; e.currentTarget.style.color = 'var(--text-secondary)'; } }}
+                  onMouseLeave={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'var(--text-tertiary)'; } }}
                 >
                   {opt}
                 </button>

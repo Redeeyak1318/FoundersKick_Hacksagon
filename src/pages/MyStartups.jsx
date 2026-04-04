@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { getMyStartups, deleteStartup, updateStartup, toggleStartupVisibility } from '../backend/services/startupService';
@@ -85,7 +85,7 @@ const MyStartups = () => {
 
   const openEditModal = (startup) => {
     setEditingStartup(startup);
-    // Pre-fill ALL fields from DB data (snake_case → camelCase)
+    // Pre-fill ALL fields from DB data (snake_case â†’ camelCase)
     setEditForm({
       name: startup.name || '',
       tagline: startup.tagline || '',
@@ -144,7 +144,7 @@ const MyStartups = () => {
     setEditSaving(false);
   };
 
-  // ── Toggle visibility (persisted to DB) ──────────────────────────
+  // â”€â”€ Toggle visibility (persisted to DB) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleToggleVisibility = async (startup) => {
     const newValue = !startup.is_public_solution;
     setTogglingVisibility(startup.id);
@@ -219,8 +219,8 @@ const MyStartups = () => {
 
       <div className="flex items-center gap-3 mb-8">
         {[
-          { key: 'startups', label: 'My Startups', icon: '📦' },
-          { key: 'requests', label: 'Requests', icon: '📬' },
+          { key: 'startups', label: 'My Startups', icon: 'ðŸ“¦' },
+          { key: 'requests', label: 'Requests', icon: 'ðŸ“¬' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -230,7 +230,7 @@ const MyStartups = () => {
               transition-all duration-300 cursor-pointer
               ${activeTab === tab.key
                 ? 'border-red-600/60 bg-red-600/10 text-red-400 shadow-[0_0_20px_rgba(255,45,45,0.1)]'
-                : 'border-white/10 text-white/30 hover:border-white/20 hover:text-white/50'
+                : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)]'
               }
             `}
           >
@@ -257,18 +257,18 @@ const MyStartups = () => {
         <>
           {startups.length === 0 ? (
             <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
-              <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
-                <span className="text-2xl opacity-30">📦</span>
+              <div className="w-16 h-16 border border-[var(--border-primary)] rounded-2xl flex items-center justify-center mb-6">
+                <span className="text-2xl opacity-30">ðŸ“¦</span>
               </div>
-              <p className="font-mono text-sm text-white/30 mb-2">No startups launched yet. Your journey starts here 🚀</p>
-              <p className="font-mono text-[10px] text-white/15 mb-8 max-w-xs">
+              <p className="font-mono text-sm text-[var(--text-muted)] mb-2">No startups launched yet. Your journey starts here ðŸš€</p>
+              <p className="font-mono text-[10px] text-[var(--text-ghost)] mb-8 max-w-xs">
                 Start your journey by launching your first startup idea.
               </p>
               <button
                 onClick={() => navigate('/dashboard/launch')}
                 className="font-mono text-[10px] px-8 py-3 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
               >
-                🚀 Launch Your First Startup
+                ðŸš€ Launch Your First Startup
               </button>
             </div>
           ) : (
@@ -283,19 +283,19 @@ const MyStartups = () => {
                   <div className="flex items-center gap-3 mt-3 ml-2 flex-wrap">
                     <button
                       onClick={(e) => { e.stopPropagation(); openEditModal(startup); }}
-                      className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-amber-500/40 hover:text-amber-400 hover:bg-amber-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer"
+                      className="font-mono text-[9px] px-4 py-1.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-amber-500/40 hover:text-amber-400 hover:bg-amber-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer"
                     >
-                      ✎ Edit
+                      âœŽ Edit
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDelete(startup.id); }}
                       disabled={deletingId === startup.id}
-                      className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-red-500/40 hover:text-red-400 hover:bg-red-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer disabled:opacity-30"
+                      className="font-mono text-[9px] px-4 py-1.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-red-500/40 hover:text-red-400 hover:bg-red-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer disabled:opacity-30"
                     >
-                      {deletingId === startup.id ? '⏳ Deleting...' : '✕ Delete'}
+                      {deletingId === startup.id ? 'â³ Deleting...' : 'âœ• Delete'}
                     </button>
 
-                    {/* Visibility Toggle — persisted to Supabase */}
+                    {/* Visibility Toggle â€” persisted to Supabase */}
                     <button
                       onClick={(e) => { e.stopPropagation(); handleToggleVisibility(startup); }}
                       disabled={togglingVisibility === startup.id}
@@ -306,16 +306,16 @@ const MyStartups = () => {
                       }`}
                     >
                       {togglingVisibility === startup.id
-                        ? '⏳ Updating...'
-                        : startup.is_public_solution ? '🌐 Public' : '🔒 Private'
+                        ? 'â³ Updating...'
+                        : startup.is_public_solution ? 'ðŸŒ Public' : 'ðŸ”’ Private'
                       }
                     </button>
                   </div>
 
                   {/* Team Members */}
                   {startup.startup_members && startup.startup_members.length > 0 && (
-                    <div className="mt-3 ml-4 border-l-2 border-white/5 pl-4 space-y-2">
-                      <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25 mb-2">
+                    <div className="mt-3 ml-4 border-l-2 border-[var(--border-secondary)] pl-4 space-y-2">
+                      <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)] mb-2">
                         Team ({startup.startup_members.length})
                       </p>
                       {startup.startup_members.map((member) => (
@@ -326,8 +326,8 @@ const MyStartups = () => {
                             </span>
                           </div>
                           <div>
-                            <span className="font-mono text-[11px] text-white/50">{member.profiles?.name || 'Unknown'}</span>
-                            <span className="font-mono text-[9px] text-white/20 ml-2">• {member.role}</span>
+                            <span className="font-mono text-[11px] text-[var(--text-tertiary)]">{member.profiles?.name || 'Unknown'}</span>
+                            <span className="font-mono text-[9px] text-[var(--text-faint)] ml-2">â€¢ {member.role}</span>
                           </div>
                         </div>
                       ))}
@@ -340,22 +340,22 @@ const MyStartups = () => {
         </>
       )}
 
-      {/* ── Requests Tab ──────────────────────────────────────────── */}
+      {/* â”€â”€ Requests Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {!loading && activeTab === 'requests' && (
         <div className="space-y-10">
 
-          {/* ── Received Requests ──────────────────────────────────── */}
+          {/* â”€â”€ Received Requests â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div>
             <div className="flex items-center gap-2 mb-5">
-              <span className="text-sm">↓</span>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+              <span className="text-sm">â†“</span>
+              <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
                 Received Requests
               </p>
             </div>
 
             {receivedRequests.length === 0 ? (
-              <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No incoming requests yet — your startups are waiting for collaborators 🌟</p>
+              <div className="border border-[var(--border-secondary)] rounded-xl bg-[var(--bg-surface)] p-6 text-center">
+                <p className="font-mono text-[11px] text-[var(--text-faint)]">No incoming requests yet â€” your startups are waiting for collaborators ðŸŒŸ</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -364,16 +364,16 @@ const MyStartups = () => {
                   return (
                     <div
                       key={req.id}
-                      className={`border rounded-xl bg-white/[0.02] p-5 flex items-center justify-between transition-all duration-500 ${acceptingReqId === req.id
+                      className={`border rounded-xl bg-[var(--bg-surface)] p-5 flex items-center justify-between transition-all duration-500 ${acceptingReqId === req.id
                           ? 'border-green-500/40 bg-green-600/[0.06] scale-[0.98]'
                           : rejectingReqId === req.id
                             ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
-                            : 'border-white/10 hover:border-white/15'
+                            : 'border-[var(--border-primary)] hover:border-[var(--border-hover)]'
                         }`}
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <p className="font-mono text-sm text-white/70 truncate">
+                          <p className="font-mono text-sm text-[var(--text-tertiary)] truncate">
                             {req.startup?.name || 'Unknown Startup'}
                           </p>
                           <span className={`shrink-0 px-2 py-0.5 rounded-full font-mono text-[8px] tracking-widest uppercase ${isInvite
@@ -383,7 +383,7 @@ const MyStartups = () => {
                             {isInvite ? 'Invite Received' : 'Join Request'}
                           </span>
                         </div>
-                        <p className="font-mono text-[10px] text-white/30 mt-1">
+                        <p className="font-mono text-[10px] text-[var(--text-muted)] mt-1">
                           From <span className="text-red-400/60">{req.sender?.name || 'Unknown'}</span>
                           {' '}as <span className="text-blue-400/60">{req.role}</span>
                         </p>
@@ -395,7 +395,7 @@ const MyStartups = () => {
                           </span>
                         ) : acceptingReqId === req.id ? (
                           <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
-                            ✓ Accepted!
+                            âœ“ Accepted!
                           </span>
                         ) : rejectingReqId === req.id ? (
                           <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
@@ -425,18 +425,18 @@ const MyStartups = () => {
             )}
           </div>
 
-          {/* ── Sent Requests ──────────────────────────────────────── */}
+          {/* â”€â”€ Sent Requests â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div>
             <div className="flex items-center gap-2 mb-5">
-              <span className="text-sm">↑</span>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+              <span className="text-sm">â†‘</span>
+              <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
                 Sent Requests
               </p>
             </div>
 
             {sentRequests.length === 0 ? (
-              <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No outgoing requests yet — explore startups to get involved 🚀</p>
+              <div className="border border-[var(--border-secondary)] rounded-xl bg-[var(--bg-surface)] p-6 text-center">
+                <p className="font-mono text-[11px] text-[var(--text-faint)]">No outgoing requests yet â€” explore startups to get involved ðŸš€</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -447,20 +447,20 @@ const MyStartups = () => {
                       border rounded-xl p-5 flex items-center justify-between transition-all duration-500
                       ${cancellingId === req.id
                         ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
-                        : 'border-white/10 bg-white/[0.02] hover:border-white/15'
+                        : 'border-[var(--border-primary)] bg-[var(--bg-surface)] hover:border-[var(--border-hover)]'
                       }
                     `}
                   >
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <p className="font-mono text-sm text-white/70 truncate">
+                        <p className="font-mono text-sm text-[var(--text-tertiary)] truncate">
                           {req.startup?.name || 'Unknown Startup'}
                         </p>
                         <span className="shrink-0 px-2 py-0.5 rounded-full font-mono text-[8px] tracking-widest uppercase border border-amber-500/30 text-amber-400/70 bg-amber-500/10">
                           Join Request
                         </span>
                       </div>
-                      <p className="font-mono text-[10px] text-white/30 mt-1">
+                      <p className="font-mono text-[10px] text-[var(--text-muted)] mt-1">
                         Applied as <span className="text-red-400/60">{req.role}</span>
                       </p>
                     </div>
@@ -477,7 +477,7 @@ const MyStartups = () => {
                           {req.status === 'PENDING' && (
                             <button
                               onClick={() => handleCancelSentRequest(req)}
-                              className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-red-500/50 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.95]"
+                              className="font-mono text-[9px] px-4 py-1.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-red-500/50 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.95]"
                             >
                               Cancel
                             </button>
@@ -493,14 +493,14 @@ const MyStartups = () => {
         </div>
       )}
 
-      {/* ── Edit Modal (Full Form — pre-filled from DB) ────────────── */}
+      {/* â”€â”€ Edit Modal (Full Form â€” pre-filled from DB) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {editingStartup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-[var(--bg-overlay)] backdrop-blur-sm"
             onClick={() => setEditingStartup(null)}
           />
-          <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-white/10 rounded-2xl bg-[#0a0a0a] p-8 space-y-6 animate-fade-in">
+          <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-secondary)] p-8 space-y-6 animate-fade-in">
             <div>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-red-500/70 mb-1">
                 Edit Startup
@@ -510,69 +510,69 @@ const MyStartups = () => {
               </h2>
             </div>
 
-            <div className="h-px bg-white/5" />
+            <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* ── Core Info ── */}
+            {/* â”€â”€ Core Info â”€â”€ */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Core Details</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Core Details</p>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">
                   Name <span className="text-red-500">*</span>
                 </label>
                 <input type="text" value={editForm.name} onChange={(e) => updateField('name', e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                  className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
               </div>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Tagline</label>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Tagline</label>
                 <input type="text" value={editForm.tagline} onChange={(e) => updateField('tagline', e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                  className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
               </div>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Description</label>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Description</label>
                 <textarea value={editForm.description} onChange={(e) => updateField('description', e.target.value)} rows={3}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
+                  className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all resize-none" />
               </div>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Problem Statement</label>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Problem Statement</label>
                 <textarea value={editForm.problem} onChange={(e) => updateField('problem', e.target.value)} rows={2}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
+                  className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all resize-none" />
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Stage</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Stage</label>
                   <select value={editForm.stage} onChange={(e) => updateField('stage', e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 focus:outline-none focus:border-red-600/50 transition-all">
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] focus:outline-none focus:border-red-600/50 transition-all">
                     <option value="">Select stage...</option>
                     {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Your Role</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Your Role</label>
                   <input type="text" value={editForm.role} onChange={(e) => updateField('role', e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
               </div>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Reason / Motivation</label>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Reason / Motivation</label>
                 <textarea value={editForm.reason} onChange={(e) => updateField('reason', e.target.value)} rows={2}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
+                  className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all resize-none" />
               </div>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Target Market</label>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Target Market</label>
                 <input type="text" value={editForm.market} onChange={(e) => updateField('market', e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                  className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
               </div>
             </div>
 
-            <div className="h-px bg-white/5" />
+            <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* ── Solution + Visibility ── */}
+            {/* â”€â”€ Solution + Visibility â”€â”€ */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Solution</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Solution</p>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Solution</label>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Solution</label>
                 <textarea value={editForm.solution} onChange={(e) => updateField('solution', e.target.value)} rows={3}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
+                  className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all resize-none" />
               </div>
               <VisibilityToggle
                 isPublic={editForm.isPublicSolution}
@@ -580,65 +580,65 @@ const MyStartups = () => {
               />
             </div>
 
-            <div className="h-px bg-white/5" />
+            <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* ── Location ── */}
+            {/* â”€â”€ Location â”€â”€ */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Location</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Location</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">State</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">State</label>
                   <input type="text" value={editForm.locationState} onChange={(e) => updateField('locationState', e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">District</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">District</label>
                   <input type="text" value={editForm.locationDistrict} onChange={(e) => updateField('locationDistrict', e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
               </div>
             </div>
 
-            <div className="h-px bg-white/5" />
+            <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* ── Contact ── */}
+            {/* â”€â”€ Contact â”€â”€ */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Contact Details</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Contact Details</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Email</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Email</label>
                   <input type="email" value={editForm.contactEmail} onChange={(e) => updateField('contactEmail', e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Phone</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Phone</label>
                   <input type="tel" value={editForm.contactPhone} onChange={(e) => updateField('contactPhone', e.target.value)}
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Instagram</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Instagram</label>
                   <input type="text" value={editForm.contactInstagram} onChange={(e) => updateField('contactInstagram', e.target.value)} placeholder="@handle"
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">LinkedIn</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">LinkedIn</label>
                   <input type="text" value={editForm.contactLinkedin} onChange={(e) => updateField('contactLinkedin', e.target.value)} placeholder="linkedin.com/in/..."
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Facebook</label>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Facebook</label>
                   <input type="text" value={editForm.contactFacebook} onChange={(e) => updateField('contactFacebook', e.target.value)} placeholder="facebook.com/..."
-                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all" />
                 </div>
               </div>
             </div>
 
-            <div className="h-px bg-white/5" />
+            <div className="h-px bg-[var(--bg-surface)]" />
 
             <div className="flex items-center justify-between pt-2">
               <button
                 onClick={() => setEditingStartup(null)}
-                className="font-mono text-[10px] px-5 py-2.5 border border-white/10 rounded-full text-white/40 hover:border-white/20 hover:text-white/60 transition-all uppercase tracking-widest cursor-pointer"
+                className="font-mono text-[10px] px-5 py-2.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
               >
                 Cancel
               </button>
@@ -647,10 +647,10 @@ const MyStartups = () => {
                 onClick={handleEditSave}
                 className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${editForm.name.trim() && !editSaving
                     ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
-                    : 'border border-white/10 text-white/20 cursor-not-allowed'
+                    : 'border border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
                   }`}
               >
-                {editSaving ? '⏳ Saving...' : '✓ Save Changes'}
+                {editSaving ? 'â³ Saving...' : 'âœ“ Save Changes'}
               </button>
             </div>
           </div>

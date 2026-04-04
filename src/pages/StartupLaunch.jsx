@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { createStartup } from '../backend/services/startupService';
@@ -26,7 +26,7 @@ const StartupLaunch = () => {
   const [section, setSection] = useState(1);
   const [launching, setLaunching] = useState(false);
 
-  // Section 1 — Startup Details
+  // Section 1 â€” Startup Details
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
@@ -35,7 +35,7 @@ const StartupLaunch = () => {
   const [reason, setReason] = useState('');
   const [market, setMarket] = useState('');
 
-  // Role — chip-based
+  // Role â€” chip-based
   const [role, setRole] = useState('');
   const [customRoles, setCustomRoles] = useState([]);
   const [customRoleInput, setCustomRoleInput] = useState('');
@@ -44,7 +44,7 @@ const StartupLaunch = () => {
   const [locState, setLocState] = useState('');
   const [locDistrict, setLocDistrict] = useState('');
 
-  // Section 2 — Solution + Contact
+  // Section 2 â€” Solution + Contact
   const [solution, setSolution] = useState('');
   const [isPublicSolution, setIsPublicSolution] = useState(true);
   const [email, setEmail] = useState('');
@@ -136,7 +136,7 @@ const StartupLaunch = () => {
     if (!errors[field]) return null;
     return (
       <p className="font-mono text-[9px] text-red-400/90 mt-1.5 tracking-wider flex items-center gap-1">
-        <span className="text-red-500">✦</span> {errors[field]}
+        <span className="text-red-500">âœ¦</span> {errors[field]}
       </p>
     );
   };
@@ -165,11 +165,11 @@ const StartupLaunch = () => {
               flex items-center gap-3 px-5 py-2.5 rounded-full border transition-all duration-300 cursor-pointer
               ${section === step
                 ? 'border-red-600/60 bg-red-600/10 text-red-400 shadow-[0_0_20px_rgba(255,45,45,0.1)]'
-                : 'border-white/10 text-white/30 hover:border-white/20 hover:text-white/50'
+                : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)]'
               }
             `}
           >
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono border ${section === step ? 'border-red-600 text-red-400' : 'border-white/20 text-white/30'
+            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono border ${section === step ? 'border-red-600 text-red-400' : 'border-[var(--border-hover)] text-[var(--text-muted)]'
               }`}>
               {step}
             </span>
@@ -182,7 +182,7 @@ const StartupLaunch = () => {
 
       {/* Section 1 */}
       {section === 1 && (
-        <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
+        <div className="border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm p-8 md:p-10 space-y-6">
           <FormInput label="Startup Name" id="startup-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. NeuralSync" required />
           <FormInput label="Tagline" id="startup-tagline" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="One-liner that captures your vision" required />
           <FormTextarea label="Description" id="startup-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does your startup do? Describe in detail..." required />
@@ -193,7 +193,7 @@ const StartupLaunch = () => {
 
           {/* Location */}
           <div className="space-y-3">
-            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">Location</span>
+            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Location</span>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormSelect label="State" id="startup-state" value={locState} onChange={(e) => setLocState(e.target.value)} options={STATES} placeholder="Select state..." />
               <FormInput label="District" id="startup-district" value={locDistrict} onChange={(e) => setLocDistrict(e.target.value)} placeholder="Enter district..." />
@@ -202,7 +202,7 @@ const StartupLaunch = () => {
 
           {/* Role Selector */}
           <div className="flex flex-col gap-3">
-            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
+            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
               Your Role <span className="text-red-500 ml-1">*</span>
             </span>
             <div className="flex flex-wrap gap-2">
@@ -220,9 +220,9 @@ const StartupLaunch = () => {
                 onChange={(e) => setCustomRoleInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomRole(); } }}
                 placeholder="Add a custom role..."
-                className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all duration-300"
+                className="flex-1 bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all duration-300"
               />
-              <button type="button" onClick={addCustomRole} className="px-5 py-2.5 border border-white/10 rounded-xl font-mono text-[10px] tracking-widest uppercase text-white/50 hover:border-red-600/50 hover:text-red-400 transition-all cursor-pointer">
+              <button type="button" onClick={addCustomRole} className="px-5 py-2.5 border border-[var(--border-primary)] rounded-xl font-mono text-[10px] tracking-widest uppercase text-[var(--text-tertiary)] hover:border-red-600/50 hover:text-red-400 transition-all cursor-pointer">
                 Add
               </button>
             </div>
@@ -236,11 +236,11 @@ const StartupLaunch = () => {
                 font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer
                 ${canProceed
                   ? 'border border-red-600/60 text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
-                  : 'border border-white/10 text-white/20 cursor-not-allowed'
+                  : 'border border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
                 }
               `}
             >
-              Next →
+              Next â†’
             </button>
           </div>
         </div>
@@ -249,9 +249,9 @@ const StartupLaunch = () => {
       {/* Section 2 */}
       {section === 2 && (
         <div className="space-y-8">
-          <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
+          <div className="border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm p-8 md:p-10 space-y-6">
             <div className="flex items-center justify-between mb-2">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">Solution</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Solution</p>
             </div>
             <div>
               <FormTextarea label="Your Solution" id="startup-solution" value={solution} onChange={(e) => { setSolution(e.target.value); if (errors.solution) setErrors((prev) => ({ ...prev, solution: '' })); }} placeholder="Describe how you plan to solve the problem..." rows={5} required />
@@ -260,8 +260,8 @@ const StartupLaunch = () => {
             <VisibilityToggle isPublic={isPublicSolution} onToggle={() => setIsPublicSolution(!isPublicSolution)} />
           </div>
 
-          <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
-            <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 mb-2">Contact Details</p>
+          <div className="border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm p-8 md:p-10 space-y-6">
+            <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] mb-2">Contact Details</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <FormInput label="Email" id="contact-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((prev) => ({ ...prev, email: '' })); }} placeholder="you@startup.com" required />
@@ -280,20 +280,20 @@ const StartupLaunch = () => {
           <div className="flex items-center justify-between pt-4">
             <button
               onClick={() => setSection(1)}
-              className="font-mono text-[10px] px-6 py-3 border border-white/10 rounded-full text-white/40 hover:border-white/20 hover:text-white/60 transition-all uppercase tracking-widest cursor-pointer"
+              className="font-mono text-[10px] px-6 py-3 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
             >
-              ← Back
+              â† Back
             </button>
             <button
               onClick={handleLaunch}
               disabled={launching}
               className={`font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer border ${
                 launching
-                  ? 'border-white/10 text-white/20 cursor-not-allowed'
+                  ? 'border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
                   : 'border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_30px_rgba(255,45,45,0.2)]'
               }`}
             >
-              {launching ? '⏳ Launching...' : '🚀 Launch Startup'}
+              {launching ? 'â³ Launching...' : 'ðŸš€ Launch Startup'}
             </button>
           </div>
         </div>

@@ -37,7 +37,7 @@ const SearchResults = () => {
   const navigate = useNavigate();
   const { profile: currentUser } = useAuth();
 
-  // ── Local form state (always synced from URL) ─────────────────────
+  // â”€â”€ Local form state (always synced from URL) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [searchText, setSearchText] = useState(searchParams.get('q') || '');
   const [filterState, setFilterState] = useState(searchParams.get('state') || '');
   const [filterDistrict, setFilterDistrict] = useState(searchParams.get('district') || '');
@@ -48,7 +48,7 @@ const SearchResults = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
 
-  // ── Read URL params → Supabase query ──────────────────────────────
+  // â”€â”€ Read URL params â†’ Supabase query â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const fetchResults = useCallback(async () => {
     const q = searchParams.get('q') || '';
     const state = searchParams.get('state') || '';
@@ -102,7 +102,7 @@ const SearchResults = () => {
     setFilterStage(searchParams.get('stage') || '');
   }, [searchParams]);
 
-  // ── Submit search: update URL params → triggers re-fetch ──────────
+  // â”€â”€ Submit search: update URL params â†’ triggers re-fetch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const applySearch = (e) => {
     e?.preventDefault();
     const params = {};
@@ -123,7 +123,7 @@ const SearchResults = () => {
     setSearchParams(params);
   };
 
-  // ── Active filter pills from URL ──────────────────────────────────
+  // â”€â”€ Active filter pills from URL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const activeUrlState = searchParams.get('state') || '';
   const activeUrlDistrict = searchParams.get('district') || '';
   const activeUrlStage = searchParams.get('stage') || '';
@@ -149,7 +149,7 @@ const SearchResults = () => {
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
           Search
         </p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
+        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
           SEARCH RESULTS
         </h1>
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
@@ -158,9 +158,9 @@ const SearchResults = () => {
       {/* Search Bar */}
       <form onSubmit={applySearch} className="mb-6">
         <div className="flex items-center gap-3">
-          <div className="flex-1 flex items-center border border-white/10 rounded-xl bg-white/[0.03] overflow-hidden focus-within:border-red-600/40 transition-all">
+          <div className="flex-1 flex items-center border border-[var(--border-primary)] rounded-xl bg-[var(--bg-input)] overflow-hidden focus-within:border-red-600/40 transition-all">
             <span className="pl-4 pr-2">
-              <svg className="w-4 h-4 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </span>
@@ -169,7 +169,7 @@ const SearchResults = () => {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search by name, username, startup..."
-              className="flex-1 bg-transparent border-none outline-none font-mono text-sm text-white/80 placeholder:text-white/20 py-3 pr-4 tracking-wider"
+              className="flex-1 bg-transparent border-none outline-none font-mono text-sm text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] py-3 pr-4 tracking-wider"
             />
           </div>
           <button
@@ -181,43 +181,43 @@ const SearchResults = () => {
         </div>
       </form>
 
-      {/* Active filter pills (from URL — what's actually applied) */}
+      {/* Active filter pills (from URL â€” what's actually applied) */}
       {hasActiveUrlFilters && (
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <span className="font-mono text-[8px] tracking-[0.3em] uppercase text-white/20">Active:</span>
+          <span className="font-mono text-[8px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Active:</span>
           {activeUrlState && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600/10 border border-red-600/20 font-mono text-[9px] text-red-400/80 tracking-wider uppercase">
-              📍 {activeUrlState}
+              ðŸ“ {activeUrlState}
               <button onClick={() => {
                 const p = Object.fromEntries(searchParams.entries());
                 delete p.state;
                 setSearchParams(p);
-              }} className="ml-0.5 hover:text-red-300 cursor-pointer">×</button>
+              }} className="ml-0.5 hover:text-red-300 cursor-pointer">Ã—</button>
             </span>
           )}
           {activeUrlDistrict && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600/10 border border-blue-600/20 font-mono text-[9px] text-blue-400/80 tracking-wider uppercase">
-              🏘 {activeUrlDistrict}
+              ðŸ˜ {activeUrlDistrict}
               <button onClick={() => {
                 const p = Object.fromEntries(searchParams.entries());
                 delete p.district;
                 setSearchParams(p);
-              }} className="ml-0.5 hover:text-blue-300 cursor-pointer">×</button>
+              }} className="ml-0.5 hover:text-blue-300 cursor-pointer">Ã—</button>
             </span>
           )}
           {activeUrlStage && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/10 border border-purple-600/20 font-mono text-[9px] text-purple-400/80 tracking-wider uppercase">
-              🚀 {activeUrlStage}
+              ðŸš€ {activeUrlStage}
               <button onClick={() => {
                 const p = Object.fromEntries(searchParams.entries());
                 delete p.stage;
                 setSearchParams(p);
-              }} className="ml-0.5 hover:text-purple-300 cursor-pointer">×</button>
+              }} className="ml-0.5 hover:text-purple-300 cursor-pointer">Ã—</button>
             </span>
           )}
           <button
             onClick={clearAllFilters}
-            className="font-mono text-[8px] px-3 py-1 border border-white/8 rounded-full text-white/25 hover:text-white/50 hover:border-white/15 transition-all uppercase tracking-widest cursor-pointer"
+            className="font-mono text-[8px] px-3 py-1 border border-[var(--border-primary)] rounded-full text-[var(--text-faint)] hover:text-[var(--text-tertiary)] hover:border-[var(--border-hover)] transition-all uppercase tracking-widest cursor-pointer"
           >
             Clear All
           </button>
@@ -225,12 +225,12 @@ const SearchResults = () => {
       )}
 
       {/* Filters */}
-      <div className="mb-6 space-y-4 border border-white/5 rounded-xl p-4 bg-white/[0.01]">
-        <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/20">Filters</p>
+      <div className="mb-6 space-y-4 border border-[var(--border-secondary)] rounded-xl p-4 bg-[var(--bg-surface)]">
+        <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Filters</p>
 
         {/* State Filter */}
         <div>
-          <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2">State</p>
+          <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-[var(--text-faint)] mb-2">State</p>
           <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scroll">
             {STATES.map((s) => (
               <button
@@ -239,7 +239,7 @@ const SearchResults = () => {
                 className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-wider uppercase border transition-all duration-200 cursor-pointer ${
                   filterState === s
                     ? 'bg-red-600/15 border-red-600/40 text-red-400 shadow-[0_0_8px_rgba(255,45,45,0.1)]'
-                    : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                    : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)]'
                 }`}
               >
                 {s}
@@ -250,7 +250,7 @@ const SearchResults = () => {
 
         {/* Stage Filter */}
         <div>
-          <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2">Startup Stage</p>
+          <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-[var(--text-faint)] mb-2">Startup Stage</p>
           <div className="flex flex-wrap gap-1.5">
             {STAGES.map((s) => {
               const isActive = filterStage === s;
@@ -262,7 +262,7 @@ const SearchResults = () => {
                   className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-wider uppercase border transition-all duration-200 cursor-pointer ${
                     isActive
                       ? `${colors.active} ${colors.shadow}`
-                      : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)]'
                   }`}
                 >
                   {s}
@@ -272,7 +272,7 @@ const SearchResults = () => {
           </div>
         </div>
 
-        {/* Apply button — only show when local state differs from URL */}
+        {/* Apply button â€” only show when local state differs from URL */}
         <div className="flex items-center gap-3 pt-1">
           <button
             onClick={applySearch}
@@ -280,15 +280,15 @@ const SearchResults = () => {
             className={`font-mono text-[9px] px-5 py-2 border rounded-full transition-all uppercase tracking-widest cursor-pointer ${
               !localFiltersMatchUrl
                 ? 'border-red-600/50 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_16px_rgba(255,45,45,0.12)] animate-pulse'
-                : 'border-white/8 text-white/15 cursor-default'
+                : 'border-[var(--border-primary)] text-[var(--text-ghost)] cursor-default'
             }`}
           >
-            {!localFiltersMatchUrl ? '🔍 Apply Changes' : '✓ Up to Date'}
+            {!localFiltersMatchUrl ? 'ðŸ” Apply Changes' : 'âœ“ Up to Date'}
           </button>
           {hasLocalFilters && (
             <button
               onClick={clearAllFilters}
-              className="font-mono text-[9px] px-5 py-2 border border-white/10 rounded-full text-white/30 hover:text-white/50 hover:border-white/20 transition-all uppercase tracking-widest cursor-pointer"
+              className="font-mono text-[9px] px-5 py-2 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:text-[var(--text-tertiary)] hover:border-[var(--border-hover)] transition-all uppercase tracking-widest cursor-pointer"
             >
               Clear Filters
             </button>
@@ -298,7 +298,7 @@ const SearchResults = () => {
 
       {/* Result Summary */}
       <div className="flex items-center gap-3 mb-6">
-        <p className="font-mono text-[10px] text-white/30 tracking-wider">
+        <p className="font-mono text-[10px] text-[var(--text-muted)] tracking-wider">
           {loading ? 'Searching...' : `${totalResults} result${totalResults !== 1 ? 's' : ''}`}
           {queryLabel && <span className="text-red-400/60 ml-1">for "{queryLabel}"</span>}
           {hasActiveUrlFilters && <span className="text-purple-400/40 ml-1">with filters</span>}
@@ -318,11 +318,11 @@ const SearchResults = () => {
             className={`flex items-center gap-2 px-5 py-2.5 rounded-full border font-mono text-[10px] tracking-widest uppercase transition-all duration-300 cursor-pointer ${
               activeTab === tab.key
                 ? 'border-red-600/60 bg-red-600/10 text-red-400 shadow-[0_0_20px_rgba(255,45,45,0.1)]'
-                : 'border-white/10 text-white/30 hover:border-white/20 hover:text-white/50'
+                : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)]'
             }`}
           >
             <span>{tab.label}</span>
-            <span className="font-mono text-[8px] text-white/20">{tab.count}</span>
+            <span className="font-mono text-[8px] text-[var(--text-faint)]">{tab.count}</span>
           </button>
         ))}
       </div>
@@ -339,11 +339,11 @@ const SearchResults = () => {
       {/* No Results */}
       {!loading && totalResults === 0 && (
         <div className="flex flex-col items-center justify-center min-h-[30vh] text-center">
-          <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
-            <span className="text-2xl opacity-20">🔍</span>
+          <div className="w-16 h-16 border border-[var(--border-primary)] rounded-2xl flex items-center justify-center mb-6">
+            <span className="text-2xl opacity-20">ðŸ”</span>
           </div>
-          <p className="font-mono text-sm text-white/30 mb-2">No results found</p>
-          <p className="font-mono text-[10px] text-white/15 max-w-xs">
+          <p className="font-mono text-sm text-[var(--text-muted)] mb-2">No results found</p>
+          <p className="font-mono text-[10px] text-[var(--text-ghost)] max-w-xs">
             Try different keywords or adjust your filters.
           </p>
         </div>
@@ -357,8 +357,8 @@ const SearchResults = () => {
           {(activeTab === 'all' || activeTab === 'users') && users.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-5">
-                <span className="text-sm">👤</span>
-                <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+                <span className="text-sm">ðŸ‘¤</span>
+                <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
                   Users ({users.length})
                 </p>
               </div>
@@ -370,7 +370,7 @@ const SearchResults = () => {
                     <button
                       key={user.id}
                       onClick={() => navigate(`/dashboard/profile/${user.id}`)}
-                      className="w-full border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center gap-4 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer text-left group"
+                      className="w-full border border-[var(--border-primary)] rounded-xl bg-[var(--bg-surface)] p-5 flex items-center gap-4 hover:border-[var(--border-hover)] hover:bg-[var(--bg-input)] transition-all duration-300 cursor-pointer text-left group"
                     >
                       <div className="w-12 h-12 rounded-full border-2 border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
                         <span className="font-bebas text-lg text-red-400">
@@ -378,7 +378,7 @@ const SearchResults = () => {
                         </span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-mono text-sm text-white/70 group-hover:text-white/90 truncate transition-colors">
+                        <p className="font-mono text-sm text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)] truncate transition-colors">
                           {user.name}
                         </p>
                         <p className="font-mono text-[10px] text-red-400/60 truncate">
@@ -386,10 +386,10 @@ const SearchResults = () => {
                         </p>
                         <div className="flex items-center gap-3 mt-1">
                           {user.role && (
-                            <span className="font-mono text-[9px] text-white/25">{user.role}</span>
+                            <span className="font-mono text-[9px] text-[var(--text-faint)]">{user.role}</span>
                           )}
                           {user.state && (
-                            <span className="font-mono text-[9px] text-white/15">{user.state}</span>
+                            <span className="font-mono text-[9px] text-[var(--text-ghost)]">{user.state}</span>
                           )}
                         </div>
                       </div>
@@ -405,29 +405,29 @@ const SearchResults = () => {
           {(activeTab === 'all' || activeTab === 'startups') && startups.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-5">
-                <span className="text-sm">🚀</span>
-                <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+                <span className="text-sm">ðŸš€</span>
+                <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
                   Startups ({startups.length})
                 </p>
               </div>
               <div className="space-y-3">
                 {startups.map((startup) => {
-                  const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
+                  const stageStyle = STAGE_COLORS[startup.stage] || 'border-[var(--border-hover)] text-[var(--text-tertiary)] bg-[var(--bg-surface)]';
                   const score = currentUser ? calculateStartupMatchScore(currentUser, startup) : 0;
                   return (
                     <button
                       key={startup.id}
                       onClick={() => navigate(`/dashboard/startup/${startup.id}`)}
-                      className="w-full border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center gap-4 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer text-left group"
+                      className="w-full border border-[var(--border-primary)] rounded-xl bg-[var(--bg-surface)] p-5 flex items-center gap-4 hover:border-[var(--border-hover)] hover:bg-[var(--bg-input)] transition-all duration-300 cursor-pointer text-left group"
                     >
-                      <div className="w-12 h-12 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center shrink-0">
-                        <span className="text-lg">🚀</span>
+                      <div className="w-12 h-12 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-input)] flex items-center justify-center shrink-0">
+                        <span className="text-lg">ðŸš€</span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-mono text-sm text-white/70 group-hover:text-white/90 truncate transition-colors">
+                        <p className="font-mono text-sm text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)] truncate transition-colors">
                           {startup.name}
                         </p>
-                        <p className="font-mono text-[10px] text-white/30 truncate">
+                        <p className="font-mono text-[10px] text-[var(--text-muted)] truncate">
                           {startup.tagline}
                         </p>
                         <div className="flex items-center gap-3 mt-1">
@@ -440,7 +440,7 @@ const SearchResults = () => {
                             </span>
                           )}
                           {startup.location_state && (
-                            <span className="font-mono text-[9px] text-white/15">{startup.location_state}</span>
+                            <span className="font-mono text-[9px] text-[var(--text-ghost)]">{startup.location_state}</span>
                           )}
                         </div>
                       </div>

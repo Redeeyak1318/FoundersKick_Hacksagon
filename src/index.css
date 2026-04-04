@@ -6,17 +6,129 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* ── DARK THEME (default) ─────────────────────────────────────────── */
+  :root,
+  :root[data-theme="dark"] {
     --accent-red: #ff2d2d;
-    --bg-dark: #050505;
-    --bg-charcoal: #0f0f0f;
+    --accent-red-rgb: 255, 45, 45;
+
+    /* Backgrounds */
+    --bg-primary: #050505;
+    --bg-secondary: #0a0a0a;
+    --bg-tertiary: #0f0f0f;
+    --bg-elevated: #121212;
+    --bg-surface: rgba(255, 255, 255, 0.02);
+    --bg-surface-hover: rgba(255, 255, 255, 0.03);
+    --bg-surface-active: rgba(255, 255, 255, 0.05);
+    --bg-overlay: rgba(0, 0, 0, 0.80);
+    --bg-dropdown: rgba(10, 10, 10, 0.95);
+    --bg-input: rgba(255, 255, 255, 0.03);
+    --bg-nav: rgba(0, 0, 0, 0.60);
+
+    /* Text */
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.80);
+    --text-tertiary: rgba(255, 255, 255, 0.50);
+    --text-muted: rgba(255, 255, 255, 0.30);
+    --text-faint: rgba(255, 255, 255, 0.20);
+    --text-ghost: rgba(255, 255, 255, 0.15);
+    --text-placeholder: rgba(255, 255, 255, 0.20);
+
+    /* Borders */
+    --border-primary: rgba(255, 255, 255, 0.10);
+    --border-secondary: rgba(255, 255, 255, 0.05);
+    --border-hover: rgba(255, 255, 255, 0.20);
+    --border-active: rgba(255, 255, 255, 0.15);
+
+    /* Shadows */
+    --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+    /* Dot pattern */
+    --dot-color: rgba(255, 255, 255, 0.05);
+
+    /* Scrollbar */
+    --scrollbar-bg: transparent;
+    --scrollbar-thumb: var(--accent-red);
+  }
+
+  /* ── LIGHT THEME ──────────────────────────────────────────────────── */
+  :root[data-theme="light"] {
+    --accent-red: #dc2626;
+    --accent-red-rgb: 220, 38, 38;
+
+    /* Backgrounds — stronger separation for visible cards */
+    --bg-primary: #f5f5f7;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #eeeef1;
+    --bg-elevated: #ffffff;
+    --bg-surface: rgba(255, 255, 255, 0.80);
+    --bg-surface-hover: rgba(255, 255, 255, 0.95);
+    --bg-surface-active: rgba(0, 0, 0, 0.04);
+    --bg-overlay: rgba(0, 0, 0, 0.45);
+    --bg-dropdown: rgba(255, 255, 255, 0.98);
+    --bg-input: rgba(0, 0, 0, 0.04);
+    --bg-nav: rgba(255, 255, 255, 0.82);
+
+    /* Text — strong readability */
+    --text-primary: #111111;
+    --text-secondary: #333333;
+    --text-tertiary: #555555;
+    --text-muted: #777777;
+    --text-faint: #999999;
+    --text-ghost: #bbbbbb;
+    --text-placeholder: #aaaaaa;
+
+    /* Borders — firmer lines for visible card edges */
+    --border-primary: rgba(0, 0, 0, 0.12);
+    --border-secondary: rgba(0, 0, 0, 0.08);
+    --border-hover: rgba(0, 0, 0, 0.22);
+    --border-active: rgba(0, 0, 0, 0.18);
+
+    /* Shadows — visible card shadows */
+    --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.12);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+
+    /* Dot pattern */
+    --dot-color: rgba(0, 0, 0, 0.04);
+
+    /* Scrollbar */
+    --scrollbar-bg: transparent;
+    --scrollbar-thumb: var(--accent-red);
   }
 
   body {
     font-family: 'Inter', sans-serif;
-    background-color: var(--bg-dark);
-    color: #ffffff;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
     overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* ── Theme transition on all elements ──────────────────────────── */
+  *, *::before, *::after {
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+  }
+
+  /* Exclude animations and transforms from theme transition */
+  .animate-pulse, .animate-spin, .animate-fade-in,
+  [class*="transition-transform"],
+  [class*="transition-all"] {
+    transition-property: all;
+  }
+
+  /* ── Native select/option styling ──────────────────────────────── */
+  select {
+    appearance: auto;
+    background-color: var(--bg-input);
+    color: var(--text-secondary);
+  }
+
+  select option {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
   }
 }
 
@@ -41,16 +153,20 @@
     pointer-events: none;
   }
 
+  :root[data-theme="light"] .scanline {
+    opacity: 0.03;
+  }
+
   .glow-red {
-    box-shadow: 0 0 20px rgba(255, 45, 45, 0.3);
+    box-shadow: 0 0 20px rgba(var(--accent-red-rgb), 0.3);
   }
 
   .radial-ui {
-    background: radial-gradient(circle, rgba(255,45,45,0.05) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--accent-red-rgb), 0.05) 0%, transparent 70%);
   }
 
   .dot-pattern {
-    background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
@@ -63,13 +179,121 @@
     width: 4px;
   }
   .custom-scroll::-webkit-scrollbar-thumb {
-    background: var(--accent-red);
+    background: var(--scrollbar-thumb);
   }
 
   .animate-fade-in {
     animation: fadeIn 0.5s ease-out;
   }
 }
+
+/* ── Theme Toggle Component ────────────────────────────────────────── */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.theme-toggle-track:hover {
+  border-color: var(--border-hover);
+}
+
+.theme-toggle-icons {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  z-index: 1;
+}
+
+.theme-toggle-icon {
+  width: 14px;
+  height: 14px;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle-icon.active {
+  opacity: 1;
+}
+
+.theme-toggle-icon.inactive {
+  opacity: 0.3;
+}
+
+.theme-sun {
+  color: #f59e0b;
+}
+
+.theme-moon {
+  color: #6366f1;
+}
+
+:root[data-theme="light"] .theme-moon {
+  color: #818cf8;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-toggle-thumb.dark {
+  left: calc(100% - 24px);
+  background: #6366f1;
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+}
+
+.theme-toggle-thumb.light {
+  left: 3px;
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+
+/* ── Themed utility classes ────────────────────────────────────────── */
+/* These override Tailwind's color classes contextually for theme support */
+
+/* Background overrides */
+.t-bg-primary { background-color: var(--bg-primary) !important; }
+.t-bg-secondary { background-color: var(--bg-secondary) !important; }
+.t-bg-surface { background-color: var(--bg-surface) !important; }
+.t-bg-elevated { background-color: var(--bg-elevated) !important; }
+.t-bg-input { background-color: var(--bg-input) !important; }
+.t-bg-nav { background-color: var(--bg-nav) !important; }
+.t-bg-dropdown { background-color: var(--bg-dropdown) !important; }
+
+/* Text overrides */
+.t-text-primary { color: var(--text-primary) !important; }
+.t-text-secondary { color: var(--text-secondary) !important; }
+.t-text-tertiary { color: var(--text-tertiary) !important; }
+.t-text-muted { color: var(--text-muted) !important; }
+.t-text-faint { color: var(--text-faint) !important; }
+.t-text-ghost { color: var(--text-ghost) !important; }
+
+/* Border overrides */
+.t-border { border-color: var(--border-primary) !important; }
+.t-border-secondary { border-color: var(--border-secondary) !important; }
 
 @keyframes scanline {
   0% { bottom: 100%; }

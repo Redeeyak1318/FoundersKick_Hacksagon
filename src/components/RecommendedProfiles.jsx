@@ -21,7 +21,7 @@ const MatchRing = ({ score, size = 44 }) => {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="rgba(255,255,255,0.04)"
+          stroke="var(--border-secondary)"
           strokeWidth="3"
         />
         <circle
@@ -76,14 +76,14 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
     return (
       <section className="mt-14">
         <SectionHeader />
-        <div className="border border-white/[0.06] rounded-2xl bg-white/[0.015] p-10 text-center">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-xl border border-white/10 bg-white/[0.03] flex items-center justify-center">
+        <div className="rounded-2xl p-10 text-center" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-secondary)' }}>
+          <div className="w-12 h-12 mx-auto mb-4 rounded-xl flex items-center justify-center" style={{ border: '1px solid var(--border-primary)', backgroundColor: 'var(--bg-surface)' }}>
             <span className="text-xl opacity-30">🤖</span>
           </div>
-          <p className="font-mono text-[11px] text-white/25 tracking-wider">
+          <p className="font-mono text-[11px] tracking-wider" style={{ color: 'var(--text-faint)' }}>
             No recommendations yet — add skills & interests to unlock 🤖
           </p>
-          <p className="font-mono text-[9px] text-white/15 mt-1.5 tracking-wider">
+          <p className="font-mono text-[9px] mt-1.5 tracking-wider" style={{ color: 'var(--text-ghost)' }}>
             The more you fill your profile, the smarter your matches get
           </p>
         </div>
@@ -103,18 +103,31 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
             <div
               key={user.id}
               onClick={() => navigate(`/dashboard/profile/${user.id}`)}
-              className="group relative border border-white/[0.06] rounded-2xl bg-white/[0.015] backdrop-blur-sm
-                hover:border-white/12 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer
+              className="group relative rounded-2xl backdrop-blur-sm
+                transition-all duration-300 cursor-pointer
                 overflow-hidden"
-              style={{ animationDelay: `${i * 80}ms` }}
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-secondary)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = 'var(--border-hover)';
+                e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'var(--border-secondary)';
+                e.currentTarget.style.backgroundColor = 'var(--bg-surface)';
+              }}
             >
 
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500
-                bg-gradient-to-r from-transparent via-white/[0.02] to-transparent pointer-events-none" />
+                pointer-events-none"
+                style={{ background: 'linear-gradient(to right, transparent, var(--bg-surface-hover), transparent)' }}
+              />
 
               <div className="relative flex items-center gap-4 px-5 py-4">
 
-                <span className="shrink-0 w-5 text-center font-mono text-[9px] text-white/15 tabular-nums">
+                <span className="shrink-0 w-5 text-center font-mono text-[9px] tabular-nums" style={{ color: 'var(--text-ghost)' }}>
                   {String(i + 1).padStart(2, '0')}
                 </span>
 
@@ -126,10 +139,10 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-bebas text-[17px] tracking-wide text-white/90 group-hover:text-red-400 transition-colors truncate leading-tight">
+                  <h4 className="font-bebas text-[17px] tracking-wide group-hover:text-red-400 transition-colors truncate leading-tight" style={{ color: 'var(--text-secondary)' }}>
                     {user.name}
                   </h4>
-                  <p className="font-mono text-[9px] text-white/30 truncate tracking-wider mt-0.5">
+                  <p className="font-mono text-[9px] truncate tracking-wider mt-0.5" style={{ color: 'var(--text-muted)' }}>
                     {user.role}
                   </p>
                 </div>
@@ -165,7 +178,7 @@ const SectionHeader = () => (
       <p className="font-mono text-[9px] tracking-[0.35em] uppercase text-red-500/60 leading-none">
         AI-Powered
       </p>
-      <h3 className="font-bebas text-xl tracking-wide text-white/80 leading-tight mt-0.5">
+      <h3 className="font-bebas text-xl tracking-wide leading-tight mt-0.5" style={{ color: 'var(--text-secondary)' }}>
         Recommended for You
       </h3>
     </div>

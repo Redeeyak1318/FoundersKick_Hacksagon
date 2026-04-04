@@ -6,10 +6,17 @@ const SearchFilters = ({ filters, setFilters, states, districts, stages }) => {
   };
 
   return (
-    <div className="w-[300px] border border-white/10 rounded-xl bg-[#0a0a0a]/95 backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.6)] p-4 animate-fade-in">
+    <div
+      className="w-[300px] rounded-xl backdrop-blur-xl p-4 animate-fade-in"
+      style={{
+        backgroundColor: 'var(--bg-dropdown)',
+        border: '1px solid var(--border-primary)',
+        boxShadow: 'var(--shadow-elevated)',
+      }}
+    >
 
       <div className="mb-4">
-        <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2.5">State</p>
+        <p className="font-mono text-[8px] tracking-[0.4em] uppercase mb-2.5" style={{ color: 'var(--text-faint)' }}>State</p>
         <div className="flex flex-wrap gap-1.5">
           {states.map((state) => (
             <button
@@ -20,9 +27,14 @@ const SearchFilters = ({ filters, setFilters, states, districts, stages }) => {
                 border transition-all duration-200 cursor-pointer
                 ${filters.state === state
                   ? 'bg-red-600/15 border-red-600/40 text-red-400 shadow-[0_0_8px_rgba(255,45,45,0.1)]'
-                  : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                  : ''
                 }
               `}
+              style={filters.state !== state ? {
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-primary)',
+                color: 'var(--text-muted)',
+              } : undefined}
             >
               {state}
             </button>
@@ -32,7 +44,7 @@ const SearchFilters = ({ filters, setFilters, states, districts, stages }) => {
 
 
       <div className="mb-4">
-        <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2.5">District</p>
+        <p className="font-mono text-[8px] tracking-[0.4em] uppercase mb-2.5" style={{ color: 'var(--text-faint)' }}>District</p>
         <div className="flex flex-wrap gap-1.5">
           {districts.map((district) => (
             <button
@@ -43,9 +55,14 @@ const SearchFilters = ({ filters, setFilters, states, districts, stages }) => {
                 border transition-all duration-200 cursor-pointer
                 ${filters.district === district
                   ? 'bg-blue-600/15 border-blue-600/40 text-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.1)]'
-                  : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                  : ''
                 }
               `}
+              style={filters.district !== district ? {
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-primary)',
+                color: 'var(--text-muted)',
+              } : undefined}
             >
               {district}
             </button>
@@ -55,7 +72,7 @@ const SearchFilters = ({ filters, setFilters, states, districts, stages }) => {
 
 
       <div>
-        <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2.5">Development Stage</p>
+        <p className="font-mono text-[8px] tracking-[0.4em] uppercase mb-2.5" style={{ color: 'var(--text-faint)' }}>Development Stage</p>
         <div className="flex flex-wrap gap-1.5">
           {stages.map((stage) => {
             const isActive = filters.stage === stage;
@@ -77,9 +94,14 @@ const SearchFilters = ({ filters, setFilters, states, districts, stages }) => {
                   border transition-all duration-200 cursor-pointer
                   ${isActive
                     ? `${colors.active} ${colors.shadow}`
-                    : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                    : ''
                   }
                 `}
+                style={!isActive ? {
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-primary)',
+                  color: 'var(--text-muted)',
+                } : undefined}
               >
                 {stage}
               </button>
@@ -92,7 +114,11 @@ const SearchFilters = ({ filters, setFilters, states, districts, stages }) => {
       {(filters.state || filters.district || filters.stage) && (
         <button
           onClick={() => setFilters({ state: '', district: '', stage: '' })}
-          className="mt-4 w-full py-2 rounded-lg border border-white/8 font-mono text-[9px] text-white/30 hover:text-white/50 hover:border-white/15 transition-all uppercase tracking-widest cursor-pointer"
+          className="mt-4 w-full py-2 rounded-lg font-mono text-[9px] tracking-widest uppercase transition-all cursor-pointer"
+          style={{
+            border: '1px solid var(--border-primary)',
+            color: 'var(--text-muted)',
+          }}
         >
           Clear All Filters
         </button>

@@ -18,21 +18,24 @@ const AIModeToggle = () => {
           border transition-all duration-500 cursor-pointer group
           ${aiMode
             ? 'border-red-600/40 bg-red-600/[0.07] shadow-[0_0_24px_rgba(255,45,45,0.1),inset_0_0_16px_rgba(255,45,45,0.04)]'
-            : 'border-white/8 bg-white/[0.02] hover:border-white/12 hover:bg-white/[0.03]'
+            : ''
           }
         `}
+        style={!aiMode ? {
+          borderColor: 'var(--border-primary)',
+          backgroundColor: 'var(--bg-surface)',
+        } : undefined}
       >
 
         <div className="flex items-center gap-2.5">
-          <div className={`
-            relative w-5 h-5 flex items-center justify-center transition-all duration-500
-          `}>
+          <div className="relative w-5 h-5 flex items-center justify-center transition-all duration-500">
 
             {aiMode && (
               <div className="absolute inset-0 rounded-full bg-red-500/20 animate-pulse" />
             )}
             <svg
-              className={`w-4 h-4 relative z-10 transition-colors duration-300 ${aiMode ? 'text-red-400' : 'text-white/25 group-hover:text-white/40'}`}
+              className={`w-4 h-4 relative z-10 transition-colors duration-300 ${aiMode ? 'text-red-400' : ''}`}
+              style={!aiMode ? { color: 'var(--text-faint)' } : undefined}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -43,7 +46,10 @@ const AIModeToggle = () => {
             </svg>
           </div>
           <div className="text-left">
-            <p className={`font-mono text-[11px] tracking-wider uppercase transition-colors duration-300 ${aiMode ? 'text-red-400' : 'text-white/35 group-hover:text-white/50'}`}>
+            <p
+              className={`font-mono text-[11px] tracking-wider uppercase transition-colors duration-300 ${aiMode ? 'text-red-400' : ''}`}
+              style={!aiMode ? { color: 'var(--text-muted)' } : undefined}
+            >
               AI Mode
             </p>
             {aiMode && (
@@ -59,16 +65,20 @@ const AIModeToggle = () => {
           relative w-9 h-5 rounded-full transition-all duration-300 shrink-0
           ${aiMode
             ? 'bg-red-600/30 shadow-[0_0_12px_rgba(255,45,45,0.2)]'
-            : 'bg-white/8'
+            : ''
           }
-        `}>
+        `}
+          style={!aiMode ? { backgroundColor: 'var(--bg-surface-active)' } : undefined}
+        >
           <div className={`
             absolute top-0.5 w-4 h-4 rounded-full transition-all duration-300 ease-in-out
             ${aiMode
               ? 'left-[18px] bg-red-500 shadow-[0_0_8px_rgba(255,45,45,0.6)]'
-              : 'left-0.5 bg-white/25'
+              : 'left-0.5'
             }
-          `} />
+          `}
+            style={!aiMode ? { backgroundColor: 'var(--text-muted)' } : undefined}
+          />
         </div>
       </button>
     </div>

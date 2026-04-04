@@ -5,12 +5,12 @@ import { useAuth } from './AuthContext';
 
 function AuthLoadingScreen() {
   return (
-    <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-primary)' }}>
       <div className="flex flex-col items-center gap-6">
         <div className="w-12 h-12 border border-red-600 flex items-center justify-center animate-pulse">
           <div className="w-6 h-6 bg-red-600" />
         </div>
-        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-white/40 animate-pulse">
+        <p className="font-mono text-[10px] tracking-[0.4em] uppercase animate-pulse" style={{ color: 'var(--text-muted)' }}>
           Initializing...
         </p>
       </div>

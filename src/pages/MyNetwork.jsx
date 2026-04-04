@@ -49,14 +49,13 @@ const MyNetwork = () => {
     fetchData();
   }, [fetchData]);
 
-  // ── Accept connection request ───────────────────────────────────────
   const handleAccept = async (req) => {
     setAcceptingId(req.id);
     const { error } = await acceptConnectionRequest(req.id);
     if (!error) {
       setTimeout(() => {
         setAcceptingId(null);
-        fetchData(); // Refresh all data
+        fetchData();
       }, 600);
     } else {
       alert('Failed to accept: ' + error.message);
@@ -64,7 +63,6 @@ const MyNetwork = () => {
     }
   };
 
-  // ── Reject connection request ───────────────────────────────────────
   const handleReject = async (req) => {
     setRejectingId(req.id);
     const { error } = await rejectConnectionRequest(req.id);
@@ -79,7 +77,6 @@ const MyNetwork = () => {
     }
   };
 
-  // ── Cancel sent connection request ──────────────────────────────────
   const handleCancel = async (req) => {
     setCancellingId(req.id);
     const { error } = await cancelConnectionRequest(req.id);
@@ -102,7 +99,7 @@ const MyNetwork = () => {
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
           Your Circle
         </p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
+        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
           MY NETWORK
         </h1>
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
@@ -122,9 +119,13 @@ const MyNetwork = () => {
               transition-all duration-300 cursor-pointer
               ${activeTab === tab.key
                 ? 'border-red-600/60 bg-red-600/10 text-red-400 shadow-[0_0_20px_rgba(255,45,45,0.1)]'
-                : 'border-white/10 text-white/30 hover:border-white/20 hover:text-white/50'
+                : ''
               }
             `}
+            style={activeTab !== tab.key ? {
+              borderColor: 'var(--border-primary)',
+              color: 'var(--text-muted)',
+            } : undefined}
           >
             <span className="text-sm">{tab.icon}</span>
             <span>{tab.label}</span>
@@ -146,15 +147,15 @@ const MyNetwork = () => {
         </div>
       )}
 
-      {/* ── Connected Tab ──────────────────────────────────────────── */}
+      {/* ── Connected Tab ──────────────────────────────────── */}
       {!loading && activeTab === 'connected' && (
         connections.length === 0 ? (
           <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
-            <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" style={{ border: '1px solid var(--border-primary)' }}>
               <span className="text-2xl opacity-30">🤝</span>
             </div>
-            <p className="font-mono text-sm text-white/30 mb-2">Start building your network 🤝</p>
-            <p className="font-mono text-[10px] text-white/15 max-w-xs mb-8">
+            <p className="font-mono text-sm mb-2" style={{ color: 'var(--text-muted)' }}>Start building your network 🤝</p>
+            <p className="font-mono text-[10px] max-w-xs mb-8" style={{ color: 'var(--text-ghost)' }}>
               Connect with builders, founders, and creators who share your vision.
             </p>
             <button
@@ -175,7 +176,19 @@ const MyNetwork = () => {
                 <div
                   key={conn.id}
                   onClick={() => navigate(`/dashboard/profile/${other.id}`)}
-                  className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer group hover:scale-[1.01]"
+                  className="rounded-xl p-5 flex items-center justify-between transition-all duration-300 cursor-pointer group hover:scale-[1.01]"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    border: '1px solid var(--border-primary)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-hover)';
+                    e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-primary)';
+                    e.currentTarget.style.backgroundColor = 'var(--bg-surface)';
+                  }}
                 >
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     <div className="w-10 h-10 rounded-full border border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
@@ -184,10 +197,10 @@ const MyNetwork = () => {
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-mono text-sm text-white/70 truncate group-hover:text-red-400 transition-colors">
+                      <p className="font-mono text-sm truncate group-hover:text-red-400 transition-colors" style={{ color: 'var(--text-tertiary)' }}>
                         {other.name}
                       </p>
-                      <p className="font-mono text-[10px] text-white/30 mt-0.5">
+                      <p className="font-mono text-[10px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
                         {other.role}
                       </p>
                     </div>
@@ -205,7 +218,7 @@ const MyNetwork = () => {
         )
       )}
 
-      {/* ── Requests Tab ───────────────────────────────────────────── */}
+      {/* ── Requests Tab ──────────────────────────────────── */}
       {!loading && activeTab === 'requests' && (
         <div className="space-y-10">
 
@@ -213,14 +226,14 @@ const MyNetwork = () => {
           <div>
             <div className="flex items-center gap-2 mb-5">
               <span className="text-sm">↓</span>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+              <p className="font-mono text-[10px] tracking-[0.3em] uppercase" style={{ color: 'var(--text-muted)' }}>
                 Received Requests
               </p>
             </div>
 
             {receivedRequests.length === 0 ? (
-              <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No incoming requests yet — your network is growing 🌱</p>
+              <div className="rounded-xl p-6 text-center" style={{ border: '1px solid var(--border-secondary)', backgroundColor: 'var(--bg-surface)' }}>
+                <p className="font-mono text-[11px]" style={{ color: 'var(--text-faint)' }}>No incoming requests yet — your network is growing 🌱</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -229,19 +242,23 @@ const MyNetwork = () => {
                   return (
                     <div
                       key={req.id}
-                      className={`border rounded-xl bg-white/[0.02] p-5 flex items-center justify-between transition-all duration-500 ${
+                      className={`border rounded-xl p-5 flex items-center justify-between transition-all duration-500 ${
                         acceptingId === req.id
                           ? 'border-green-500/40 bg-green-600/[0.06] scale-[0.98]'
                           : rejectingId === req.id
                           ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
-                          : 'border-white/10 hover:border-white/15'
+                          : ''
                       }`}
+                      style={!(acceptingId === req.id || rejectingId === req.id) ? {
+                        borderColor: 'var(--border-primary)',
+                        backgroundColor: 'var(--bg-surface)',
+                      } : undefined}
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="font-mono text-sm text-white/70 truncate">
+                        <p className="font-mono text-sm truncate" style={{ color: 'var(--text-tertiary)' }}>
                           {requester?.name || 'Unknown'}
                         </p>
-                        <p className="font-mono text-[10px] text-white/30 mt-1">
+                        <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--text-muted)' }}>
                           {requester?.role || 'Builder'}
                         </p>
                       </div>
@@ -282,14 +299,14 @@ const MyNetwork = () => {
           <div>
             <div className="flex items-center gap-2 mb-5">
               <span className="text-sm">↑</span>
-              <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+              <p className="font-mono text-[10px] tracking-[0.3em] uppercase" style={{ color: 'var(--text-muted)' }}>
                 Sent Requests
               </p>
             </div>
 
             {sentRequests.length === 0 ? (
-              <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No outgoing requests yet — explore the network to connect 🌐</p>
+              <div className="rounded-xl p-6 text-center" style={{ border: '1px solid var(--border-secondary)', backgroundColor: 'var(--bg-surface)' }}>
+                <p className="font-mono text-[11px]" style={{ color: 'var(--text-faint)' }}>No outgoing requests yet — explore the network to connect 🌐</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -302,15 +319,19 @@ const MyNetwork = () => {
                         border rounded-xl p-5 flex items-center justify-between transition-all duration-500
                         ${cancellingId === req.id
                           ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
-                          : 'border-white/10 bg-white/[0.02] hover:border-white/15'
+                          : ''
                         }
                       `}
+                      style={cancellingId !== req.id ? {
+                        borderColor: 'var(--border-primary)',
+                        backgroundColor: 'var(--bg-surface)',
+                      } : undefined}
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="font-mono text-sm text-white/70 truncate">
+                        <p className="font-mono text-sm truncate" style={{ color: 'var(--text-tertiary)' }}>
                           {addressee?.name || 'Unknown'}
                         </p>
-                        <p className="font-mono text-[10px] text-white/30 mt-1">
+                        <p className="font-mono text-[10px] mt-1" style={{ color: 'var(--text-muted)' }}>
                           {addressee?.role || 'Builder'}
                         </p>
                       </div>
@@ -326,7 +347,11 @@ const MyNetwork = () => {
                             </span>
                             <button
                               onClick={() => handleCancel(req)}
-                              className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-red-500/50 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.95]"
+                              className="font-mono text-[9px] px-4 py-1.5 border rounded-full transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.95] hover:border-red-500/50 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)]"
+                              style={{
+                                borderColor: 'var(--border-primary)',
+                                color: 'var(--text-muted)',
+                              }}
                             >
                               Cancel
                             </button>
