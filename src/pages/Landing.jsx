@@ -47,7 +47,7 @@ const Landing = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#050505] selection:bg-red-600/30 selection:text-white relative overflow-hidden">
+    <div className="landing-page min-h-screen bg-[#050505] selection:bg-red-600/30 selection:text-white relative overflow-hidden">
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
       <div className="scanline"></div>

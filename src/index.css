@@ -25,7 +25,7 @@
     --bg-dropdown: rgba(18, 18, 18, 0.97);
     --bg-input: rgba(255, 255, 255, 0.06);
     --bg-nav: rgba(8, 8, 8, 0.75);
-
+    --card-bg: #111111;
 
     --text-primary: #ffffff;
     --text-secondary: #b3b3b3;
@@ -55,9 +55,9 @@
 
   /* ── LIGHT THEME ──────────────────────────────────────────────────── */
   :root[data-theme="light"] {
-    --accent-red: #d32f2f;
-    --accent-red-rgb: 211, 47, 47;
-    --accent-hover: #b71c1c;
+    --accent-red: #c62828;
+    --accent-red-rgb: 198, 40, 40;
+    --accent-hover: #8e0000;
 
     /* Backgrounds — stronger card separation */
     --bg-primary: #f4f4f6;
@@ -71,25 +71,26 @@
     --bg-dropdown: rgba(255, 255, 255, 0.99);
     --bg-input: rgba(0, 0, 0, 0.05);
     --bg-nav: rgba(255, 255, 255, 0.88);
+    --card-bg: #f5f5f5;
 
-    /* Text — High-contrast on #f4f4f6 for demo-ready readability */
-    --text-primary: #111111;
-    --text-secondary: #222222;
-    --text-tertiary: #2a2a2a;
+    /* Text — Maximum contrast for demo-ready readability */
+    --text-primary: #000000;
+    --text-secondary: #1a1a1a;
+    --text-tertiary: #222222;
     --text-muted: #333333;
-    --text-faint: #555555;
-    --text-ghost: #666666;
+    --text-faint: #444444;
+    --text-ghost: #555555;
     --text-placeholder: #666666;
 
     /* Borders — visible card edges */
-    --border-primary: rgba(0, 0, 0, 0.15);
-    --border-secondary: rgba(0, 0, 0, 0.10);
-    --border-hover: rgba(0, 0, 0, 0.28);
-    --border-active: rgba(0, 0, 0, 0.22);
+    --border-primary: rgba(0, 0, 0, 0.18);
+    --border-secondary: rgba(0, 0, 0, 0.12);
+    --border-hover: rgba(0, 0, 0, 0.30);
+    --border-active: rgba(0, 0, 0, 0.25);
 
     /* Shadows — visible card shadows */
-    --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.14);
-    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.10);
+    --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.16);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.12);
 
     /* Dot pattern */
     --dot-color: rgba(0, 0, 0, 0.05);
@@ -101,20 +102,74 @@
 
   /* ── Light-theme Tailwind red overrides ──────────────────────────── */
   /* Make Tailwind red classes more readable on light backgrounds */
-  :root[data-theme="light"] .text-red-400 { color: #c62828 !important; }
-  :root[data-theme="light"] .text-red-500 { color: #b71c1c !important; }
-  :root[data-theme="light"] .text-red-600 { color: #d32f2f !important; }
   :root[data-theme="light"] .text-red-300 { color: #c62828 !important; }
-  :root[data-theme="light"] .border-red-500 { border-color: #c62828 !important; }
-  :root[data-theme="light"] .border-red-400 { border-color: #c62828 !important; }
-  :root[data-theme="light"] .hover\:text-red-500:hover { color: #b71c1c !important; }
-  :root[data-theme="light"] .hover\:text-red-400:hover { color: #c62828 !important; }
+  :root[data-theme="light"] .text-red-400 { color: #b71c1c !important; }
+  :root[data-theme="light"] .text-red-500 { color: #9b0000 !important; }
+  :root[data-theme="light"] .text-red-600 { color: #c62828 !important; }
+  :root[data-theme="light"] .border-red-400 { border-color: #b71c1c !important; }
+  :root[data-theme="light"] .border-red-500 { border-color: #9b0000 !important; }
   :root[data-theme="light"] .hover\:text-red-300:hover { color: #c62828 !important; }
-  :root[data-theme="light"] .hover\:border-red-500:hover { border-color: #c62828 !important; }
-  :root[data-theme="light"] .hover\:border-red-400:hover { border-color: #c62828 !important; }
-  :root[data-theme="light"] .group-hover\:text-red-500:hover { color: #b71c1c !important; }
+  :root[data-theme="light"] .hover\:text-red-400:hover { color: #b71c1c !important; }
+  :root[data-theme="light"] .hover\:text-red-500:hover { color: #9b0000 !important; }
+  :root[data-theme="light"] .hover\:border-red-400:hover { border-color: #b71c1c !important; }
+  :root[data-theme="light"] .hover\:border-red-500:hover { border-color: #9b0000 !important; }
+  :root[data-theme="light"] .group-hover\:text-red-500:hover { color: #9b0000 !important; }
   :root[data-theme="light"] .group:hover .group-hover\:text-red-300 { color: #c62828 !important; }
-  :root[data-theme="light"] .group:hover .group-hover\:text-red-400 { color: #c62828 !important; }
+  :root[data-theme="light"] .group:hover .group-hover\:text-red-400 { color: #b71c1c !important; }
+
+  /* ── Light-theme Tailwind opacity text overrides ────────────────── */
+  /* Prevent Tailwind opacity-based text from being unreadable on light */
+  :root[data-theme="light"] .text-red-400\/80 { color: #b71c1c !important; }
+  :root[data-theme="light"] .text-red-400\/70 { color: #b71c1c !important; }
+  :root[data-theme="light"] .text-red-400\/60 { color: #c62828 !important; }
+  :root[data-theme="light"] .text-red-400\/50 { color: #c62828 !important; }
+  :root[data-theme="light"] .text-red-400\/40 { color: #c62828 !important; }
+  :root[data-theme="light"] .text-red-500\/70 { color: #9b0000 !important; }
+  :root[data-theme="light"] .text-red-500\/60 { color: #9b0000 !important; }
+  :root[data-theme="light"] .text-red-500\/50 { color: #9b0000 !important; }
+
+  /* ── Landing page dark-mode scoping ─────────────────────────────── */
+  /* Landing page always stays dark — override theme variables locally */
+  .landing-page {
+    --accent-red: #ff2d2d;
+    --accent-red-rgb: 255, 45, 45;
+    --bg-primary: #050505;
+    --bg-secondary: #111111;
+    --bg-tertiary: #161616;
+    --bg-elevated: #1a1a1a;
+    --bg-surface: rgba(255, 255, 255, 0.04);
+    --bg-surface-hover: rgba(255, 255, 255, 0.06);
+    --bg-overlay: rgba(0, 0, 0, 0.80);
+    --bg-dropdown: rgba(18, 18, 18, 0.97);
+    --bg-input: rgba(255, 255, 255, 0.06);
+    --bg-nav: rgba(8, 8, 8, 0.75);
+    --text-primary: #ffffff;
+    --text-secondary: #b3b3b3;
+    --text-tertiary: #a3a3a3;
+    --text-muted: #8a8a8a;
+    --text-faint: #737373;
+    --text-ghost: #5c5c5c;
+    --text-placeholder: #6b6b6b;
+    --border-primary: rgba(255, 255, 255, 0.14);
+    --border-secondary: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(255, 255, 255, 0.25);
+    --border-active: rgba(255, 255, 255, 0.20);
+    --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+    --dot-color: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    background-color: #050505;
+  }
+
+  /* Ensure light-mode Tailwind text overrides do NOT apply inside landing */
+  .landing-page .text-red-300 { color: #fca5a5 !important; }
+  .landing-page .text-red-400 { color: #f87171 !important; }
+  .landing-page .text-red-500 { color: #ef4444 !important; }
+  .landing-page .text-red-600 { color: #dc2626 !important; }
+  .landing-page .hover\:text-red-300:hover { color: #fca5a5 !important; }
+  .landing-page .hover\:text-red-400:hover { color: #f87171 !important; }
+  .landing-page .hover\:text-red-500:hover { color: #ef4444 !important; }
+  .landing-page .hover\:text-red-600:hover { color: #dc2626 !important; }
 
   body {
     font-family: 'Inter', sans-serif;
