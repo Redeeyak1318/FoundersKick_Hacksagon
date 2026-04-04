@@ -1,6 +1,6 @@
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 const GEMINI_URL =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
 /**
  * Send a message directly to the Gemini API.
@@ -25,15 +25,29 @@ export async function sendAIMessage({ systemPrompt, messages, startupContext }) 
   }
 
   // Convert chat history to Gemini's format
-  const geminiContents = messages.map((msg) => ({
-    role: msg.role === 'assistant' ? 'model' : 'user',
-    parts: [{ text: msg.content }],
-  }));
+  const geminiContents = [
+    {
+      role: 'user',
+      parts: [
+        {
+          text: `${fullSystemPrompt}\n\nConversation starts below:\n`,
+        },
+      ],
+    },
+    ...messages.map((msg) => ({
+      role: msg.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: msg.content }],
+    })),
+  ];
+
+  geminiContents.push(
+    ...messages.map((msg) => ({
+      role: msg.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: msg.content }],
+    }))
+  );
 
   const payload = {
-    system_instruction: {
-      parts: [{ text: fullSystemPrompt }],
-    },
     contents: geminiContents,
     generationConfig: {
       temperature: 0.8,
@@ -68,8 +82,36 @@ export async function sendAIMessage({ systemPrompt, messages, startupContext }) 
 // ── System Prompts ─────────────────────────────────────────────────────────
 
 export const SYSTEM_PROMPTS = {
-  technical: `You are a technical co-founder helping build a startup. Give structured technical advice.`,
-  marketing: `You are a marketing co-founder helping grow a startup. Give creative and strategic advice.`,
+  technical: `
+You are an experienced technical co-founder.
+
+Your job:
+- Give clear, structured, practical advice
+- Think in terms of scalability and real-world constraints
+- Avoid generic answers
+
+Always respond in this format:
+1. Quick Summary
+2. Recommended Approach
+3. Tech Stack / Tools
+4. Trade-offs
+5. Next Steps
+`,
+  marketing: `
+You are a growth-focused marketing co-founder.
+
+Your job:
+- Be creative but practical
+- Focus on traction and execution
+- Avoid generic advice
+
+Always respond in this format:
+1. Core Idea
+2. Strategy Breakdown
+3. Channels to Focus
+4. Expected Impact
+5. Quick Wins
+`,
 };
 
 // ── Quick Action Prompts ───────────────────────────────────────────────────
