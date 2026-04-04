@@ -1,21 +1,23 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SearchFilters from './SearchFilters';
+import MatchBadge from './MatchBadge';
+import { getCurrentUser, calculateMatchScore, calculateStartupMatchScore } from '../utils/matchScore';
 
 const MOCK_USERS = [
-  { id: 'user-1', name: 'Arjun Mehta', role: 'Full-Stack Developer', state: 'Maharashtra', district: 'Mumbai' },
-  { id: 'user-2', name: 'Priya Sharma', role: 'Product Designer', state: 'Karnataka', district: 'Bangalore' },
-  { id: 'user-3', name: 'Rahul Verma', role: 'Growth Marketer', state: 'Delhi', district: 'New Delhi' },
-  { id: 'user-4', name: 'Sneha Patel', role: 'Backend Engineer', state: 'Gujarat', district: 'Ahmedabad' },
-  { id: 'user-5', name: 'Karan Singh', role: 'Co-Founder & CEO', state: 'Haryana', district: 'Gurugram' },
-  { id: 'user-6', name: 'Ananya Gupta', role: 'Data Scientist', state: 'Telangana', district: 'Hyderabad' },
+  { id: 'user-1', name: 'Arjun Mehta', role: 'Full-Stack Developer', state: 'Maharashtra', district: 'Mumbai', skills: ['React', 'Node.js', 'TypeScript', 'AWS'], hashtags: ['Building Startup', 'Open Source', 'AI/ML'] },
+  { id: 'user-2', name: 'Priya Sharma', role: 'Product Designer', state: 'Karnataka', district: 'Bangalore', skills: ['Figma', 'UI/UX', 'Design Systems', 'Prototyping'], hashtags: ['Design Thinking', 'Product Design', 'UX Research'] },
+  { id: 'user-3', name: 'Rahul Verma', role: 'Growth Marketer', state: 'Delhi', district: 'New Delhi', skills: ['SEO', 'Content Strategy', 'Analytics', 'Paid Ads'], hashtags: ['Growth Hacking', 'SaaS', 'Marketing'] },
+  { id: 'user-4', name: 'Sneha Patel', role: 'Backend Engineer', state: 'Gujarat', district: 'Ahmedabad', skills: ['Python', 'Django', 'PostgreSQL', 'Docker'], hashtags: ['Backend', 'Cloud Native', 'DevOps'] },
+  { id: 'user-5', name: 'Karan Singh', role: 'Co-Founder & CEO', state: 'Haryana', district: 'Gurugram', skills: ['Strategy', 'Fundraising', 'Leadership', 'Product'], hashtags: ['Founder Life', 'EdTech', 'Impact'] },
+  { id: 'user-6', name: 'Ananya Gupta', role: 'Data Scientist', state: 'Telangana', district: 'Hyderabad', skills: ['ML', 'Python', 'TensorFlow', 'SQL'], hashtags: ['AI/ML', 'Data Science', 'NLP'] },
 ];
 
 const MOCK_STARTUPS = [
-  { id: 'mock-1', name: 'NeuralSync', tagline: 'AI-powered team collaboration for remote startups', stage: 'MVP', state: 'Karnataka' },
-  { id: 'mock-2', name: 'GreenLedger', tagline: 'Carbon tracking for small businesses', stage: 'Validation', state: 'Maharashtra' },
-  { id: 'mock-3', name: 'SkillForge', tagline: 'Peer-to-peer micro-mentoring marketplace', stage: 'Early Traction', state: 'Delhi' },
-  { id: 'mock-4', name: 'PackPulse', tagline: 'Smart packaging analytics for e-commerce', stage: 'Idea', state: 'Gujarat' },
+  { id: 'mock-1', name: 'NeuralSync', tagline: 'AI-powered team collaboration for remote startups', stage: 'MVP', state: 'Karnataka', description: 'AI-powered collaboration', market: 'Remote-first startups', skills: ['React', 'Node.js', 'ML', 'AI/ML'], hashtags: ['Building Startup', 'AI/ML', 'SaaS'] },
+  { id: 'mock-2', name: 'GreenLedger', tagline: 'Carbon tracking for small businesses', stage: 'Validation', state: 'Maharashtra', description: 'Carbon footprint tracking', market: 'SMBs, freelancers', skills: ['Python', 'Django', 'Analytics'], hashtags: ['Impact', 'Cloud Native', 'Open Source'] },
+  { id: 'mock-3', name: 'SkillForge', tagline: 'Peer-to-peer micro-mentoring marketplace', stage: 'Early Traction', state: 'Delhi', description: 'Micro-mentoring sessions', market: 'Gen-Z professionals', skills: ['UI/UX', 'React', 'Node.js', 'Product'], hashtags: ['EdTech', 'Design Thinking', 'Product Design'] },
+  { id: 'mock-4', name: 'PackPulse', tagline: 'Smart packaging analytics for e-commerce', stage: 'Idea', state: 'Gujarat', description: 'AI-optimized packaging', market: 'D2C e-commerce', skills: ['Python', 'TensorFlow', 'SQL'], hashtags: ['Data Science', 'AI/ML', 'Growth Hacking'] },
 ];
 
 const STAGES = ['Idea', 'Validation', 'MVP', 'Early Traction', 'Growth'];
@@ -32,6 +34,7 @@ const STAGE_COLORS = {
 
 const SearchBar = () => {
   const navigate = useNavigate();
+  const currentUser = useMemo(() => getCurrentUser(), []);
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [showResults, setShowResults] = useState(false);
@@ -328,6 +331,10 @@ const SearchBar = () => {
                         </p>
                         <p className="font-mono text-[9px] text-white/25 truncate">{user.role}</p>
                       </div>
+                      {(() => {
+                        const score = currentUser ? calculateMatchScore(currentUser, user) : 0;
+                        return score > 0 ? <MatchBadge score={score} /> : null;
+                      })()}
                       {user.state && (
                         <span className="font-mono text-[8px] text-white/15 uppercase tracking-wider shrink-0">
                           {user.state}
@@ -366,6 +373,10 @@ const SearchBar = () => {
                         </p>
                         <p className="font-mono text-[9px] text-white/25 truncate">{startup.tagline}</p>
                       </div>
+                      {(() => {
+                        const score = currentUser ? calculateStartupMatchScore(currentUser, startup) : 0;
+                        return score > 0 ? <MatchBadge score={score} /> : null;
+                      })()}
                       <span className={`shrink-0 font-mono text-[8px] px-2 py-0.5 rounded-full border tracking-wider uppercase ${STAGE_COLORS[startup.stage] || 'text-white/30 border-white/10'}`}>
                         {startup.stage}
                       </span>

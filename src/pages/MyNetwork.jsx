@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import MatchBadge from '../components/MatchBadge';
+import { getCurrentUser, calculateMatchScore } from '../utils/matchScore';
 
 const MyNetwork = () => {
   const navigate = useNavigate();
+  const currentUser = useMemo(() => getCurrentUser(), []);
   const [activeTab, setActiveTab] = useState('connected');
   const [sentRequests, setSentRequests] = useState([]);
   const [receivedRequests, setReceivedRequests] = useState([]);
@@ -123,9 +126,15 @@ const MyNetwork = () => {
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 ml-4 px-3 py-1 rounded-full border border-green-500/20 font-mono text-[9px] tracking-widest uppercase text-green-400/60 bg-green-500/10">
-                  Connected
-                </span>
+                <div className="flex items-center gap-2 shrink-0 ml-4">
+                  {(() => {
+                    const score = currentUser ? calculateMatchScore(currentUser, conn) : 0;
+                    return score > 0 ? <MatchBadge score={score} /> : null;
+                  })()}
+                  <span className="px-3 py-1 rounded-full border border-green-500/20 font-mono text-[9px] tracking-widest uppercase text-green-400/60 bg-green-500/10">
+                    Connected
+                  </span>
+                </div>
               </div>
             ))}
           </div>

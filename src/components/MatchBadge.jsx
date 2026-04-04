@@ -6,7 +6,7 @@ const MatchBadge = ({ score, variant = 'badge' }) => {
 
   if (variant === 'banner') {
     return (
-      <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-red-600/30 bg-red-600/[0.06] backdrop-blur-sm">
+      <div className="flex items-center gap-3 px-5 py-3 rounded-xl border border-red-600/30 bg-red-600/[0.06] backdrop-blur-sm shadow-[0_0_20px_rgba(220,38,38,0.08)]">
 
         <div className="relative w-10 h-10 shrink-0">
           <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
@@ -36,7 +36,7 @@ const MatchBadge = ({ score, variant = 'badge' }) => {
             Compatibility
           </span>
           <span className="font-bebas text-lg tracking-wide text-red-400">
-            Match: {score}%
+            🔥 {score}% Match
           </span>
         </div>
       </div>
@@ -45,9 +45,9 @@ const MatchBadge = ({ score, variant = 'badge' }) => {
 
 
   return (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-600/30 bg-red-600/[0.08] font-mono text-[9px] tracking-widest uppercase text-red-400 whitespace-nowrap shadow-[0_0_10px_rgba(220,38,38,0.08)]">
-      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-      Match: {score}%
+    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-600/30 bg-red-600/[0.08] font-mono text-[9px] tracking-widest uppercase text-red-400 whitespace-nowrap shadow-[0_0_12px_rgba(220,38,38,0.12)]">
+      <span className="text-[10px]">🔥</span>
+      {score}% Match
     </span>
   );
 };

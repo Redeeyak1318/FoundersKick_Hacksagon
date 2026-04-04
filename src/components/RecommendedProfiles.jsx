@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser, calculateMatchScore, getMatchLabel } from '../utils/matchScore';
+import MatchBadge from './MatchBadge';
 
 const MOCK_USERS = [
   {
@@ -60,12 +61,7 @@ const MatchRing = ({ score, size = 44 }) => {
   const offset = circumference - (score / 100) * circumference;
 
 
-  const stroke =
-    score >= 70
-      ? 'rgba(52,211,153,0.85)'
-      : score >= 40
-        ? 'rgba(251,191,36,0.85)'
-        : 'rgba(220,38,38,0.65)';
+  const stroke = 'rgba(220,38,38,0.65)';
 
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
@@ -183,11 +179,7 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
 
 
                 <div className="flex items-center gap-3 shrink-0">
-                  {label && (
-                    <span className="hidden sm:inline font-mono text-[8px] tracking-[0.25em] uppercase text-white/20">
-                      {label}
-                    </span>
-                  )}
+                  <MatchBadge score={user.score} />
                   <MatchRing score={user.score} />
                 </div>
               </div>
