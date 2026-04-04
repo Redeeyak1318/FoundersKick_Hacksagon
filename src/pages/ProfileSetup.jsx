@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
 import CustomSelect from '../components/CustomSelect';
 import { useAuth } from '../backend/auth/AuthContext';
-import { upsertProfile } from '../backend/services/profileService';
+import { updateProfile, upsertProfile } from '../backend/services/profileService';
 
 
 
@@ -79,8 +79,27 @@ const ProfileSetup = () => {
 
   // hashtags
   const [selectedHashtags, setSelectedHashtags] = useState([]);
+  
+  // UI states
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
+  const { user, profile, refreshProfile } = useAuth();
 
+  // Load existing profile if it exists (for editing)
+  useEffect(() => {
+    if (profile) {
+      setName(profile.name || '');
+      setUsername(profile.username || '');
+      setBio(profile.bio || '');
+      setState(profile.state || '');
+      setDistrict(profile.district || '');
+      setRole(profile.role || '');
+      setSelectedSkills(profile.skills || []);
+      setSelectedHashtags(profile.hashtags || []);
+    }
+  }, [profile]);
   const toggleSkill = (skill) => {
     setSelectedSkills((prev) =>
       prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
@@ -103,11 +122,11 @@ const ProfileSetup = () => {
     });
   };
 
-  const { user, refreshProfile } = useAuth();
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('[ProfileSetup] Submit triggered');
+    setErrorMsg('');
+    setSuccessMsg('');
+    setIsSubmitting(true);
 
     const profileData = {
       name,
@@ -121,37 +140,34 @@ const ProfileSetup = () => {
     };
 
     try {
-      if (user) {
-        console.log('[ProfileSetup] Authenticated user:', user.id, user.email);
-
-        const { data: savedProfile, error: upsertError } = await upsertProfile(user.id, profileData);
-
-        if (upsertError) {
-          console.error('[ProfileSetup] Upsert failed:', upsertError.message);
-          alert('Failed to save profile. Please try again.');
-          return;
-        }
-
-        if (!savedProfile) {
-          console.error('[ProfileSetup] Profile not returned after upsert');
-          alert('Profile not found after save. Please try again.');
-          return;
-        }
-
-        console.log('[ProfileSetup] Profile saved and verified:', savedProfile.id);
-
-        await refreshProfile();
-
-        navigate('/dashboard', { replace: true });
+      if (!user) {
+        // Fallback for unauthenticated guest
+        localStorage.setItem('userProfile', JSON.stringify(profileData));
+        navigate('/dashboard');
         return;
       }
 
-      console.log('[ProfileSetup] No authenticated user, using localStorage fallback');
-      localStorage.setItem('userProfile', JSON.stringify(profileData));
-      navigate('/dashboard');
+      // If user has a profile, strictly UPDATE. If not, UPSERT (initial setup).
+      let result;
+      if (profile) {
+        result = await updateProfile(profileData);
+      } else {
+        result = await upsertProfile(user.id, profileData);
+      }
+
+      const { data: savedProfile, error } = result;
+
+      if (error) {
+        setErrorMsg('Failed to update profile: ' + error.message);
+      } else if (savedProfile) {
+        setSuccessMsg('Profile updated successfully!');
+        await refreshProfile(); // MUST update local UI state after successful DB update
+        setTimeout(() => navigate('/dashboard', { replace: true }), 1000);
+      }
     } catch (err) {
-      console.error('[ProfileSetup] Unexpected error during submission:', err);
-      alert('Something went wrong. Check console for details.');
+      setErrorMsg('An unexpected error occurred. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -194,12 +210,24 @@ const ProfileSetup = () => {
       <form onSubmit={handleSubmit} className="relative z-10 max-w-3xl mx-auto px-6 pt-28 pb-20">
         <div className="text-center mb-12">
           <h1 className="font-bebas text-5xl md:text-7xl tracking-tight mb-2">
-            SET UP YOUR <span className="text-red-600">PROFILE</span>
+            {profile ? 'EDIT YOUR ' : 'SET UP YOUR '}<span className="text-red-600">PROFILE</span>
           </h1>
           <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-white/40">
             Tell us about yourself — join the founders network
           </p>
         </div>
+
+        {errorMsg && (
+          <div className="mb-6 p-4 border border-red-500/50 bg-red-500/10 text-red-400 font-mono text-sm rounded-lg">
+            {errorMsg}
+          </div>
+        )}
+        
+        {successMsg && (
+          <div className="mb-6 p-4 border border-green-500/50 bg-green-500/10 text-green-400 font-mono text-sm rounded-lg">
+            {successMsg}
+          </div>
+        )}
 
 
         <section className="mb-10">
@@ -364,10 +392,13 @@ const ProfileSetup = () => {
         <div className="flex justify-center">
           <button
             type="submit"
-            className="group relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-white rounded-full bg-gradient-to-br from-red-600 to-red-900 hover:scale-105 transition-transform"
+            disabled={isSubmitting}
+            className={`group relative inline-flex items-center justify-center p-0.5 overflow-hidden text-sm font-medium text-white rounded-full bg-gradient-to-br from-red-600 to-red-900 transition-transform ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:scale-105'}`}
           >
             <span className="relative px-16 py-4 transition-all ease-in duration-75 bg-black rounded-full group-hover:bg-opacity-0">
-              <span className="font-mono tracking-[0.4em] uppercase">Launch Profile</span>
+              <span className="font-mono tracking-[0.4em] uppercase">
+                {isSubmitting ? 'Saving...' : profile ? 'Save Changes' : 'Launch Profile'}
+              </span>
             </span>
           </button>
         </div>

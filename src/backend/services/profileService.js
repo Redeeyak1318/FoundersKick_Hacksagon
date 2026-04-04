@@ -89,3 +89,42 @@ export async function upsertProfile(userId, profileData) {
   console.log('[profileService] Profile upserted successfully:', data.id);
   return { data, error: null };
 }
+
+// ── Strict Update Profile (Authenticated User Only) ──────────────────
+export async function updateProfile(profileData) {
+  if (!supabase) {
+    return { data: null, error: new Error('Supabase client not available.') };
+  }
+
+  // 1. MUST use authenticated user
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
+    console.error('[profileService] updateProfile: User not authenticated', authError);
+    return { data: null, error: new Error('User not authenticated') };
+  }
+
+  // 2. MUST update only the logged-in user's profile using .update() with .eq("id", user.id)
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({
+      name: profileData.name,
+      username: profileData.username,
+      bio: profileData.bio,
+      state: profileData.state,
+      district: profileData.district,
+      role: profileData.role,
+      skills: profileData.skills,
+      hashtags: profileData.hashtags,
+    })
+    .eq('id', user.id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('[profileService] updateProfile error:', error.message);
+    return { data: null, error };
+  }
+
+  console.log('[profileService] Profile updated successfully:', data.id);
+  return { data, error: null };
+}
