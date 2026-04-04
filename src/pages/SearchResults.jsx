@@ -3,7 +3,6 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { searchProfiles } from '../backend/services/profileService';
 import { searchStartups } from '../backend/services/startupService';
-import Chip from '../components/Chip';
 import MatchBadge from '../components/MatchBadge';
 import { calculateMatchScore, calculateStartupMatchScore } from '../utils/matchScore';
 
@@ -25,13 +24,23 @@ const STAGE_COLORS = {
   'Growth': 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10',
 };
 
+const STAGE_FILTER_COLORS = {
+  'Idea': { active: 'bg-purple-600/15 border-purple-500/40 text-purple-400', shadow: 'shadow-[0_0_8px_rgba(168,85,247,0.1)]' },
+  'Validation': { active: 'bg-amber-600/15 border-amber-500/40 text-amber-400', shadow: 'shadow-[0_0_8px_rgba(245,158,11,0.1)]' },
+  'MVP': { active: 'bg-blue-600/15 border-blue-500/40 text-blue-400', shadow: 'shadow-[0_0_8px_rgba(59,130,246,0.1)]' },
+  'Early Traction': { active: 'bg-emerald-600/15 border-emerald-500/40 text-emerald-400', shadow: 'shadow-[0_0_8px_rgba(16,185,129,0.1)]' },
+  'Growth': { active: 'bg-red-600/15 border-red-500/40 text-red-400', shadow: 'shadow-[0_0_8px_rgba(255,45,45,0.1)]' },
+};
+
 const SearchResults = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { profile: currentUser } = useAuth();
 
+  // ── Local form state (always synced from URL) ─────────────────────
   const [searchText, setSearchText] = useState(searchParams.get('q') || '');
   const [filterState, setFilterState] = useState(searchParams.get('state') || '');
+  const [filterDistrict, setFilterDistrict] = useState(searchParams.get('district') || '');
   const [filterStage, setFilterStage] = useState(searchParams.get('stage') || '');
 
   const [users, setUsers] = useState([]);
@@ -39,19 +48,36 @@ const SearchResults = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('all');
 
-  // ── Fetch results from Supabase ───────────────────────────────────
+  // ── Read URL params → Supabase query ──────────────────────────────
   const fetchResults = useCallback(async () => {
+    const q = searchParams.get('q') || '';
+    const state = searchParams.get('state') || '';
+    const district = searchParams.get('district') || '';
+    const stage = searchParams.get('stage') || '';
+
+    // Guard: Only fetch if there's something to search
+    const hasText = q.trim().length > 0;
+    const hasFilters = !!(state || district || stage);
+
+    if (!hasText && !hasFilters) {
+      setUsers([]);
+      setStartups([]);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
       const [profileResults, startupResults] = await Promise.all([
         searchProfiles({
-          query: searchParams.get('q') || '',
-          state: searchParams.get('state') || '',
+          query: q,
+          state: state,
+          district: district,
         }),
         searchStartups({
-          query: searchParams.get('q') || '',
-          state: searchParams.get('state') || '',
-          stage: searchParams.get('stage') || '',
+          query: q,
+          state: state,
+          stage: stage,
         }),
       ]);
       setUsers(profileResults);
@@ -63,34 +89,55 @@ const SearchResults = () => {
     }
   }, [searchParams]);
 
+  // Re-fetch whenever URL params change
   useEffect(() => {
     fetchResults();
   }, [fetchResults]);
 
-  // Sync local state from URL params on navigation
+  // Sync local form state from URL on param change (e.g. back/forward nav)
   useEffect(() => {
     setSearchText(searchParams.get('q') || '');
     setFilterState(searchParams.get('state') || '');
+    setFilterDistrict(searchParams.get('district') || '');
     setFilterStage(searchParams.get('stage') || '');
   }, [searchParams]);
 
-  // ── Submit new search ─────────────────────────────────────────────
-  const handleSearch = (e) => {
+  // ── Submit search: update URL params → triggers re-fetch ──────────
+  const applySearch = (e) => {
     e?.preventDefault();
     const params = {};
     if (searchText.trim()) params.q = searchText.trim();
     if (filterState) params.state = filterState;
+    if (filterDistrict) params.district = filterDistrict;
     if (filterStage) params.stage = filterStage;
     setSearchParams(params);
   };
 
-  const clearFilters = () => {
+  const clearAllFilters = () => {
     setFilterState('');
+    setFilterDistrict('');
     setFilterStage('');
-    setSearchParams(searchText.trim() ? { q: searchText.trim() } : {});
+    // Keep text, clear filters and re-fetch
+    const params = {};
+    if (searchText.trim()) params.q = searchText.trim();
+    setSearchParams(params);
   };
 
-  const hasActiveFilters = filterState || filterStage;
+  // ── Active filter pills from URL ──────────────────────────────────
+  const activeUrlState = searchParams.get('state') || '';
+  const activeUrlDistrict = searchParams.get('district') || '';
+  const activeUrlStage = searchParams.get('stage') || '';
+  const hasActiveUrlFilters = !!(activeUrlState || activeUrlDistrict || activeUrlStage);
+
+  // Check if local filters differ from URL (user changed but hasn't applied)
+  const localFiltersMatchUrl = (
+    filterState === activeUrlState &&
+    filterDistrict === activeUrlDistrict &&
+    filterStage === activeUrlStage &&
+    searchText === (searchParams.get('q') || '')
+  );
+
+  const hasLocalFilters = !!(filterState || filterDistrict || filterStage);
   const totalResults = users.length + startups.length;
   const queryLabel = searchParams.get('q') || '';
 
@@ -109,7 +156,7 @@ const SearchResults = () => {
       </div>
 
       {/* Search Bar */}
-      <form onSubmit={handleSearch} className="mb-6">
+      <form onSubmit={applySearch} className="mb-6">
         <div className="flex items-center gap-3">
           <div className="flex-1 flex items-center border border-white/10 rounded-xl bg-white/[0.03] overflow-hidden focus-within:border-red-600/40 transition-all">
             <span className="pl-4 pr-2">
@@ -134,16 +181,61 @@ const SearchResults = () => {
         </div>
       </form>
 
+      {/* Active filter pills (from URL — what's actually applied) */}
+      {hasActiveUrlFilters && (
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <span className="font-mono text-[8px] tracking-[0.3em] uppercase text-white/20">Active:</span>
+          {activeUrlState && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600/10 border border-red-600/20 font-mono text-[9px] text-red-400/80 tracking-wider uppercase">
+              📍 {activeUrlState}
+              <button onClick={() => {
+                const p = Object.fromEntries(searchParams.entries());
+                delete p.state;
+                setSearchParams(p);
+              }} className="ml-0.5 hover:text-red-300 cursor-pointer">×</button>
+            </span>
+          )}
+          {activeUrlDistrict && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600/10 border border-blue-600/20 font-mono text-[9px] text-blue-400/80 tracking-wider uppercase">
+              🏘 {activeUrlDistrict}
+              <button onClick={() => {
+                const p = Object.fromEntries(searchParams.entries());
+                delete p.district;
+                setSearchParams(p);
+              }} className="ml-0.5 hover:text-blue-300 cursor-pointer">×</button>
+            </span>
+          )}
+          {activeUrlStage && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/10 border border-purple-600/20 font-mono text-[9px] text-purple-400/80 tracking-wider uppercase">
+              🚀 {activeUrlStage}
+              <button onClick={() => {
+                const p = Object.fromEntries(searchParams.entries());
+                delete p.stage;
+                setSearchParams(p);
+              }} className="ml-0.5 hover:text-purple-300 cursor-pointer">×</button>
+            </span>
+          )}
+          <button
+            onClick={clearAllFilters}
+            className="font-mono text-[8px] px-3 py-1 border border-white/8 rounded-full text-white/25 hover:text-white/50 hover:border-white/15 transition-all uppercase tracking-widest cursor-pointer"
+          >
+            Clear All
+          </button>
+        </div>
+      )}
+
       {/* Filters */}
-      <div className="mb-6 space-y-4">
+      <div className="mb-6 space-y-4 border border-white/5 rounded-xl p-4 bg-white/[0.01]">
+        <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/20">Filters</p>
+
         {/* State Filter */}
         <div>
           <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2">State</p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scroll">
             {STATES.map((s) => (
               <button
                 key={s}
-                onClick={() => { setFilterState(filterState === s ? '' : s); }}
+                onClick={() => setFilterState(filterState === s ? '' : s)}
                 className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-wider uppercase border transition-all duration-200 cursor-pointer ${
                   filterState === s
                     ? 'bg-red-600/15 border-red-600/40 text-red-400 shadow-[0_0_8px_rgba(255,45,45,0.1)]'
@@ -160,38 +252,45 @@ const SearchResults = () => {
         <div>
           <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2">Startup Stage</p>
           <div className="flex flex-wrap gap-1.5">
-            {STAGES.map((s) => (
-              <button
-                key={s}
-                onClick={() => { setFilterStage(filterStage === s ? '' : s); }}
-                className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-wider uppercase border transition-all duration-200 cursor-pointer ${
-                  filterStage === s
-                    ? 'bg-red-600/15 border-red-600/40 text-red-400 shadow-[0_0_8px_rgba(255,45,45,0.1)]'
-                    : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+            {STAGES.map((s) => {
+              const isActive = filterStage === s;
+              const colors = STAGE_FILTER_COLORS[s] || { active: '', shadow: '' };
+              return (
+                <button
+                  key={s}
+                  onClick={() => setFilterStage(filterStage === s ? '' : s)}
+                  className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-wider uppercase border transition-all duration-200 cursor-pointer ${
+                    isActive
+                      ? `${colors.active} ${colors.shadow}`
+                      : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                  }`}
+                >
+                  {s}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Apply / Clear */}
-        <div className="flex items-center gap-3">
-          {hasActiveFilters && (
+        {/* Apply button — only show when local state differs from URL */}
+        <div className="flex items-center gap-3 pt-1">
+          <button
+            onClick={applySearch}
+            disabled={localFiltersMatchUrl}
+            className={`font-mono text-[9px] px-5 py-2 border rounded-full transition-all uppercase tracking-widest cursor-pointer ${
+              !localFiltersMatchUrl
+                ? 'border-red-600/50 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_16px_rgba(255,45,45,0.12)] animate-pulse'
+                : 'border-white/8 text-white/15 cursor-default'
+            }`}
+          >
+            {!localFiltersMatchUrl ? '🔍 Apply Changes' : '✓ Up to Date'}
+          </button>
+          {hasLocalFilters && (
             <button
-              onClick={handleSearch}
-              className="font-mono text-[9px] px-5 py-2 border border-red-600/40 rounded-full text-red-400/80 hover:bg-red-600/10 transition-all uppercase tracking-widest cursor-pointer"
-            >
-              Apply Filters
-            </button>
-          )}
-          {hasActiveFilters && (
-            <button
-              onClick={clearFilters}
+              onClick={clearAllFilters}
               className="font-mono text-[9px] px-5 py-2 border border-white/10 rounded-full text-white/30 hover:text-white/50 hover:border-white/20 transition-all uppercase tracking-widest cursor-pointer"
             >
-              Clear All
+              Clear Filters
             </button>
           )}
         </div>
@@ -202,6 +301,7 @@ const SearchResults = () => {
         <p className="font-mono text-[10px] text-white/30 tracking-wider">
           {loading ? 'Searching...' : `${totalResults} result${totalResults !== 1 ? 's' : ''}`}
           {queryLabel && <span className="text-red-400/60 ml-1">for "{queryLabel}"</span>}
+          {hasActiveUrlFilters && <span className="text-purple-400/40 ml-1">with filters</span>}
         </p>
       </div>
 

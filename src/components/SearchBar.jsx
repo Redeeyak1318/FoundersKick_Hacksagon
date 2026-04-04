@@ -60,14 +60,16 @@ const SearchBar = () => {
   // Debounce timer
   const debounceRef = useRef(null);
 
-  const hasActiveFilters = filters.state || filters.district || filters.stage;
-  const isSearching = query.trim().length > 0 || hasActiveFilters;
+  const hasActiveFilters = !!(filters.state || filters.district || filters.stage);
+  const hasSearch = query.trim().length > 0;
+  const isSearchActive = hasSearch || hasActiveFilters;
 
   // ── Perform Supabase search (debounced) ────────────────────────────
   const performSearch = useCallback(async (q, f) => {
     const hasQuery = q.trim().length > 0;
-    const hasFilters = f.state || f.district || f.stage;
+    const hasFilters = !!(f.state || f.district || f.stage);
 
+    // Only clear results if there's truly nothing to search for
     if (!hasQuery && !hasFilters) {
       setSearchUsers([]);
       setSearchStartupsData([]);
@@ -118,7 +120,7 @@ const SearchBar = () => {
     }
   }, [filters, hasActiveFilters]);
 
-  // Click outside
+  // Click outside — closes dropdown and filter panel
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
@@ -157,10 +159,17 @@ const SearchBar = () => {
   };
 
   const navigateToFullResults = () => {
+    // Build URL with ALL active params — text + filter popup values
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
     if (filters.state) params.set('state', filters.state);
+    if (filters.district) params.set('district', filters.district);
     if (filters.stage) params.set('stage', filters.stage);
+
+    // Only navigate if there's something to search for
+    if (!query.trim() && !filters.state && !filters.district && !filters.stage) {
+      return;
+    }
 
     setExpanded(false);
     setShowResults(false);
@@ -177,12 +186,22 @@ const SearchBar = () => {
     inputRef.current?.focus();
   };
 
-  const handleCollapse = () => {
-    if (!query && !hasActiveFilters) {
-      setExpanded(false);
-      setShowResults(false);
-      setShowFilters(false);
-    }
+  // FIXED: Don't collapse when filter panel is open — prevents blur from
+  // killing the search bar when user clicks filter chips
+  const handleBlur = (e) => {
+    // If focus is moving to another element inside the container, don't collapse
+    if (containerRef.current?.contains(e.relatedTarget)) return;
+    // If filter panel is open, don't collapse
+    if (showFilters) return;
+    // If there are active filters or query, don't collapse
+    if (query || hasActiveFilters) return;
+    // Otherwise allow collapse on next tick (gives click handlers time to fire)
+    setTimeout(() => {
+      if (!showFilters && !query && !hasActiveFilters) {
+        setExpanded(false);
+        setShowResults(false);
+      }
+    }, 200);
   };
 
   const removeFilter = (key) => {
@@ -232,7 +251,7 @@ const SearchBar = () => {
               value={query}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
-              onBlur={handleCollapse}
+              onBlur={handleBlur}
               onKeyDown={handleKeyDown}
               placeholder="Search users or startups..."
               className="flex-1 bg-transparent border-none outline-none font-mono text-[11px] text-white/80 placeholder:text-white/20 pr-2 py-2 tracking-wider"
@@ -243,6 +262,7 @@ const SearchBar = () => {
             <div className="flex items-center gap-1 pr-2 shrink-0">
               {(query || hasActiveFilters) && (
                 <button
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={handleClear}
                   className="w-5 h-5 flex items-center justify-center text-white/30 hover:text-white/60 transition-colors cursor-pointer"
                   title="Clear"
@@ -253,6 +273,7 @@ const SearchBar = () => {
                 </button>
               )}
               <button
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={(e) => { e.stopPropagation(); setShowFilters(!showFilters); }}
                 className={`
                   w-6 h-6 flex items-center justify-center rounded-full transition-all cursor-pointer
@@ -277,19 +298,19 @@ const SearchBar = () => {
         <div className="absolute top-full left-0 right-0 mt-1.5 flex flex-wrap gap-1.5 z-[60]">
           {filters.state && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600/10 border border-red-600/20 font-mono text-[9px] text-red-400/80 tracking-wider uppercase">
-              {filters.state}
+              📍 {filters.state}
               <button onClick={() => removeFilter('state')} className="ml-0.5 hover:text-red-300 cursor-pointer">×</button>
             </span>
           )}
           {filters.district && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600/10 border border-blue-600/20 font-mono text-[9px] text-blue-400/80 tracking-wider uppercase">
-              {filters.district}
+              🏘 {filters.district}
               <button onClick={() => removeFilter('district')} className="ml-0.5 hover:text-blue-300 cursor-pointer">×</button>
             </span>
           )}
           {filters.stage && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/10 border border-purple-600/20 font-mono text-[9px] text-purple-400/80 tracking-wider uppercase">
-              {filters.stage}
+              🚀 {filters.stage}
               <button onClick={() => removeFilter('stage')} className="ml-0.5 hover:text-purple-300 cursor-pointer">×</button>
             </span>
           )}
@@ -298,7 +319,10 @@ const SearchBar = () => {
 
       {/* Filter Panel */}
       {expanded && showFilters && (
-        <div className="absolute top-full left-0 mt-10 z-[61]">
+        <div
+          className={`absolute top-full left-0 z-[61] ${hasActiveFilters ? 'mt-10' : 'mt-2'}`}
+          onMouseDown={(e) => e.preventDefault()}
+        >
           <SearchFilters
             filters={filters}
             setFilters={setFilters}
@@ -306,11 +330,23 @@ const SearchBar = () => {
             districts={DISTRICTS}
             stages={STAGES}
           />
+          {/* Search button inside filter panel */}
+          <button
+            onClick={navigateToFullResults}
+            disabled={!isSearchActive}
+            className={`mt-2 w-[300px] py-2.5 rounded-xl border font-mono text-[10px] tracking-widest uppercase transition-all duration-300 cursor-pointer ${
+              isSearchActive
+                ? 'border-red-600/50 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)]'
+                : 'border-white/10 text-white/20 cursor-not-allowed'
+            }`}
+          >
+            🔍 Search with Filters
+          </button>
         </div>
       )}
 
       {/* Results Dropdown */}
-      {expanded && showResults && isSearching && (
+      {expanded && showResults && isSearchActive && !showFilters && (
         <div
           className={`
             absolute top-full left-0 right-0 z-[59] border border-white/10 rounded-xl
@@ -333,6 +369,9 @@ const SearchBar = () => {
                 <span className="text-lg opacity-20">🔍</span>
               </div>
               <p className="font-mono text-[11px] text-white/25 tracking-wider">No results found</p>
+              {hasActiveFilters && (
+                <p className="font-mono text-[9px] text-white/15 mt-1">Try adjusting your filters</p>
+              )}
             </div>
           ) : (
             <div className="py-2">
