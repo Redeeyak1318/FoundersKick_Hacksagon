@@ -4,28 +4,14 @@ import Chip from '../components/Chip';
 
 
 
-const COUNTRIES = ['India', 'United States', 'United Kingdom', 'Canada', 'Australia', 'Germany', 'Singapore', 'UAE', 'Other'];
-
-const STATES_BY_COUNTRY = {
-  India: ['Maharashtra', 'Karnataka', 'Delhi', 'Tamil Nadu', 'Telangana', 'Gujarat', 'Uttar Pradesh', 'West Bengal', 'Rajasthan', 'Kerala', 'Other'],
-  'United States': ['California', 'New York', 'Texas', 'Florida', 'Washington', 'Massachusetts', 'Illinois', 'Other'],
-  'United Kingdom': ['England', 'Scotland', 'Wales', 'Northern Ireland'],
-  Canada: ['Ontario', 'British Columbia', 'Quebec', 'Alberta', 'Other'],
-  Australia: ['New South Wales', 'Victoria', 'Queensland', 'Western Australia', 'Other'],
-  Germany: ['Bavaria', 'Berlin', 'Hamburg', 'Hesse', 'Other'],
-  Singapore: ['Singapore'],
-  UAE: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Other'],
-  Other: ['Other'],
-};
-
-const DISTRICTS_BY_STATE = {
-  Maharashtra: ['Mumbai', 'Pune', 'Nagpur', 'Thane', 'Nashik', 'Other'],
-  Karnataka: ['Bengaluru', 'Mysuru', 'Hubli', 'Mangaluru', 'Other'],
-  Delhi: ['New Delhi', 'North Delhi', 'South Delhi', 'East Delhi', 'West Delhi'],
-  'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai', 'Salem', 'Other'],
-  Telangana: ['Hyderabad', 'Warangal', 'Nizamabad', 'Other'],
-  Default: ['District 1', 'District 2', 'Other'],
-};
+const STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+  'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
+  'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra',
+  'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+  'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
+  'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+];
 
 const ROLES = [
   'Founder', 'Co-Founder', 'Developer', 'Designer', 'Marketer',
@@ -78,7 +64,6 @@ const ProfileSetup = () => {
   const [bio, setBio] = useState('');
 
   // address
-  const [country, setCountry] = useState('');
   const [state, setState] = useState('');
   const [district, setDistrict] = useState('');
 
@@ -121,7 +106,6 @@ const ProfileSetup = () => {
       name,
       username,
       bio,
-      country,
       state,
       district,
       role,
@@ -131,10 +115,6 @@ const ProfileSetup = () => {
     localStorage.setItem('userProfile', JSON.stringify(profile));
     navigate('/dashboard');
   };
-
-
-  const stateOptions = STATES_BY_COUNTRY[country] || [];
-  const districtOptions = DISTRICTS_BY_STATE[state] || DISTRICTS_BY_STATE.Default || [];
 
 
   const inputClass =
@@ -225,42 +205,28 @@ const ProfileSetup = () => {
 
         <section className="mb-10">
           {sectionTitle('Location', 'Where are you based?')}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div>
-              <label className={labelClass}>Country</label>
-              <select
-                className={inputClass}
-                value={country}
-                onChange={(e) => { setCountry(e.target.value); setState(''); setDistrict(''); }}
-                required
-              >
-                <option value="">Select Country</option>
-                {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <label className={labelClass}>State</label>
               <select
                 className={inputClass}
                 value={state}
-                onChange={(e) => { setState(e.target.value); setDistrict(''); }}
-                disabled={!country}
+                onChange={(e) => setState(e.target.value)}
+                required
               >
                 <option value="">Select State</option>
-                {stateOptions.map((s) => <option key={s} value={s}>{s}</option>)}
+                {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
               <label className={labelClass}>District</label>
-              <select
+              <input
+                type="text"
                 className={inputClass}
+                placeholder="Enter your district"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                disabled={!state}
-              >
-                <option value="">Select District</option>
-                {districtOptions.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
+              />
             </div>
           </div>
         </section>
