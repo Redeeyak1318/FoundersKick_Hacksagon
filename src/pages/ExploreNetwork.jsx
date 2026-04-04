@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MatchBadge from '../components/MatchBadge';
+import RecommendedProfiles from '../components/RecommendedProfiles';
 import { getCurrentUser, calculateMatchScore } from '../utils/matchScore';
 
 const MOCK_USERS = [
@@ -105,6 +106,18 @@ const ExploreNetwork = () => {
       </p>
 
 
+      <RecommendedProfiles limit={5} compact />
+
+
+      <div className="flex items-center gap-4 mt-10 mb-6">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+        <span className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/15">
+          All People
+        </span>
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+      </div>
+
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {MOCK_USERS.map((user) => {
           const alreadySent = connectedIds.has(user.id);
@@ -158,7 +171,7 @@ const ExploreNetwork = () => {
                 ))}
               </div>
 
-              {/* Match Score Badge */}
+
               {matchScore > 0 && (
                 <div className="pt-2 border-t border-white/5">
                   <MatchBadge score={matchScore} />
