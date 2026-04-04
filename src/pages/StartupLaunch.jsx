@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../backend/auth/AuthContext';
+import { createStartup } from '../backend/services/startupService';
 import FormInput from '../components/FormInput';
 import FormTextarea from '../components/FormTextarea';
 import FormSelect from '../components/FormSelect';
@@ -20,7 +22,9 @@ const STATES = [
 
 const StartupLaunch = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [section, setSection] = useState(1);
+  const [launching, setLaunching] = useState(false);
 
   // Section 1 — Startup Details
   const [name, setName] = useState('');
@@ -56,10 +60,7 @@ const StartupLaunch = () => {
   const activeRole = role || '';
   const canProceed = name.trim() && tagline.trim() && description.trim() && problem.trim() && stage && activeRole.trim() && reason.trim();
 
-  // Role handlers — chip-based like skills
-  const selectPresetRole = (r) => {
-    setRole(r);
-  };
+  const selectPresetRole = (r) => setRole(r);
 
   const addCustomRole = () => {
     const trimmed = customRoleInput.trim();
@@ -76,7 +77,6 @@ const StartupLaunch = () => {
     if (role === r) setRole('');
   };
 
-  // Section 2 validation
   const validateSection2 = () => {
     const newErrors = {};
     if (!solution.trim()) newErrors.solution = 'Solution is required';
@@ -86,12 +86,17 @@ const StartupLaunch = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleLaunch = () => {
+  const handleLaunch = async () => {
     setTriedSubmit(true);
     if (!validateSection2()) return;
+    if (!user) {
+      alert('You must be logged in to launch a startup.');
+      return;
+    }
 
-    const startup = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    setLaunching(true);
+
+    const { data, error } = await createStartup(user.id, {
       name: name.trim(),
       tagline: tagline.trim(),
       description: description.trim(),
@@ -102,26 +107,24 @@ const StartupLaunch = () => {
       market: market.trim(),
       solution: solution.trim(),
       isPublicSolution,
-      location: {
-        state: locState,
-        district: locDistrict.trim(),
-      },
-      state: locState,
-      contact: {
-        email: email.trim(),
-        phone: phone.trim(),
-        instagram: instagram.trim(),
-        linkedin: linkedin.trim(),
-        facebook: facebook.trim(),
-      },
-      createdAt: new Date().toISOString(),
-    };
+      locationState: locState,
+      locationDistrict: locDistrict.trim(),
+      contactEmail: email.trim(),
+      contactPhone: phone.trim(),
+      contactInstagram: instagram.trim(),
+      contactLinkedin: linkedin.trim(),
+      contactFacebook: facebook.trim(),
+    });
 
-    const existing = JSON.parse(localStorage.getItem('myStartups') || '[]');
-    existing.push(startup);
-    localStorage.setItem('myStartups', JSON.stringify(existing));
+    setLaunching(false);
 
-    navigate('/dashboard');
+    if (error) {
+      alert('Failed to launch startup: ' + error.message);
+      return;
+    }
+
+    console.log('[StartupLaunch] Startup created:', data.id);
+    navigate('/dashboard/my-startups');
   };
 
   const ErrorMsg = ({ field }) => {
@@ -136,7 +139,7 @@ const StartupLaunch = () => {
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-
+      {/* Header */}
       <div className="mb-10">
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
           New Venture
@@ -147,7 +150,7 @@ const StartupLaunch = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
       </div>
 
-
+      {/* Steps */}
       <div className="flex items-center gap-4 mb-10">
         {[1, 2].map((step) => (
           <button
@@ -172,115 +175,37 @@ const StartupLaunch = () => {
         ))}
       </div>
 
-
+      {/* Section 1 */}
       {section === 1 && (
         <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
-          <FormInput
-            label="Startup Name"
-            id="startup-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. NeuralSync"
-            required
-          />
-          <FormInput
-            label="Tagline"
-            id="startup-tagline"
-            value={tagline}
-            onChange={(e) => setTagline(e.target.value)}
-            placeholder="One-liner that captures your vision"
-            required
-          />
-          <FormTextarea
-            label="Description"
-            id="startup-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="What does your startup do? Describe in detail..."
-            required
-          />
-          <FormTextarea
-            label="Problem Statement"
-            id="startup-problem"
-            value={problem}
-            onChange={(e) => setProblem(e.target.value)}
-            placeholder="What problem are you solving?"
-            required
-          />
-          <FormSelect
-            label="Development Stage"
-            id="startup-stage"
-            value={stage}
-            onChange={(e) => setStage(e.target.value)}
-            options={STAGES}
-            placeholder="Select your stage..."
-            required
-          />
-          <FormTextarea
-            label="Reason to Work on This Problem"
-            id="startup-reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Why are you passionate about solving this?"
-            rows={3}
-            required
-          />
-          <FormInput
-            label="Target Market"
-            id="startup-market"
-            value={market}
-            onChange={(e) => setMarket(e.target.value)}
-            placeholder="e.g. Gen-Z remote workers, SaaS startups"
-          />
+          <FormInput label="Startup Name" id="startup-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. NeuralSync" required />
+          <FormInput label="Tagline" id="startup-tagline" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="One-liner that captures your vision" required />
+          <FormTextarea label="Description" id="startup-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does your startup do? Describe in detail..." required />
+          <FormTextarea label="Problem Statement" id="startup-problem" value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="What problem are you solving?" required />
+          <FormSelect label="Development Stage" id="startup-stage" value={stage} onChange={(e) => setStage(e.target.value)} options={STAGES} placeholder="Select your stage..." required />
+          <FormTextarea label="Reason to Work on This Problem" id="startup-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why are you passionate about solving this?" rows={3} required />
+          <FormInput label="Target Market" id="startup-market" value={market} onChange={(e) => setMarket(e.target.value)} placeholder="e.g. Gen-Z remote workers, SaaS startups" />
 
           {/* Location */}
           <div className="space-y-3">
-            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
-              Location
-            </span>
+            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">Location</span>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormSelect
-                label="State"
-                id="startup-state"
-                value={locState}
-                onChange={(e) => setLocState(e.target.value)}
-                options={STATES}
-                placeholder="Select state..."
-              />
-              <FormInput
-                label="District"
-                id="startup-district"
-                value={locDistrict}
-                onChange={(e) => setLocDistrict(e.target.value)}
-                placeholder="Enter district..."
-              />
+              <FormSelect label="State" id="startup-state" value={locState} onChange={(e) => setLocState(e.target.value)} options={STATES} placeholder="Select state..." />
+              <FormInput label="District" id="startup-district" value={locDistrict} onChange={(e) => setLocDistrict(e.target.value)} placeholder="Enter district..." />
             </div>
           </div>
 
-          {/* Role Selector — Chip-based */}
+          {/* Role Selector */}
           <div className="flex flex-col gap-3">
             <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
               Your Role <span className="text-red-500 ml-1">*</span>
             </span>
             <div className="flex flex-wrap gap-2">
               {ROLES.map((r) => (
-                <Chip
-                  key={r}
-                  label={r}
-                  selected={role === r}
-                  onClick={() => selectPresetRole(r)}
-                />
+                <Chip key={r} label={r} selected={role === r} onClick={() => selectPresetRole(r)} />
               ))}
-              {/* Custom roles as removable chips */}
               {customRoles.map((r) => (
-                <Chip
-                  key={r}
-                  label={r}
-                  selected={role === r}
-                  removable
-                  onClick={() => setRole(r)}
-                  onRemove={() => removeCustomRole(r)}
-                />
+                <Chip key={r} label={r} selected={role === r} removable onClick={() => setRole(r)} onRemove={() => removeCustomRole(r)} />
               ))}
             </div>
             <div className="flex items-center gap-3 mt-1">
@@ -292,11 +217,7 @@ const StartupLaunch = () => {
                 placeholder="Add a custom role..."
                 className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all duration-300"
               />
-              <button
-                type="button"
-                onClick={addCustomRole}
-                className="px-5 py-2.5 border border-white/10 rounded-xl font-mono text-[10px] tracking-widest uppercase text-white/50 hover:border-red-600/50 hover:text-red-400 transition-all cursor-pointer"
-              >
+              <button type="button" onClick={addCustomRole} className="px-5 py-2.5 border border-white/10 rounded-xl font-mono text-[10px] tracking-widest uppercase text-white/50 hover:border-red-600/50 hover:text-red-400 transition-all cursor-pointer">
                 Add
               </button>
             </div>
@@ -320,84 +241,36 @@ const StartupLaunch = () => {
         </div>
       )}
 
-
+      {/* Section 2 */}
       {section === 2 && (
         <div className="space-y-8">
-
           <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
             <div className="flex items-center justify-between mb-2">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">Solution</p>
             </div>
             <div>
-              <FormTextarea
-                label="Your Solution"
-                id="startup-solution"
-                value={solution}
-                onChange={(e) => { setSolution(e.target.value); if (errors.solution) setErrors((prev) => ({ ...prev, solution: '' })); }}
-                placeholder="Describe how you plan to solve the problem..."
-                rows={5}
-                required
-              />
+              <FormTextarea label="Your Solution" id="startup-solution" value={solution} onChange={(e) => { setSolution(e.target.value); if (errors.solution) setErrors((prev) => ({ ...prev, solution: '' })); }} placeholder="Describe how you plan to solve the problem..." rows={5} required />
               {triedSubmit && <ErrorMsg field="solution" />}
             </div>
-            <VisibilityToggle
-              isPublic={isPublicSolution}
-              onToggle={() => setIsPublicSolution(!isPublicSolution)}
-            />
+            <VisibilityToggle isPublic={isPublicSolution} onToggle={() => setIsPublicSolution(!isPublicSolution)} />
           </div>
-
 
           <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-6">
             <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 mb-2">Contact Details</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <FormInput
-                  label="Email"
-                  id="contact-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((prev) => ({ ...prev, email: '' })); }}
-                  placeholder="you@startup.com"
-                  required
-                />
+                <FormInput label="Email" id="contact-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((prev) => ({ ...prev, email: '' })); }} placeholder="you@startup.com" required />
                 {triedSubmit && <ErrorMsg field="email" />}
               </div>
               <div>
-                <FormInput
-                  label="Phone Number"
-                  id="contact-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => { setPhone(e.target.value); if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' })); }}
-                  placeholder="+91 98765 43210"
-                  required
-                />
+                <FormInput label="Phone Number" id="contact-phone" type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' })); }} placeholder="+91 98765 43210" required />
                 {triedSubmit && <ErrorMsg field="phone" />}
               </div>
-              <FormInput
-                label="Instagram"
-                id="contact-instagram"
-                value={instagram}
-                onChange={(e) => setInstagram(e.target.value)}
-                placeholder="@handle"
-              />
-              <FormInput
-                label="LinkedIn"
-                id="contact-linkedin"
-                value={linkedin}
-                onChange={(e) => setLinkedin(e.target.value)}
-                placeholder="linkedin.com/in/..."
-              />
-              <FormInput
-                label="Facebook"
-                id="contact-facebook"
-                value={facebook}
-                onChange={(e) => setFacebook(e.target.value)}
-                placeholder="facebook.com/..."
-              />
+              <FormInput label="Instagram" id="contact-instagram" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@handle" />
+              <FormInput label="LinkedIn" id="contact-linkedin" value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder="linkedin.com/in/..." />
+              <FormInput label="Facebook" id="contact-facebook" value={facebook} onChange={(e) => setFacebook(e.target.value)} placeholder="facebook.com/..." />
             </div>
           </div>
-
 
           <div className="flex items-center justify-between pt-4">
             <button
@@ -408,9 +281,14 @@ const StartupLaunch = () => {
             </button>
             <button
               onClick={handleLaunch}
-              className="font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_30px_rgba(255,45,45,0.2)]"
+              disabled={launching}
+              className={`font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer border ${
+                launching
+                  ? 'border-white/10 text-white/20 cursor-not-allowed'
+                  : 'border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_30px_rgba(255,45,45,0.2)]'
+              }`}
             >
-              🚀 Launch Startup
+              {launching ? '⏳ Launching...' : '🚀 Launch Startup'}
             </button>
           </div>
         </div>

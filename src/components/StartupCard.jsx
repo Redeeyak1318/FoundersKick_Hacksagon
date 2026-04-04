@@ -12,6 +12,10 @@ const STAGE_COLORS = {
 const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) => {
   const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
 
+  // Normalize field names (support both camelCase and snake_case from DB)
+  const isPublicSolution = startup.isPublicSolution ?? startup.is_public_solution ?? false;
+  const createdAt = startup.createdAt ?? startup.created_at;
+
   return (
     <div
       onClick={onClick}
@@ -46,7 +50,7 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
 
       {showSolution && (
         <div className="mt-3">
-          {startup.isPublicSolution && startup.solution ? (
+          {isPublicSolution && startup.solution ? (
             <div className="bg-white/[0.02] border border-white/5 rounded-xl px-4 py-3">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">
                 🌐 Solution
@@ -68,9 +72,9 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
 
 
       <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
-        {startup.createdAt ? (
+        {createdAt ? (
           <p className="font-mono text-[9px] text-white/15 tracking-wider">
-            Launched {new Date(startup.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            Launched {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </p>
         ) : <div />}
 

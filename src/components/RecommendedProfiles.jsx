@@ -1,65 +1,15 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser, calculateMatchScore, getMatchLabel } from '../utils/matchScore';
+import { useAuth } from '../backend/auth/AuthContext';
+import { getAllProfiles } from '../backend/services/profileService';
+import { calculateMatchScore, getMatchLabel } from '../utils/matchScore';
 import MatchBadge from './MatchBadge';
-
-const MOCK_USERS = [
-  {
-    id: 'user-1',
-    name: 'Arjun Mehta',
-    username: '@arjunm',
-    role: 'Full-Stack Developer',
-    skills: ['React', 'Node.js', 'TypeScript', 'AWS'],
-    hashtags: ['Building Startup', 'Open Source', 'AI/ML'],
-  },
-  {
-    id: 'user-2',
-    name: 'Priya Sharma',
-    username: '@priyasharma',
-    role: 'Product Designer',
-    skills: ['Figma', 'UI/UX', 'Design Systems', 'Prototyping'],
-    hashtags: ['Design Thinking', 'Product Design', 'UX Research'],
-  },
-  {
-    id: 'user-3',
-    name: 'Rahul Verma',
-    username: '@rahulv',
-    role: 'Growth Marketer',
-    skills: ['SEO', 'Content Strategy', 'Analytics', 'Paid Ads'],
-    hashtags: ['Growth Hacking', 'SaaS', 'Marketing'],
-  },
-  {
-    id: 'user-4',
-    name: 'Sneha Patel',
-    username: '@snehap',
-    role: 'Backend Engineer',
-    skills: ['Python', 'Django', 'PostgreSQL', 'Docker'],
-    hashtags: ['Backend', 'Cloud Native', 'DevOps'],
-  },
-  {
-    id: 'user-5',
-    name: 'Karan Singh',
-    username: '@karans',
-    role: 'Co-Founder & CEO',
-    skills: ['Strategy', 'Fundraising', 'Leadership', 'Product'],
-    hashtags: ['Founder Life', 'EdTech', 'Impact'],
-  },
-  {
-    id: 'user-6',
-    name: 'Ananya Gupta',
-    username: '@ananyag',
-    role: 'Data Scientist',
-    skills: ['ML', 'Python', 'TensorFlow', 'SQL'],
-    hashtags: ['AI/ML', 'Data Science', 'NLP'],
-  },
-];
 
 /* ── Animated ring gauge for match % ───────────────────────── */
 const MatchRing = ({ score, size = 44 }) => {
   const r = (size - 6) / 2;
   const circumference = 2 * Math.PI * r;
   const offset = circumference - (score / 100) * circumference;
-
 
   const stroke = 'rgba(220,38,38,0.65)';
 
@@ -100,17 +50,26 @@ const MatchRing = ({ score, size = 44 }) => {
 
 const RecommendedProfiles = ({ limit = 5, compact = false }) => {
   const navigate = useNavigate();
-  const currentUser = useMemo(() => getCurrentUser(), []);
+  const { user, profile: currentUser } = useAuth();
+  const [allProfiles, setAllProfiles] = useState([]);
+
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      const profiles = await getAllProfiles(user?.id);
+      setAllProfiles(profiles);
+    };
+    fetchProfiles();
+  }, [user]);
 
   const ranked = useMemo(() => {
-    if (!currentUser) return [];
+    if (!currentUser || allProfiles.length === 0) return [];
 
-    return MOCK_USERS
+    return allProfiles
       .map((u) => ({ ...u, score: calculateMatchScore(currentUser, u) }))
       .filter((u) => u.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, limit);
-  }, [currentUser, limit]);
+  }, [currentUser, allProfiles, limit]);
 
 
   if (ranked.length === 0) {
@@ -159,14 +118,12 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
                   {String(i + 1).padStart(2, '0')}
                 </span>
 
-
                 <div className="shrink-0 w-9 h-9 rounded-full border border-red-600/30 bg-red-600/[0.06]
                   flex items-center justify-center group-hover:border-red-500/50 transition-colors">
                   <span className="font-bebas text-sm text-red-400/80 group-hover:text-red-300 transition-colors">
-                    {user.name.charAt(0)}
+                    {user.name ? user.name.charAt(0) : '?'}
                   </span>
                 </div>
-
 
                 <div className="flex-1 min-w-0">
                   <h4 className="font-bebas text-[17px] tracking-wide text-white/90 group-hover:text-red-400 transition-colors truncate leading-tight">
@@ -176,7 +133,6 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
                     {user.role}
                   </p>
                 </div>
-
 
                 <div className="flex items-center gap-3 shrink-0">
                   <MatchBadge score={user.score} />
@@ -213,7 +169,6 @@ const SectionHeader = () => (
         Recommended for You
       </h3>
     </div>
-
 
     <div className="flex-1 h-px bg-gradient-to-r from-red-600/20 to-transparent ml-2" />
   </div>

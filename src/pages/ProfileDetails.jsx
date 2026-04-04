@@ -1,85 +1,15 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../backend/auth/AuthContext';
+import { getProfileById } from '../backend/services/profileService';
+import { getMyStartups } from '../backend/services/startupService';
+import { sendConnectionRequest, getConnectionStatus, cancelConnectionRequest } from '../backend/services/connectionService';
+import { sendInvite, getSentInvites } from '../backend/services/inviteService';
 import Chip from '../components/Chip';
 import MatchBadge from '../components/MatchBadge';
-import { getCurrentUser, calculateMatchScore } from '../utils/matchScore';
+import { calculateMatchScore } from '../utils/matchScore';
 
 const INVITE_ROLES = ['Co-Founder', 'Developer', 'Designer', 'Marketing', 'Sales'];
-
-const MOCK_USERS = [
-  {
-    id: 'user-1',
-    name: 'Arjun Mehta',
-    username: 'arjunm',
-    bio: 'Building scalable web apps and exploring the intersection of AI and developer tooling.',
-    role: 'Full-Stack Developer',
-    country: 'India',
-    state: 'Maharashtra',
-    district: 'Mumbai',
-    skills: ['React', 'Node.js', 'TypeScript', 'AWS'],
-    hashtags: ['Building Startup', 'Open Source', 'AI/ML'],
-  },
-  {
-    id: 'user-2',
-    name: 'Priya Sharma',
-    username: 'priyasharma',
-    bio: 'Crafting delightful digital experiences. Design system nerd. Figma evangelist.',
-    role: 'Product Designer',
-    country: 'India',
-    state: 'Karnataka',
-    district: 'Bengaluru Urban',
-    skills: ['Figma', 'UI/UX', 'Design Systems', 'Prototyping'],
-    hashtags: ['Design Thinking', 'Product Design', 'UX Research'],
-  },
-  {
-    id: 'user-3',
-    name: 'Rahul Verma',
-    username: 'rahulv',
-    bio: 'Growth hacker with 5+ years in SaaS. Passionate about data-driven marketing.',
-    role: 'Growth Marketer',
-    country: 'India',
-    state: 'Delhi',
-    district: 'New Delhi',
-    skills: ['SEO', 'Content Strategy', 'Analytics', 'Paid Ads'],
-    hashtags: ['Growth Hacking', 'SaaS', 'Marketing'],
-  },
-  {
-    id: 'user-4',
-    name: 'Sneha Patel',
-    username: 'snehap',
-    bio: 'Backend engineer focused on distributed systems and cloud-native architecture.',
-    role: 'Backend Engineer',
-    country: 'India',
-    state: 'Gujarat',
-    district: 'Ahmedabad',
-    skills: ['Python', 'Django', 'PostgreSQL', 'Docker'],
-    hashtags: ['Backend', 'Cloud Native', 'DevOps'],
-  },
-  {
-    id: 'user-5',
-    name: 'Karan Singh',
-    username: 'karans',
-    bio: 'Serial entrepreneur. Building my third venture. Focused on EdTech and impact.',
-    role: 'Co-Founder & CEO',
-    country: 'India',
-    state: 'Haryana',
-    district: 'Gurugram',
-    skills: ['Strategy', 'Fundraising', 'Leadership', 'Product'],
-    hashtags: ['Founder Life', 'EdTech', 'Impact'],
-  },
-  {
-    id: 'user-6',
-    name: 'Ananya Gupta',
-    username: 'ananyag',
-    bio: 'Data scientist exploring NLP and generative AI. Kaggle expert.',
-    role: 'Data Scientist',
-    country: 'India',
-    state: 'Telangana',
-    district: 'Hyderabad',
-    skills: ['ML', 'Python', 'TensorFlow', 'SQL'],
-    hashtags: ['AI/ML', 'Data Science', 'NLP'],
-  },
-];
 
 const InfoRow = ({ label, value }) => (
   <div className="flex flex-col gap-1">
@@ -91,11 +21,15 @@ const InfoRow = ({ label, value }) => (
 const ProfileDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user, profile: authProfile } = useAuth();
   const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
-  const [connectSent, setConnectSent] = useState(false);
+
+  // Connection state
+  const [connectionStatus, setConnectionStatus] = useState(null); // null | { id, status, ... }
   const [sendingConnect, setSendingConnect] = useState(false);
-  const currentUser = useMemo(() => getCurrentUser(), []);
+  const [cancellingConnect, setCancellingConnect] = useState(false);
 
   // Invite modal state
   const [showInviteModal, setShowInviteModal] = useState(false);
@@ -106,109 +40,108 @@ const ProfileDetails = () => {
   const [customRoleInput, setCustomRoleInput] = useState('');
   const [inviteSent, setInviteSent] = useState(false);
   const [justInvited, setJustInvited] = useState(false);
+  const [submittingInvite, setSubmittingInvite] = useState(false);
 
-  useEffect(() => {
+  // ── Fetch profile + connection status + startups ─────────────────────
+  const fetchData = useCallback(async () => {
+    setLoading(true);
 
-    const userProfile = JSON.parse(localStorage.getItem('userProfile') || 'null');
-
-
-    if (id === 'me' || (userProfile && id === userProfile.id)) {
-      setProfile(userProfile);
+    // Check own profile
+    if (user && (id === 'me' || id === user.id)) {
+      setProfile(authProfile);
       setIsOwnProfile(true);
+      setLoading(false);
       return;
     }
-
-
-    const found = MOCK_USERS.find((u) => u.id === id);
-    if (found) {
-      setProfile(found);
-      setIsOwnProfile(false);
-    } else {
-      setProfile(null);
-    }
-
-
-    const sent = JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]');
-    if (sent.some((r) => r.userId === id)) {
-      setConnectSent(true);
-    }
-
 
     try {
-      setMyStartups(JSON.parse(localStorage.getItem('myStartups') || '[]'));
-    } catch {
-      setMyStartups([]);
+      // Fetch the target profile from Supabase
+      const profileData = await getProfileById(id);
+      setProfile(profileData);
+      setIsOwnProfile(false);
+
+      if (user && id) {
+        // Check connection status
+        const connStatus = await getConnectionStatus(user.id, id);
+        setConnectionStatus(connStatus);
+
+        // Load my startups for invite modal
+        const startups = await getMyStartups(user.id);
+        setMyStartups(startups);
+
+        // Check if invite already sent to this user
+        const sentInvites = await getSentInvites(user.id);
+        const hasInvite = sentInvites.some(
+          (inv) => inv.type === 'invite' && inv.receiver_id === id && inv.status === 'PENDING'
+        );
+        if (hasInvite) setInviteSent(true);
+      }
+    } catch (err) {
+      console.error('[ProfileDetails] fetch error:', err);
+      setProfile(null);
+    } finally {
+      setLoading(false);
     }
+  }, [id, user, authProfile]);
 
-    // Check if invite already sent to this user
-    const sentStartup = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
-    if (sentStartup.some((r) => r.type === 'invite' && r.invitedUserId === id)) {
-      setInviteSent(true);
-    }
-  }, [id]);
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
-  const handleConnect = () => {
-    if (!profile || isOwnProfile || connectSent) return;
-
-    const request = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-      userId: profile.id,
-      userName: profile.name,
-      userRole: profile.role,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-
-
-    const sent = JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]');
-    sent.push(request);
-    localStorage.setItem('sentConnectionRequests', JSON.stringify(sent));
+  // ── Send connection request ──────────────────────────────────────────
+  const handleConnect = async () => {
+    if (!user || !profile || isOwnProfile) return;
 
     setSendingConnect(true);
-    setTimeout(() => {
-      setConnectSent(true);
+    const { data, error } = await sendConnectionRequest(user.id, profile.id);
+
+    if (!error && data) {
+      setTimeout(() => {
+        setConnectionStatus(data);
+        setSendingConnect(false);
+      }, 600);
+    } else {
+      alert(error?.message || 'Failed to send request');
       setSendingConnect(false);
-    }, 600);
+    }
   };
 
-  const handleInviteSubmit = () => {
-    const role = inviteRole.trim();
-    if (!role || !selectedStartup || !profile) return;
+  // ── Cancel connection request ────────────────────────────────────────
+  const handleCancelConnect = async () => {
+    if (!connectionStatus?.id) return;
+    setCancellingConnect(true);
+    const { error } = await cancelConnectionRequest(connectionStatus.id);
+    if (!error) {
+      setTimeout(() => {
+        setConnectionStatus(null);
+        setCancellingConnect(false);
+      }, 600);
+    } else {
+      alert('Failed to cancel: ' + error.message);
+      setCancellingConnect(false);
+    }
+  };
 
-    // Check for duplicate invite
-    const existingSent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
-    if (existingSent.some((r) =>
-      r.type === 'invite' &&
-      r.invitedUserId === profile.id &&
-      r.startupId === selectedStartup.id &&
-      r.status === 'pending'
-    )) {
-      setInviteSent(true);
-      setShowInviteModal(false);
+  // ── Send startup invite ──────────────────────────────────────────────
+  const handleInviteSubmit = async () => {
+    const role = inviteRole.trim();
+    if (!role || !selectedStartup || !profile || !user) return;
+
+    setSubmittingInvite(true);
+
+    const { error } = await sendInvite({
+      senderId: user.id,
+      receiverId: profile.id,
+      startupId: selectedStartup.id,
+      role,
+    });
+
+    setSubmittingInvite(false);
+
+    if (error) {
+      alert(error.message);
       return;
     }
-
-    const request = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-      startupId: selectedStartup.id,
-      startupName: selectedStartup.name,
-      invitedUserId: profile.id,
-      invitedUserName: profile.name,
-      invitedUserRole: profile.role,
-      role,
-      type: 'invite',
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-
-
-    existingSent.push(request);
-    localStorage.setItem('sentStartupRequests', JSON.stringify(existingSent));
-
-
-    const existingReceived = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
-    existingReceived.push(request);
-    localStorage.setItem('receivedStartupRequests', JSON.stringify(existingReceived));
 
     setInviteSent(true);
     setJustInvited(true);
@@ -220,9 +153,27 @@ const ProfileDetails = () => {
     setTimeout(() => setJustInvited(false), 1200);
   };
 
-  const matchScore = (!isOwnProfile && currentUser && profile)
-    ? calculateMatchScore(currentUser, profile)
+  const matchScore = (!isOwnProfile && authProfile && profile)
+    ? calculateMatchScore(authProfile, profile)
     : 0;
+
+  // ── Connection UI helpers ──────────────────────────────────────────
+  const isConnected = connectionStatus?.status === 'ACCEPTED';
+  const isPendingSent = connectionStatus?.status === 'PENDING' && connectionStatus?.requester_id === user?.id;
+  const isPendingReceived = connectionStatus?.status === 'PENDING' && connectionStatus?.addressee_id === user?.id;
+
+  // ── Loading ──────────────────────────────────────────────────────────
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
+        <div className="flex items-center justify-center min-h-[50vh]">
+          <div className="w-8 h-8 border border-red-600/40 flex items-center justify-center animate-pulse">
+            <div className="w-4 h-4 bg-red-600/60" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!profile) {
     return (
@@ -243,7 +194,7 @@ const ProfileDetails = () => {
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-
+      {/* Back */}
       <button
         onClick={() => navigate(-1)}
         className="font-mono text-[10px] text-white/30 hover:text-white/60 transition-colors uppercase tracking-widest mb-8 cursor-pointer"
@@ -251,7 +202,7 @@ const ProfileDetails = () => {
         ← Back
       </button>
 
-
+      {/* Header */}
       <div className="mb-10">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -266,7 +217,6 @@ const ProfileDetails = () => {
             </p>
           </div>
 
-
           {isOwnProfile && (
             <span className="shrink-0 font-mono text-[9px] tracking-widest uppercase text-red-500/50 border border-red-500/20 px-3 py-1.5 rounded-full mt-2">
               You
@@ -276,17 +226,17 @@ const ProfileDetails = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-6" />
       </div>
 
-
+      {/* Match Score Banner */}
       {matchScore > 0 && (
         <div className="mb-8">
           <MatchBadge score={matchScore} variant="banner" />
         </div>
       )}
 
-
+      {/* Profile Card */}
       <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">
 
-
+        {/* Avatar + Name + Bio */}
         <div className="flex items-start gap-6">
           <div className="w-20 h-20 rounded-full border-2 border-red-600/40 bg-red-600/10 flex items-center justify-center shrink-0">
             <span className="font-bebas text-3xl text-red-500">
@@ -305,17 +255,16 @@ const ProfileDetails = () => {
 
         <div className="h-px bg-white/5" />
 
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {/* Info Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
           <InfoRow label="Role" value={profile.role} />
-          <InfoRow label="Country" value={profile.country} />
           <InfoRow label="State" value={profile.state} />
           <InfoRow label="District" value={profile.district} />
         </div>
 
         <div className="h-px bg-white/5" />
 
-
+        {/* Skills */}
         {profile.skills && profile.skills.length > 0 && (
           <div>
             <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30 mb-3">Skills</p>
@@ -327,7 +276,7 @@ const ProfileDetails = () => {
           </div>
         )}
 
-
+        {/* Hashtags */}
         {profile.hashtags && profile.hashtags.length > 0 && (
           <div>
             <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30 mb-3">Hashtags</p>
@@ -340,7 +289,7 @@ const ProfileDetails = () => {
         )}
       </div>
 
-
+      {/* ── Action Buttons ──────────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-3 mt-6 px-2">
 
         {isOwnProfile ? (
@@ -352,14 +301,30 @@ const ProfileDetails = () => {
           </button>
         ) : (
           <>
-
-            {sendingConnect ? (
+            {/* Connect Button */}
+            {cancellingConnect ? (
+              <span className="font-mono text-[10px] px-6 py-2.5 border border-red-500/50 rounded-full text-red-400 bg-red-600/15 shadow-[0_0_20px_rgba(255,45,45,0.18)] uppercase tracking-widest animate-pulse">
+                ✕ Cancelled
+              </span>
+            ) : isConnected ? (
+              <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/70 border border-green-500/30 bg-green-600/10 px-4 py-2 rounded-full">
+                🤝 Connected
+              </span>
+            ) : sendingConnect ? (
               <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/80 border border-green-500/40 bg-green-600/10 px-4 py-2 rounded-full animate-pulse shadow-[0_0_16px_rgba(34,197,94,0.15)]">
                 ✓ Sending...
               </span>
-            ) : connectSent ? (
-              <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/60 border border-green-500/20 px-4 py-2 rounded-full">
-                ✓ Request Sent
+            ) : isPendingSent ? (
+              <button
+                onClick={handleCancelConnect}
+                className="font-mono text-[10px] px-6 py-2.5 border border-amber-500/40 rounded-full text-amber-400/80 hover:border-red-500/60 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_16px_rgba(255,45,45,0.12)] transition-all duration-500 uppercase tracking-widest cursor-pointer group"
+              >
+                <span className="group-hover:hidden">✓ Request Sent</span>
+                <span className="hidden group-hover:inline">✕ Cancel Request</span>
+              </button>
+            ) : isPendingReceived ? (
+              <span className="font-mono text-[10px] tracking-widest uppercase text-blue-400/70 border border-blue-500/30 bg-blue-600/10 px-4 py-2 rounded-full">
+                📬 Wants to connect
               </span>
             ) : (
               <button
@@ -370,7 +335,7 @@ const ProfileDetails = () => {
               </button>
             )}
 
-
+            {/* Invite Button */}
             {myStartups.length > 0 && (
               inviteSent ? (
                 <span
@@ -394,8 +359,7 @@ const ProfileDetails = () => {
         )}
       </div>
 
-
-
+      {/* ── Invite Modal ────────────────────────────────────────────── */}
       {showInviteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
@@ -415,7 +379,7 @@ const ProfileDetails = () => {
 
             <div className="h-px bg-white/5" />
 
-
+            {/* Select Startup */}
             <div className="space-y-3">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
                 Select Startup <span className="text-red-500 ml-1">*</span>
@@ -444,7 +408,7 @@ const ProfileDetails = () => {
               </div>
             </div>
 
-
+            {/* Select Role */}
             <div className="space-y-3">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40">
                 Select Role <span className="text-red-500 ml-1">*</span>
@@ -458,8 +422,6 @@ const ProfileDetails = () => {
                     onClick={() => { setInviteRole(r); setCustomInviteRole(''); }}
                   />
                 ))}
-
-
                 {customInviteRole && (
                   <Chip
                     label={customInviteRole}
@@ -493,7 +455,7 @@ const ProfileDetails = () => {
               </div>
             </div>
 
-
+            {/* Modal Actions */}
             <div className="flex items-center justify-between pt-2">
               <button
                 onClick={() => setShowInviteModal(false)}
@@ -502,14 +464,14 @@ const ProfileDetails = () => {
                 Cancel
               </button>
               <button
-                disabled={!inviteRole.trim() || !selectedStartup}
+                disabled={!inviteRole.trim() || !selectedStartup || submittingInvite}
                 onClick={handleInviteSubmit}
-                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${inviteRole.trim() && selectedStartup
+                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${inviteRole.trim() && selectedStartup && !submittingInvite
                   ? 'border border-blue-500 bg-blue-600/10 text-blue-300 hover:bg-blue-600/20 hover:shadow-[0_0_24px_rgba(59,130,246,0.15)]'
                   : 'border border-white/10 text-white/20 cursor-not-allowed'
                   }`}
               >
-                Send Invite
+                {submittingInvite ? '⏳ Sending...' : 'Send Invite'}
               </button>
             </div>
           </div>

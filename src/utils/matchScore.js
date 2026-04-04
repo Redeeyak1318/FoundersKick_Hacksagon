@@ -1,14 +1,4 @@
 
-export const getCurrentUser = () => {
-  if (window.__AUTH_PROFILE) return window.__AUTH_PROFILE;
-  try {
-    return JSON.parse(localStorage.getItem('userProfile') || 'null');
-  } catch {
-    return null;
-  }
-};
-
-
 const intersection = (a = [], b = []) =>
   a.filter((item) => b.some((bItem) => bItem.toLowerCase() === item.toLowerCase()));
 
@@ -27,7 +17,6 @@ export const calculateMatchScore = (entityA, entityB) => {
 export const calculateStartupMatchScore = (user, startup) => {
   if (!user || !startup) return 0;
 
-
   const startupText = [
     startup.market || '',
     startup.description || '',
@@ -38,7 +27,6 @@ export const calculateStartupMatchScore = (user, startup) => {
   const userSkills = (user.skills || []);
   const userHashtags = (user.hashtags || []);
 
-
   let skillHits = 0;
   userSkills.forEach((skill) => {
     if (startupText.includes(skill.toLowerCase())) skillHits++;
@@ -48,7 +36,6 @@ export const calculateStartupMatchScore = (user, startup) => {
   userHashtags.forEach((tag) => {
     if (startupText.includes(tag.toLowerCase())) hashtagHits++;
   });
-
 
   const directSkillMatch = intersection(userSkills, startup.skills).length;
   const directHashtagMatch = intersection(userHashtags, startup.hashtags).length;

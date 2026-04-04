@@ -6,8 +6,6 @@ export async function getProfile(userId) {
     return null;
   }
 
-  console.log('[profileService] Fetching profile for:', userId);
-
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
@@ -19,19 +17,53 @@ export async function getProfile(userId) {
     return null;
   }
 
-  console.log('[profileService] getProfile result:', data ? 'found' : 'not found');
   return data;
 }
 
+// ── Get all profiles (for network browsing) ──────────────────────────
+export async function getAllProfiles(excludeUserId = null) {
+  if (!supabase) return [];
+
+  let query = supabase
+    .from('profiles')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (excludeUserId) {
+    query = query.neq('id', excludeUserId);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error('[profileService] getAllProfiles error:', error.message);
+    return [];
+  }
+  return data || [];
+}
+
+// ── Get profile by ID (public view) ──────────────────────────────────
+export async function getProfileById(profileId) {
+  if (!supabase || !profileId) return null;
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', profileId)
+    .maybeSingle();
+
+  if (error) {
+    console.error('[profileService] getProfileById error:', error.message);
+    return null;
+  }
+  return data;
+}
 
 export async function upsertProfile(userId, profileData) {
   if (!supabase) {
     console.error('[profileService] Supabase client not available.');
     return { data: null, error: new Error('Supabase not available') };
   }
-
-  console.log('[profileService] Upserting profile for:', userId);
-  console.log('[profileService] Profile data:', JSON.stringify(profileData, null, 2));
 
   const { data, error } = await supabase
     .from('profiles')
@@ -56,23 +88,4 @@ export async function upsertProfile(userId, profileData) {
 
   console.log('[profileService] Profile upserted successfully:', data.id);
   return { data, error: null };
-}
-
-
-export async function fetchCurrentUserProfile() {
-  if (supabase) {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) {
-      const dbProfile = await getProfile(session.user.id);
-
-      return dbProfile || null;
-    }
-  }
-
-
-  try {
-    return JSON.parse(localStorage.getItem('userProfile') || 'null');
-  } catch {
-    return null;
-  }
 }

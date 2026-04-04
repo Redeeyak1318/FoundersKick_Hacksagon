@@ -1,67 +1,103 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../backend/auth/AuthContext';
+import {
+  getConnections,
+  getSentConnectionRequests,
+  getReceivedConnectionRequests,
+  acceptConnectionRequest,
+  rejectConnectionRequest,
+  cancelConnectionRequest,
+} from '../backend/services/connectionService';
 import MatchBadge from '../components/MatchBadge';
-import { getCurrentUser, calculateMatchScore } from '../utils/matchScore';
+import { calculateMatchScore } from '../utils/matchScore';
 
 const MyNetwork = () => {
   const navigate = useNavigate();
-  const currentUser = useMemo(() => getCurrentUser(), []);
+  const { user, profile: currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState('connected');
+  const [connections, setConnections] = useState([]);
   const [sentRequests, setSentRequests] = useState([]);
   const [receivedRequests, setReceivedRequests] = useState([]);
-  const [connections, setConnections] = useState([]);
-
-  useEffect(() => {
-    try {
-      setSentRequests(JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]'));
-      setReceivedRequests(JSON.parse(localStorage.getItem('receivedConnectionRequests') || '[]'));
-      setConnections(JSON.parse(localStorage.getItem('connections') || '[]'));
-    } catch {
-      setSentRequests([]);
-      setReceivedRequests([]);
-      setConnections([]);
-    }
-  }, []);
+  const [loading, setLoading] = useState(true);
 
   const [acceptingId, setAcceptingId] = useState(null);
   const [rejectingId, setRejectingId] = useState(null);
+  const [cancellingId, setCancellingId] = useState(null);
 
-  const handleAccept = useCallback((req) => {
+  // ── Fetch all network data ──────────────────────────────────────────
+  const fetchData = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const [conns, sent, received] = await Promise.all([
+        getConnections(user.id),
+        getSentConnectionRequests(user.id),
+        getReceivedConnectionRequests(user.id),
+      ]);
+      setConnections(conns);
+      setSentRequests(sent);
+      setReceivedRequests(received);
+    } catch (err) {
+      console.error('[MyNetwork] fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // ── Accept connection request ───────────────────────────────────────
+  const handleAccept = async (req) => {
     setAcceptingId(req.id);
-    setTimeout(() => {
-      // Remove from received
-      const updated = receivedRequests.filter((r) => r.id !== req.id);
-      setReceivedRequests(updated);
-      localStorage.setItem('receivedConnectionRequests', JSON.stringify(updated));
-
-      // Add to connections
-      const newConnection = {
-        id: req.userId,
-        name: req.userName,
-        role: req.userRole,
-        connectedAt: new Date().toISOString(),
-      };
-      const updatedConnections = [...connections, newConnection];
-      setConnections(updatedConnections);
-      localStorage.setItem('connections', JSON.stringify(updatedConnections));
+    const { error } = await acceptConnectionRequest(req.id);
+    if (!error) {
+      setTimeout(() => {
+        setAcceptingId(null);
+        fetchData(); // Refresh all data
+      }, 600);
+    } else {
+      alert('Failed to accept: ' + error.message);
       setAcceptingId(null);
-    }, 600);
-  }, [receivedRequests, connections]);
+    }
+  };
 
-  const handleReject = useCallback((req) => {
+  // ── Reject connection request ───────────────────────────────────────
+  const handleReject = async (req) => {
     setRejectingId(req.id);
-    setTimeout(() => {
-      const updated = receivedRequests.filter((r) => r.id !== req.id);
-      setReceivedRequests(updated);
-      localStorage.setItem('receivedConnectionRequests', JSON.stringify(updated));
+    const { error } = await rejectConnectionRequest(req.id);
+    if (!error) {
+      setTimeout(() => {
+        setReceivedRequests((prev) => prev.filter((r) => r.id !== req.id));
+        setRejectingId(null);
+      }, 500);
+    } else {
+      alert('Failed to reject: ' + error.message);
       setRejectingId(null);
-    }, 500);
-  }, [receivedRequests]);
+    }
+  };
+
+  // ── Cancel sent connection request ──────────────────────────────────
+  const handleCancel = async (req) => {
+    setCancellingId(req.id);
+    const { error } = await cancelConnectionRequest(req.id);
+    if (!error) {
+      setTimeout(() => {
+        setSentRequests((prev) => prev.filter((r) => r.id !== req.id));
+        setCancellingId(null);
+      }, 500);
+    } else {
+      alert('Failed to cancel: ' + error.message);
+      setCancellingId(null);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-
+      {/* Header */}
       <div className="mb-10">
         <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
           Your Circle
@@ -72,7 +108,7 @@ const MyNetwork = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
       </div>
 
-
+      {/* Tabs */}
       <div className="flex items-center gap-3 mb-8">
         {[
           { key: 'connected', label: 'Connected', icon: '🤝', count: connections.length },
@@ -101,8 +137,17 @@ const MyNetwork = () => {
         ))}
       </div>
 
+      {/* Loading */}
+      {loading && (
+        <div className="flex items-center justify-center min-h-[30vh]">
+          <div className="w-8 h-8 border border-red-600/40 flex items-center justify-center animate-pulse">
+            <div className="w-4 h-4 bg-red-600/60" />
+          </div>
+        </div>
+      )}
 
-      {activeTab === 'connected' && (
+      {/* ── Connected Tab ──────────────────────────────────────────── */}
+      {!loading && activeTab === 'connected' && (
         connections.length === 0 ? (
           <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
             <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
@@ -121,47 +166,50 @@ const MyNetwork = () => {
           </div>
         ) : (
           <div className="space-y-3">
-            {connections.map((conn) => (
-              <div
-                key={conn.id}
-                onClick={() => navigate(`/dashboard/profile/${conn.id}`)}
-                className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer group hover:scale-[1.01]"
-              >
-                <div className="flex items-center gap-4 flex-1 min-w-0">
-                  <div className="w-10 h-10 rounded-full border border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
-                    <span className="font-bebas text-sm text-red-400">
-                      {conn.name ? conn.name.charAt(0).toUpperCase() : '?'}
+            {connections.map((conn) => {
+              const other = conn.otherProfile;
+              if (!other) return null;
+              const score = currentUser ? calculateMatchScore(currentUser, other) : 0;
+
+              return (
+                <div
+                  key={conn.id}
+                  onClick={() => navigate(`/dashboard/profile/${other.id}`)}
+                  className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer group hover:scale-[1.01]"
+                >
+                  <div className="flex items-center gap-4 flex-1 min-w-0">
+                    <div className="w-10 h-10 rounded-full border border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
+                      <span className="font-bebas text-sm text-red-400">
+                        {other.name ? other.name.charAt(0).toUpperCase() : '?'}
+                      </span>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-mono text-sm text-white/70 truncate group-hover:text-red-400 transition-colors">
+                        {other.name}
+                      </p>
+                      <p className="font-mono text-[10px] text-white/30 mt-0.5">
+                        {other.role}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 ml-4">
+                    {score > 0 && <MatchBadge score={score} />}
+                    <span className="px-3 py-1 rounded-full border border-green-500/20 font-mono text-[9px] tracking-widest uppercase text-green-400/60 bg-green-500/10">
+                      Connected
                     </span>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-mono text-sm text-white/70 truncate group-hover:text-red-400 transition-colors">
-                      {conn.name}
-                    </p>
-                    <p className="font-mono text-[10px] text-white/30 mt-0.5">
-                      {conn.role}
-                    </p>
-                  </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0 ml-4">
-                  {(() => {
-                    const score = currentUser ? calculateMatchScore(currentUser, conn) : 0;
-                    return score > 0 ? <MatchBadge score={score} /> : null;
-                  })()}
-                  <span className="px-3 py-1 rounded-full border border-green-500/20 font-mono text-[9px] tracking-widest uppercase text-green-400/60 bg-green-500/10">
-                    Connected
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )
       )}
 
-
-      {activeTab === 'requests' && (
+      {/* ── Requests Tab ───────────────────────────────────────────── */}
+      {!loading && activeTab === 'requests' && (
         <div className="space-y-10">
 
-
+          {/* Received Requests */}
           <div>
             <div className="flex items-center gap-2 mb-5">
               <span className="text-sm">↓</span>
@@ -176,58 +224,61 @@ const MyNetwork = () => {
               </div>
             ) : (
               <div className="space-y-3">
-                {receivedRequests.map((req) => (
-                  <div
-                    key={req.id}
-                    className={`border rounded-xl bg-white/[0.02] p-5 flex items-center justify-between transition-all duration-500 ${
-                      acceptingId === req.id
-                        ? 'border-green-500/40 bg-green-600/[0.06] scale-[0.98]'
-                        : rejectingId === req.id
-                        ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
-                        : 'border-white/10 hover:border-white/15'
-                    }`}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="font-mono text-sm text-white/70 truncate">
-                        {req.userName}
-                      </p>
-                      <p className="font-mono text-[10px] text-white/30 mt-1">
-                        {req.userRole}
-                      </p>
+                {receivedRequests.map((req) => {
+                  const requester = req.requester;
+                  return (
+                    <div
+                      key={req.id}
+                      className={`border rounded-xl bg-white/[0.02] p-5 flex items-center justify-between transition-all duration-500 ${
+                        acceptingId === req.id
+                          ? 'border-green-500/40 bg-green-600/[0.06] scale-[0.98]'
+                          : rejectingId === req.id
+                          ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
+                          : 'border-white/10 hover:border-white/15'
+                      }`}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="font-mono text-sm text-white/70 truncate">
+                          {requester?.name || 'Unknown'}
+                        </p>
+                        <p className="font-mono text-[10px] text-white/30 mt-1">
+                          {requester?.role || 'Builder'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 ml-4">
+                        {acceptingId === req.id ? (
+                          <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
+                            ✓ Accepted!
+                          </span>
+                        ) : rejectingId === req.id ? (
+                          <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
+                            Declined
+                          </span>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => handleAccept(req)}
+                              className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                            >
+                              Accept
+                            </button>
+                            <button
+                              onClick={() => handleReject(req)}
+                              className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 ml-4">
-                      {acceptingId === req.id ? (
-                        <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
-                          ✓ Accepted!
-                        </span>
-                      ) : rejectingId === req.id ? (
-                        <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
-                          Declined
-                        </span>
-                      ) : (
-                        <>
-                          <button
-                            onClick={() => handleAccept(req)}
-                            className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
-                          >
-                            Accept
-                          </button>
-                          <button
-                            onClick={() => handleReject(req)}
-                            className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
-                          >
-                            Reject
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
 
-
+          {/* Sent Requests */}
           <div>
             <div className="flex items-center gap-2 mb-5">
               <span className="text-sm">↑</span>
@@ -242,24 +293,49 @@ const MyNetwork = () => {
               </div>
             ) : (
               <div className="space-y-3">
-                {sentRequests.map((req) => (
-                  <div
-                    key={req.id}
-                    className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="font-mono text-sm text-white/70 truncate">
-                        {req.userName}
-                      </p>
-                      <p className="font-mono text-[10px] text-white/30 mt-1">
-                        {req.userRole}
-                      </p>
+                {sentRequests.map((req) => {
+                  const addressee = req.addressee;
+                  return (
+                    <div
+                      key={req.id}
+                      className={`
+                        border rounded-xl p-5 flex items-center justify-between transition-all duration-500
+                        ${cancellingId === req.id
+                          ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
+                          : 'border-white/10 bg-white/[0.02] hover:border-white/15'
+                        }
+                      `}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="font-mono text-sm text-white/70 truncate">
+                          {addressee?.name || 'Unknown'}
+                        </p>
+                        <p className="font-mono text-[10px] text-white/30 mt-1">
+                          {addressee?.role || 'Builder'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 ml-4">
+                        {cancellingId === req.id ? (
+                          <span className="px-3 py-1 rounded-full border border-red-500/40 font-mono text-[9px] tracking-widest uppercase text-red-400/80 bg-red-600/10 animate-pulse">
+                            Cancelling...
+                          </span>
+                        ) : (
+                          <>
+                            <span className="px-3 py-1 rounded-full border border-amber-500/30 text-amber-400/70 bg-amber-500/10 font-mono text-[9px] tracking-widest uppercase">
+                              Pending
+                            </span>
+                            <button
+                              onClick={() => handleCancel(req)}
+                              className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-red-500/50 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.95]"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <span className="shrink-0 ml-4 px-3 py-1 rounded-full border border-amber-500/30 text-amber-400/70 bg-amber-500/10 font-mono text-[9px] tracking-widest uppercase">
-                      {req.status}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

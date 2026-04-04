@@ -1,81 +1,13 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../backend/auth/AuthContext';
+import { getStartupById } from '../backend/services/startupService';
+import { sendJoinRequest, hasPendingRequest, cancelInvite, getSentInvites } from '../backend/services/inviteService';
 import Chip from '../components/Chip';
 import MatchBadge from '../components/MatchBadge';
-import { getCurrentUser, calculateStartupMatchScore } from '../utils/matchScore';
+import { calculateStartupMatchScore } from '../utils/matchScore';
 
 const JOIN_ROLES = ['Co-Founder', 'Developer', 'Designer', 'Marketing', 'Sales'];
-
-const MOCK_STARTUPS = [
-  {
-    id: 'mock-1',
-    name: 'NeuralSync',
-    tagline: 'AI-powered team collaboration for remote startups',
-    description: 'NeuralSync uses machine learning to optimize asynchronous communication, auto-prioritize tasks, and predict project bottlenecks before they happen.',
-    problem: 'Remote teams waste 30% of their time on communication overhead and context switching.',
-    stage: 'MVP',
-    role: 'Founder',
-    reason: 'Having worked in 3 remote-first startups, I experienced the pain of async coordination firsthand.',
-    market: 'Remote-first startups, distributed engineering teams',
-    solution: 'An AI layer that sits on top of existing tools (Slack, Linear, GitHub) and surfaces the right context at the right time, reducing meetings by 60%.',
-    isPublicSolution: true,
-    skills: ['React', 'Node.js', 'ML', 'AI/ML'],
-    hashtags: ['Building Startup', 'AI/ML', 'SaaS'],
-    contact: { email: 'hi@neuralsync.io' },
-    createdAt: '2026-03-28T10:00:00Z',
-  },
-  {
-    id: 'mock-2',
-    name: 'GreenLedger',
-    tagline: 'Carbon tracking for small businesses',
-    description: 'Automated carbon footprint tracking integrated directly with accounting platforms.',
-    problem: 'Small businesses want to track their environmental impact but lack the tools and expertise.',
-    stage: 'Validation',
-    role: 'Co-Founder',
-    reason: 'Climate action should not be exclusive to large enterprises with ESG budgets.',
-    market: 'SMBs, freelancers, D2C brands',
-    solution: '',
-    isPublicSolution: false,
-    skills: ['Python', 'Django', 'Analytics'],
-    hashtags: ['Impact', 'Cloud Native', 'Open Source'],
-    contact: { email: 'team@greenledger.eco' },
-    createdAt: '2026-03-25T14:30:00Z',
-  },
-  {
-    id: 'mock-3',
-    name: 'SkillForge',
-    tagline: 'Peer-to-peer micro-mentoring marketplace',
-    description: 'Connect with domain experts for 15-minute focused mentoring sessions on specific skill gaps.',
-    problem: 'Traditional mentoring is unstructured and hard to access for early-career professionals.',
-    stage: 'Early Traction',
-    role: 'Owner',
-    reason: 'A single 15-minute conversation with the right person changed my career trajectory.',
-    market: 'Gen-Z professionals, bootcamp graduates, career switchers',
-    solution: 'A matching algorithm that pairs mentors and mentees based on specific micro-skills, availability windows, and learning styles.',
-    isPublicSolution: true,
-    skills: ['UI/UX', 'React', 'Node.js', 'Product'],
-    hashtags: ['EdTech', 'Design Thinking', 'Product Design'],
-    contact: { email: 'hello@skillforge.dev' },
-    createdAt: '2026-03-20T09:15:00Z',
-  },
-  {
-    id: 'mock-4',
-    name: 'PackPulse',
-    tagline: 'Smart packaging analytics for e-commerce',
-    description: 'Reduce packaging waste and shipping costs with AI-optimized box sizing and material recommendations.',
-    problem: 'E-commerce companies overspend on packaging by 20-35% due to suboptimal sizing.',
-    stage: 'Idea',
-    role: 'Founder',
-    reason: 'Working in logistics, I saw thousands of oversized boxes shipped daily.',
-    market: 'D2C e-commerce brands, fulfillment centers',
-    solution: '',
-    isPublicSolution: false,
-    skills: ['Python', 'TensorFlow', 'SQL'],
-    hashtags: ['Data Science', 'AI/ML', 'Growth Hacking'],
-    contact: { email: 'info@packpulse.co' },
-    createdAt: '2026-04-01T16:45:00Z',
-  },
-];
 
 const STAGE_COLORS = {
   'Idea': 'border-purple-500/40 text-purple-400 bg-purple-500/10',
@@ -104,54 +36,67 @@ const DetailRow = ({ label, value, children }) => {
 const StartupDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [startup, setStartup] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [joinRole, setJoinRole] = useState('');
   const [customJoinRole, setCustomJoinRole] = useState('');
   const [joinSent, setJoinSent] = useState(false);
+  const [pendingInviteId, setPendingInviteId] = useState(null);
   const [cancelling, setCancelling] = useState(false);
   const [justJoined, setJustJoined] = useState(false);
-  const currentUser = useMemo(() => getCurrentUser(), []);
+  const [submitting, setSubmitting] = useState(false);
+  const { profile: currentUser } = useAuth();
 
+  // ── Fetch startup from Supabase ────────────────────────────────────
   useEffect(() => {
-    const myStartups = JSON.parse(localStorage.getItem('myStartups') || '[]');
-    const all = [...myStartups, ...MOCK_STARTUPS];
-    const found = all.find((s) => s.id === id);
-    setStartup(found || null);
-
-
-    const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
-    if (sent.some((r) => r.startupId === id)) {
-      setJoinSent(true);
-    }
+    const fetchStartup = async () => {
+      setLoading(true);
+      const data = await getStartupById(id);
+      setStartup(data);
+      setLoading(false);
+    };
+    fetchStartup();
   }, [id]);
 
-  const handleJoinSubmit = () => {
+  // ── Check if user already has a pending request ────────────────────
+  useEffect(() => {
+    const checkPending = async () => {
+      if (!user || !id) return;
+      const sent = await getSentInvites(user.id);
+      const pending = sent.find(r => r.startup_id === id && r.status === 'PENDING');
+      if (pending) {
+        setJoinSent(true);
+        setPendingInviteId(pending.id);
+      }
+    };
+    checkPending();
+  }, [user, id]);
+
+  // ── Submit join request ────────────────────────────────────────────
+  const handleJoinSubmit = async () => {
     const role = joinRole.trim();
-    if (!role) return;
+    if (!role || !user || !startup) return;
 
+    setSubmitting(true);
 
-    const existingSent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
-    if (existingSent.some((r) => r.startupId === startup.id && r.status === 'pending')) {
-      setJoinSent(true);
-      setShowJoinModal(false);
+    const { data, error } = await sendJoinRequest({
+      senderId: user.id,
+      receiverId: startup.owner_id,
+      startupId: startup.id,
+      role,
+    });
+
+    setSubmitting(false);
+
+    if (error) {
+      alert(error.message);
       return;
     }
 
-    const request = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-      startupId: startup.id,
-      startupName: startup.name,
-      requestedRole: role,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-
-
-    existingSent.push(request);
-    localStorage.setItem('sentStartupRequests', JSON.stringify(existingSent));
-
     setJoinSent(true);
+    setPendingInviteId(data.id);
     setJustJoined(true);
     setShowJoinModal(false);
     setJoinRole('');
@@ -159,18 +104,36 @@ const StartupDetails = () => {
     setTimeout(() => setJustJoined(false), 1200);
   };
 
-  const handleCancelRequest = () => {
+  // ── Cancel request ─────────────────────────────────────────────────
+  const handleCancelRequest = async () => {
+    if (!pendingInviteId) return;
     setCancelling(true);
 
-    setTimeout(() => {
-      const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
-      const updatedSent = sent.filter((r) => r.startupId !== id);
-      localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
-
-      setJoinSent(false);
+    const { error } = await cancelInvite(pendingInviteId);
+    if (!error) {
+      setTimeout(() => {
+        setJoinSent(false);
+        setPendingInviteId(null);
+        setCancelling(false);
+      }, 600);
+    } else {
+      alert('Failed to cancel: ' + error.message);
       setCancelling(false);
-    }, 600);
+    }
   };
+
+  // ── Loading state ──────────────────────────────────────────────────
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
+        <div className="flex items-center justify-center min-h-[50vh]">
+          <div className="w-8 h-8 border border-red-600/40 flex items-center justify-center animate-pulse">
+            <div className="w-4 h-4 bg-red-600/60" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!startup) {
     return (
@@ -189,13 +152,13 @@ const StartupDetails = () => {
   }
 
   const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
-  const isOwner = JSON.parse(localStorage.getItem('myStartups') || '[]').some((s) => s.id === id);
+  const isOwner = user && startup.owner_id === user.id;
   const matchScore = (!isOwner && currentUser) ? calculateStartupMatchScore(currentUser, startup) : 0;
 
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-
+      {/* Back */}
       <button
         onClick={() => navigate(-1)}
         className="font-mono text-[10px] text-white/30 hover:text-white/60 transition-colors uppercase tracking-widest mb-8 cursor-pointer"
@@ -203,7 +166,7 @@ const StartupDetails = () => {
         ← Back
       </button>
 
-
+      {/* Header */}
       <div className="mb-10">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
@@ -224,53 +187,69 @@ const StartupDetails = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-6" />
       </div>
 
-
+      {/* Match Score */}
       {matchScore > 0 && (
         <div className="mb-8">
           <MatchBadge score={matchScore} variant="banner" />
         </div>
       )}
 
-
+      {/* Details */}
       <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">
-
         <DetailRow label="Description" value={startup.description} />
         <DetailRow label="Problem Statement" value={startup.problem} />
         <DetailRow label="Creator Role" value={startup.role} />
         <DetailRow label="Target Market" value={startup.market} />
         <DetailRow label="Reason" value={startup.reason} />
+        <DetailRow label="Owner" value={startup.profiles?.name || 'Unknown'} />
 
-
+        {/* Solution */}
         <div className="space-y-1.5">
-          <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30">
-            Solution
-          </p>
-          {startup.isPublicSolution && startup.solution ? (
+          <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30">Solution</p>
+          {startup.is_public_solution && startup.solution ? (
             <div className="bg-white/[0.02] border border-white/5 rounded-xl px-5 py-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">
-                🌐 Public
-              </p>
-              <p className="font-mono text-sm text-white/60 leading-relaxed">
-                {startup.solution}
-              </p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">🌐 Public</p>
+              <p className="font-mono text-sm text-white/60 leading-relaxed">{startup.solution}</p>
             </div>
           ) : (
             <div className="flex items-center gap-2 px-5 py-4 bg-white/[0.02] border border-white/5 rounded-xl">
               <span className="text-amber-400/60 text-sm">🔒</span>
-              <span className="font-mono text-[10px] text-amber-400/50 tracking-wider uppercase">
-                Hidden by founder
-              </span>
+              <span className="font-mono text-[10px] text-amber-400/50 tracking-wider uppercase">Hidden by founder</span>
             </div>
           )}
         </div>
       </div>
 
+      {/* Team Members */}
+      {startup.startup_members && startup.startup_members.length > 0 && (
+        <div className="mt-6 border border-white/10 rounded-2xl bg-white/[0.02] p-6 md:p-8">
+          <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/30 mb-4">
+            Team ({startup.startup_members.length})
+          </p>
+          <div className="space-y-3">
+            {startup.startup_members.map((member) => (
+              <div key={member.id} className="flex items-center gap-3 py-1.5">
+                <div className="w-8 h-8 rounded-full border border-green-500/30 bg-green-500/10 flex items-center justify-center shrink-0">
+                  <span className="font-mono text-[10px] text-green-400">
+                    {member.profiles?.name ? member.profiles.name.charAt(0).toUpperCase() : '?'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-mono text-[11px] text-white/60">{member.profiles?.name || 'Unknown'}</span>
+                  <span className="font-mono text-[9px] text-white/25 ml-2">• {member.role}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
+      {/* Footer Actions */}
       <div className="flex items-center justify-between mt-6 px-2">
         <div className="flex items-center gap-4">
-          {startup.createdAt && (
+          {startup.created_at && (
             <p className="font-mono text-[9px] text-white/15 tracking-wider">
-              Launched {new Date(startup.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+              Launched {new Date(startup.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
             </p>
           )}
           {isOwner && (
@@ -280,7 +259,7 @@ const StartupDetails = () => {
           )}
         </div>
 
-        {!isOwner && (
+        {!isOwner && user && (
           cancelling ? (
             <span className="font-mono text-[10px] px-6 py-2.5 border border-red-500/50 rounded-full text-red-400 bg-red-600/15 shadow-[0_0_20px_rgba(255,45,45,0.18)] uppercase tracking-widest animate-pulse">
               ✕ Cancelled
@@ -311,19 +290,13 @@ const StartupDetails = () => {
         )}
       </div>
 
-
+      {/* Join Modal */}
       {showJoinModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-          <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setShowJoinModal(false)}
-          />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowJoinModal(false)} />
           <div className="relative z-10 w-full max-w-md border border-white/10 rounded-2xl bg-[#0a0a0a] p-8 space-y-6 animate-fade-in">
-
             <div>
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-red-500/70 mb-1">
-                Join Request
-              </p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-red-500/70 mb-1">Join Request</p>
               <h2 className="font-bebas text-3xl tracking-tight">
                 JOIN {startup.name.toUpperCase()}
               </h2>
@@ -337,12 +310,7 @@ const StartupDetails = () => {
               </p>
               <div className="flex flex-wrap gap-2">
                 {JOIN_ROLES.map((r) => (
-                  <Chip
-                    key={r}
-                    label={r}
-                    selected={joinRole === r}
-                    onClick={() => { setJoinRole(r); setCustomJoinRole(''); }}
-                  />
+                  <Chip key={r} label={r} selected={joinRole === r} onClick={() => { setJoinRole(r); setCustomJoinRole(''); }} />
                 ))}
               </div>
               <input
@@ -362,14 +330,15 @@ const StartupDetails = () => {
                 Cancel
               </button>
               <button
-                disabled={!joinRole.trim()}
+                disabled={!joinRole.trim() || submitting}
                 onClick={handleJoinSubmit}
-                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${joinRole.trim()
-                  ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
-                  : 'border border-white/10 text-white/20 cursor-not-allowed'
-                  }`}
+                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${
+                  joinRole.trim() && !submitting
+                    ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
+                    : 'border border-white/10 text-white/20 cursor-not-allowed'
+                }`}
               >
-                Send Request
+                {submitting ? '⏳ Sending...' : 'Send Request'}
               </button>
             </div>
           </div>

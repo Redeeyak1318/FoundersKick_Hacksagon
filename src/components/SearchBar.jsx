@@ -1,28 +1,22 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../backend/auth/AuthContext';
+import { getAllProfiles } from '../backend/services/profileService';
+import { getAllStartups } from '../backend/services/startupService';
 import SearchFilters from './SearchFilters';
 import MatchBadge from './MatchBadge';
-import { getCurrentUser, calculateMatchScore, calculateStartupMatchScore } from '../utils/matchScore';
-
-const MOCK_USERS = [
-  { id: 'user-1', name: 'Arjun Mehta', role: 'Full-Stack Developer', state: 'Maharashtra', district: 'Mumbai', skills: ['React', 'Node.js', 'TypeScript', 'AWS'], hashtags: ['Building Startup', 'Open Source', 'AI/ML'] },
-  { id: 'user-2', name: 'Priya Sharma', role: 'Product Designer', state: 'Karnataka', district: 'Bangalore', skills: ['Figma', 'UI/UX', 'Design Systems', 'Prototyping'], hashtags: ['Design Thinking', 'Product Design', 'UX Research'] },
-  { id: 'user-3', name: 'Rahul Verma', role: 'Growth Marketer', state: 'Delhi', district: 'New Delhi', skills: ['SEO', 'Content Strategy', 'Analytics', 'Paid Ads'], hashtags: ['Growth Hacking', 'SaaS', 'Marketing'] },
-  { id: 'user-4', name: 'Sneha Patel', role: 'Backend Engineer', state: 'Gujarat', district: 'Ahmedabad', skills: ['Python', 'Django', 'PostgreSQL', 'Docker'], hashtags: ['Backend', 'Cloud Native', 'DevOps'] },
-  { id: 'user-5', name: 'Karan Singh', role: 'Co-Founder & CEO', state: 'Haryana', district: 'Gurugram', skills: ['Strategy', 'Fundraising', 'Leadership', 'Product'], hashtags: ['Founder Life', 'EdTech', 'Impact'] },
-  { id: 'user-6', name: 'Ananya Gupta', role: 'Data Scientist', state: 'Telangana', district: 'Hyderabad', skills: ['ML', 'Python', 'TensorFlow', 'SQL'], hashtags: ['AI/ML', 'Data Science', 'NLP'] },
-];
-
-const MOCK_STARTUPS = [
-  { id: 'mock-1', name: 'NeuralSync', tagline: 'AI-powered team collaboration for remote startups', stage: 'MVP', state: 'Karnataka', description: 'AI-powered collaboration', market: 'Remote-first startups', skills: ['React', 'Node.js', 'ML', 'AI/ML'], hashtags: ['Building Startup', 'AI/ML', 'SaaS'] },
-  { id: 'mock-2', name: 'GreenLedger', tagline: 'Carbon tracking for small businesses', stage: 'Validation', state: 'Maharashtra', description: 'Carbon footprint tracking', market: 'SMBs, freelancers', skills: ['Python', 'Django', 'Analytics'], hashtags: ['Impact', 'Cloud Native', 'Open Source'] },
-  { id: 'mock-3', name: 'SkillForge', tagline: 'Peer-to-peer micro-mentoring marketplace', stage: 'Early Traction', state: 'Delhi', description: 'Micro-mentoring sessions', market: 'Gen-Z professionals', skills: ['UI/UX', 'React', 'Node.js', 'Product'], hashtags: ['EdTech', 'Design Thinking', 'Product Design'] },
-  { id: 'mock-4', name: 'PackPulse', tagline: 'Smart packaging analytics for e-commerce', stage: 'Idea', state: 'Gujarat', description: 'AI-optimized packaging', market: 'D2C e-commerce', skills: ['Python', 'TensorFlow', 'SQL'], hashtags: ['Data Science', 'AI/ML', 'Growth Hacking'] },
-];
+import { calculateMatchScore, calculateStartupMatchScore } from '../utils/matchScore';
 
 const STAGES = ['Idea', 'Validation', 'MVP', 'Early Traction', 'Growth'];
-const STATES = ['Delhi', 'Gujarat', 'Haryana', 'Karnataka', 'Maharashtra', 'Telangana', 'Tamil Nadu', 'Uttar Pradesh', 'West Bengal', 'Rajasthan'];
-const DISTRICTS = ['Ahmedabad', 'Bangalore', 'Chennai', 'Gurugram', 'Hyderabad', 'Jaipur', 'Kolkata', 'Mumbai', 'New Delhi', 'Pune'];
+const STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+  'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
+  'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra',
+  'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+  'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
+  'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+];
+const DISTRICTS = []; // Districts are free-text from profiles, no static list needed
 
 const STAGE_COLORS = {
   'Idea': 'text-purple-400 border-purple-500/30 bg-purple-500/5',
@@ -49,7 +43,7 @@ const HighlightText = ({ text, query }) => {
 
 const SearchBar = () => {
   const navigate = useNavigate();
-  const currentUser = useMemo(() => getCurrentUser(), []);
+  const { profile: currentUser } = useAuth();
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [showResults, setShowResults] = useState(false);
@@ -58,8 +52,32 @@ const SearchBar = () => {
   const inputRef = useRef(null);
   const containerRef = useRef(null);
 
+  // Cached data from Supabase
+  const [allUsers, setAllUsers] = useState([]);
+  const [allStartups, setAllStartups] = useState([]);
+  const [dataLoaded, setDataLoaded] = useState(false);
+
   const hasActiveFilters = filters.state || filters.district || filters.stage;
 
+  // Load search data when search expands
+  useEffect(() => {
+    if (expanded && !dataLoaded) {
+      const loadData = async () => {
+        try {
+          const [users, startups] = await Promise.all([
+            getAllProfiles(),
+            getAllStartups(),
+          ]);
+          setAllUsers(users);
+          setAllStartups(startups);
+          setDataLoaded(true);
+        } catch (err) {
+          console.error('[SearchBar] Failed to load search data:', err);
+        }
+      };
+      loadData();
+    }
+  }, [expanded, dataLoaded]);
 
   useEffect(() => {
     if (hasActiveFilters) {
@@ -115,65 +133,28 @@ const SearchBar = () => {
     setFilters((prev) => ({ ...prev, [key]: '' }));
   };
 
-
+  // ── Search logic ──────────────────────────────────────────────
   const getResults = useCallback(() => {
-    let users = [...MOCK_USERS];
-    try {
-      const stored = JSON.parse(localStorage.getItem('userProfile') || 'null');
-      if (stored && stored.name) {
-        const localUser = {
-          id: 'local-user',
-          name: stored.name,
-          role: stored.role || stored.lookingFor || 'User',
-          state: stored.state || '',
-          district: stored.district || '',
-        };
-
-        if (!users.find((u) => u.name === localUser.name)) {
-          users.unshift(localUser);
-        }
-      }
-    } catch { }
-
-
-    let startups = [...MOCK_STARTUPS];
-    try {
-      const stored = JSON.parse(localStorage.getItem('myStartups') || '[]');
-      if (Array.isArray(stored)) {
-        stored.forEach((s) => {
-          if (!startups.find((ms) => ms.id === s.id)) {
-            startups.push({
-              id: s.id,
-              name: s.name,
-              tagline: s.tagline || '',
-              stage: s.stage || 'Idea',
-              state: s.state || '',
-            });
-          }
-        });
-      }
-    } catch { }
-
     const q = query.toLowerCase().trim();
 
     // Filter users
-    let filteredUsers = users.filter((u) => {
-      if (q && !u.name.toLowerCase().includes(q) && !u.role.toLowerCase().includes(q)) return false;
+    let filteredUsers = allUsers.filter((u) => {
+      if (q && !(u.name || '').toLowerCase().includes(q) && !(u.role || '').toLowerCase().includes(q)) return false;
       if (filters.state && u.state !== filters.state) return false;
       if (filters.district && u.district !== filters.district) return false;
       return true;
     });
 
     // Filter startups
-    let filteredStartups = startups.filter((s) => {
-      if (q && !s.name.toLowerCase().includes(q) && !s.tagline.toLowerCase().includes(q)) return false;
-      if (filters.state && s.state !== filters.state) return false;
+    let filteredStartups = allStartups.filter((s) => {
+      if (q && !(s.name || '').toLowerCase().includes(q) && !(s.tagline || '').toLowerCase().includes(q)) return false;
+      if (filters.state && s.location_state !== filters.state) return false;
       if (filters.stage && s.stage !== filters.stage) return false;
       return true;
     });
 
     return { users: filteredUsers, startups: filteredStartups };
-  }, [query, filters]);
+  }, [query, filters, allUsers, allStartups]);
 
   const results = getResults();
   const hasResults = results.users.length > 0 || results.startups.length > 0;
@@ -213,7 +194,6 @@ const SearchBar = () => {
             </svg>
           </button>
 
-
           {expanded && (
             <input
               ref={inputRef}
@@ -226,7 +206,6 @@ const SearchBar = () => {
               className="flex-1 bg-transparent border-none outline-none font-mono text-[11px] text-white/80 placeholder:text-white/20 pr-2 py-2 tracking-wider"
             />
           )}
-
 
           {expanded && (
             <div className="flex items-center gap-1 pr-2 shrink-0">
@@ -261,7 +240,7 @@ const SearchBar = () => {
         </div>
       </div>
 
-
+      {/* Active filter pills */}
       {expanded && hasActiveFilters && (
         <div className="absolute top-full left-0 right-0 mt-1.5 flex flex-wrap gap-1.5 z-[60]">
           {filters.state && (
@@ -285,7 +264,7 @@ const SearchBar = () => {
         </div>
       )}
 
-
+      {/* Filter Panel */}
       {expanded && showFilters && (
         <div className="absolute top-full left-0 mt-10 z-[61]">
           <SearchFilters
@@ -298,7 +277,7 @@ const SearchBar = () => {
         </div>
       )}
 
-
+      {/* Results Dropdown */}
       {expanded && showResults && isSearching && (
         <div
           className={`
@@ -319,6 +298,7 @@ const SearchBar = () => {
           ) : (
             <div className="py-2">
 
+              {/* User Results */}
               {results.users.length > 0 && (
                 <div>
                   <div className="px-4 py-2 flex items-center gap-2">
@@ -338,13 +318,13 @@ const SearchBar = () => {
                       className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-white/[0.03] transition-colors cursor-pointer text-left group"
                     >
                       <div className="w-7 h-7 rounded-full border border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
-                        <span className="font-bebas text-[10px] text-red-400">{user.name.charAt(0)}</span>
+                        <span className="font-bebas text-[10px] text-red-400">{(user.name || '?').charAt(0)}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-mono text-[11px] text-white/70 group-hover:text-white/90 truncate transition-colors">
                           <HighlightText text={user.name} query={query} />
                         </p>
-                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={user.role} query={query} /></p>
+                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={user.role || ''} query={query} /></p>
                       </div>
                       {(() => {
                         const score = currentUser ? calculateMatchScore(currentUser, user) : 0;
@@ -360,7 +340,7 @@ const SearchBar = () => {
                 </div>
               )}
 
-
+              {/* Startup Results */}
               {results.startups.length > 0 && (
                 <div>
                   <div className="px-4 py-2 flex items-center gap-2">
@@ -386,7 +366,7 @@ const SearchBar = () => {
                         <p className="font-mono text-[11px] text-white/70 group-hover:text-white/90 truncate transition-colors">
                           <HighlightText text={startup.name} query={query} />
                         </p>
-                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={startup.tagline} query={query} /></p>
+                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={startup.tagline || ''} query={query} /></p>
                       </div>
                       {(() => {
                         const score = currentUser ? calculateStartupMatchScore(currentUser, startup) : 0;
