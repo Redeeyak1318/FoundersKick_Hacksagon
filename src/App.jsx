@@ -16,6 +16,8 @@ import ExploreNetwork from './pages/ExploreNetwork';
 import MyNetwork from './pages/MyNetwork';
 import ProfileDetails from './pages/ProfileDetails';
 import SearchResults from './pages/SearchResults';
+import Chat from './pages/Chat';
+import Messages from './pages/Messages';
 
 const App = () => {
   return (
@@ -57,6 +59,8 @@ const App = () => {
             <Route path="search" element={<SearchResults />} />
             <Route path="explore-network" element={<ExploreNetwork />} />
             <Route path="my-network" element={<MyNetwork />} />
+            <Route path="chat/:id" element={<Chat />} />
+            <Route path="messages" element={<Messages />} />
           </Route>
         </Routes>
       </ThemeProvider>

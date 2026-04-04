@@ -335,6 +335,16 @@ const ProfileDetails = () => {
               </button>
             )}
 
+            {/* Message Button */}
+            {isConnected && (
+              <button
+                onClick={() => navigate(`/dashboard/chat/${profile.id}`)}
+                className="font-mono text-[10px] px-6 py-2.5 border border-emerald-500/40 rounded-full text-emerald-400/80 hover:border-emerald-400 hover:text-emerald-300 hover:bg-emerald-600/10 hover:shadow-[0_0_20px_rgba(16,185,129,0.15)] transition-all uppercase tracking-widest cursor-pointer"
+              >
+                💬 Message
+              </button>
+            )}
+
             {/* Invite Button */}
             {myStartups.length > 0 && (
               inviteSent ? (

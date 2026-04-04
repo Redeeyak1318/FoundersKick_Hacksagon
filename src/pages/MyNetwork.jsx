@@ -207,6 +207,12 @@ const MyNetwork = () => {
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-4">
                     {score > 0 && <MatchBadge score={score} />}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/chat/${other.id}`); }}
+                      className="px-3 py-1 rounded-full border border-emerald-500/30 font-mono text-[9px] tracking-widest uppercase text-emerald-400/70 bg-emerald-500/10 hover:border-emerald-400 hover:text-emerald-300 hover:bg-emerald-600/15 hover:shadow-[0_0_12px_rgba(16,185,129,0.15)] transition-all duration-300 cursor-pointer"
+                    >
+                      💬 Chat
+                    </button>
                     <span className="px-3 py-1 rounded-full border border-green-500/20 font-mono text-[9px] tracking-widest uppercase text-green-400/60 bg-green-500/10">
                       Connected
                     </span>

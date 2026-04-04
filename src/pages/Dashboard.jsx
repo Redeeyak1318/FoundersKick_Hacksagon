@@ -11,6 +11,7 @@ const SIDEBAR_LINKS = [
   { label: 'My Startups', path: '/dashboard/my-startups', icon: '📦' },
   { label: 'Explore Network', path: '/dashboard/explore-network', icon: '🌐' },
   { label: 'My Network', path: '/dashboard/my-network', icon: '🤝' },
+  { label: 'Messages', path: '/dashboard/messages', icon: '💬' },
 ];
 
 const Dashboard = () => {
