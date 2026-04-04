@@ -19,45 +19,46 @@ function AuthLoadingScreen() {
 }
 
 /**
- * GuestRoute: shows children (landing page) for unauthenticated users.
- * Redirects authenticated users to dashboard or setup.
- * Does NOT block on profile loading — uses available profile state.
+ * GuestRoute: ALWAYS shows children (landing page).
+ * The landing page is always the first thing users see.
+ * Sign-in is triggered explicitly via the AuthModal.
  */
 export function GuestRoute({ children }) {
-  const { initializing, user, profile } = useAuth();
+  const { initializing } = useAuth();
 
-  // Only block on auth initialization — NOT profile loading
+  // Only block on auth initialization
   if (initializing) return <AuthLoadingScreen />;
 
-  // No user → guest → show the page
-  if (!user) return children;
-
-  // User exists — redirect based on current profile state
-  // If profile is loaded, go to dashboard; otherwise setup
-  if (profile) return <Navigate to="/dashboard" replace />;
-  return <Navigate to="/setup-profile" replace />;
+  // Always show the landing page — users must explicitly navigate away
+  return children;
 }
 
 /**
- * SetupRoute: shows profile setup/edit page for logged-in users.
- * Allows both initial setup (no profile) AND editing (has profile).
+ * SetupRoute: shows profile setup for logged-in users without a profile.
+ * If the user already has a profile, redirect to dashboard.
+ * If not logged in, redirect to landing.
  */
 export function SetupRoute({ children }) {
-  const { initializing, user } = useAuth();
+  const { initializing, user, profile, profileLoading } = useAuth();
 
   if (initializing) return <AuthLoadingScreen />;
 
   // No user → back to landing
   if (!user) return <Navigate to="/" replace />;
 
-  // Allow access for both setup (new profiles) and editing (existing profiles)
+  // If profile is loading, wait
+  if (profileLoading && !profile) return <AuthLoadingScreen />;
+
+  // If user already has a profile → go to dashboard (skip setup)
+  if (profile) return <Navigate to="/dashboard" replace />;
+
+  // No profile → show setup form
   return children;
 }
 
 /**
  * ProtectedRoute: shows protected content for logged-in users with a profile.
- * Does NOT block on profile loading — if profile hasn't loaded yet,
- * redirect to setup (which will bounce to dashboard once profile loads via refreshProfile).
+ * No user → landing. No profile → setup.
  */
 export function ProtectedRoute({ children }) {
   const { initializing, user, profile, profileLoading } = useAuth();
@@ -68,7 +69,6 @@ export function ProtectedRoute({ children }) {
   if (!user) return <Navigate to="/" replace />;
 
   // If profile is actively loading (first fetch in progress), show a brief loader
-  // but only for the first load, not indefinitely
   if (profileLoading && !profile) return <AuthLoadingScreen />;
 
   // No profile after loading → setup required

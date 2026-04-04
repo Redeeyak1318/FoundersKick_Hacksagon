@@ -141,9 +141,8 @@ const ProfileSetup = () => {
 
     try {
       if (!user) {
-        // Fallback for unauthenticated guest
-        localStorage.setItem('userProfile', JSON.stringify(profileData));
-        navigate('/dashboard');
+        // Unauthenticated users shouldn't reach this page — redirect to landing
+        navigate('/');
         return;
       }
 

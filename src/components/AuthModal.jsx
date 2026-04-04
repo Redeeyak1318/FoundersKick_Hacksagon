@@ -1,7 +1,29 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../backend/auth/AuthContext';
 
 const AuthModal = ({ isOpen, onClose }) => {
+  const navigate = useNavigate();
+  const { user, profile, profileLoading, initializing } = useAuth();
+
+  // After auth completes (user logged in via OAuth redirect), route accordingly
+  useEffect(() => {
+    if (!isOpen || initializing || !user) return;
+
+    // Wait for profile to finish loading before routing
+    if (profileLoading) return;
+
+    // Profile loaded — route to correct destination
+    if (profile) {
+      onClose();
+      navigate('/dashboard', { replace: true });
+    } else {
+      onClose();
+      navigate('/setup-profile', { replace: true });
+    }
+  }, [isOpen, user, profile, profileLoading, initializing, navigate, onClose]);
+
   if (!isOpen) return null;
 
   const handleGoogleSignIn = async () => {
@@ -18,9 +40,8 @@ const AuthModal = ({ isOpen, onClose }) => {
       });
       if (error) {
         console.error('[Auth] Google OAuth sign-in failed:', error.message);
-      } else {
-        onClose();
       }
+      // Note: onClose() removed here because OAuth redirects away from the page
     } catch (err) {
       console.error('[Auth] Unexpected error during Google OAuth sign-in:', err);
     }
@@ -85,3 +106,4 @@ const AuthModal = ({ isOpen, onClose }) => {
 };
 
 export default AuthModal;
+

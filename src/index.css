@@ -55,8 +55,9 @@
 
   /* ── LIGHT THEME ──────────────────────────────────────────────────── */
   :root[data-theme="light"] {
-    --accent-red: #dc2626;
-    --accent-red-rgb: 220, 38, 38;
+    --accent-red: #d32f2f;
+    --accent-red-rgb: 211, 47, 47;
+    --accent-hover: #b71c1c;
 
     /* Backgrounds — stronger card separation */
     --bg-primary: #f4f4f6;
@@ -97,6 +98,23 @@
     --scrollbar-bg: transparent;
     --scrollbar-thumb: var(--accent-red);
   }
+
+  /* ── Light-theme Tailwind red overrides ──────────────────────────── */
+  /* Make Tailwind red classes more readable on light backgrounds */
+  :root[data-theme="light"] .text-red-400 { color: #c62828 !important; }
+  :root[data-theme="light"] .text-red-500 { color: #b71c1c !important; }
+  :root[data-theme="light"] .text-red-600 { color: #d32f2f !important; }
+  :root[data-theme="light"] .text-red-300 { color: #c62828 !important; }
+  :root[data-theme="light"] .border-red-500 { border-color: #c62828 !important; }
+  :root[data-theme="light"] .border-red-400 { border-color: #c62828 !important; }
+  :root[data-theme="light"] .hover\:text-red-500:hover { color: #b71c1c !important; }
+  :root[data-theme="light"] .hover\:text-red-400:hover { color: #c62828 !important; }
+  :root[data-theme="light"] .hover\:text-red-300:hover { color: #c62828 !important; }
+  :root[data-theme="light"] .hover\:border-red-500:hover { border-color: #c62828 !important; }
+  :root[data-theme="light"] .hover\:border-red-400:hover { border-color: #c62828 !important; }
+  :root[data-theme="light"] .group-hover\:text-red-500:hover { color: #b71c1c !important; }
+  :root[data-theme="light"] .group:hover .group-hover\:text-red-300 { color: #c62828 !important; }
+  :root[data-theme="light"] .group:hover .group-hover\:text-red-400 { color: #c62828 !important; }
 
   body {
     font-family: 'Inter', sans-serif;

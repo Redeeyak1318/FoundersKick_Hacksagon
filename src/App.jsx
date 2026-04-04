@@ -49,6 +49,7 @@ const App = () => {
             <Route index element={<DashboardHome />} />
             <Route path="profile" element={<Profile />} />
             <Route path="profile/:id" element={<ProfileDetails />} />
+            <Route path="edit-profile" element={<ProfileSetup />} />
             <Route path="launch" element={<StartupLaunch />} />
             <Route path="my-startups" element={<MyStartups />} />
             <Route path="explore" element={<ExploreStartups />} />

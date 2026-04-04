@@ -96,7 +96,7 @@ const Profile = () => {
 
       <div className="flex justify-center mt-10">
         <button
-          onClick={() => navigate('/setup-profile')}
+          onClick={() => navigate('/dashboard/edit-profile')}
           className="font-mono text-[10px] px-8 py-3 border rounded-full transition-all uppercase tracking-widest"
           style={{
             borderColor: 'var(--border-primary)',

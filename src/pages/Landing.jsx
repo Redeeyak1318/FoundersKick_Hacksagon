@@ -1,12 +1,38 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from '../components/AuthModal';
+import { useAuth } from '../backend/auth/AuthContext';
 
 const Landing = () => {
   const visualRef = useRef(null);
   const navigate = useNavigate();
+  const { user, profile, profileLoading } = useAuth();
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // Post-OAuth redirect handling: detect OAuth callback hash and auto-route
+  useEffect(() => {
+    const hash = window.location.hash;
+    const isOAuthCallback = hash && (hash.includes('access_token') || hash.includes('type=recovery'));
+
+    if (isOAuthCallback && user && !profileLoading) {
+      // User authenticated via OAuth redirect — route based on profile
+      if (profile) {
+        navigate('/dashboard', { replace: true });
+      } else {
+        navigate('/setup-profile', { replace: true });
+      }
+    }
+  }, [user, profile, profileLoading, navigate]);
+
+  // Handler: navigate to dashboard if logged in, otherwise open auth modal
+  const handleProtectedNav = (path) => {
+    if (user && profile) {
+      navigate(path);
+    } else {
+      setIsAuthModalOpen(true);
+    }
+  };
 
   useEffect(() => {
     const handleMouseMove = (e) => {
@@ -38,17 +64,26 @@ const Landing = () => {
           <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
         </div>
         <div className="hidden md:flex gap-12 font-mono text-[10px] tracking-[0.3em] uppercase opacity-60">
-          <button onClick={() => navigate('/dashboard/explore')} className="hover:text-red-500 transition-colors">Explore Startups</button>
-          <button onClick={() => navigate('/dashboard/explore-network')} className="hover:text-red-500 transition-colors">Network</button>
-          <button onClick={() => navigate('/dashboard')} className="hover:text-red-500 transition-colors">Community</button>
+          <button onClick={() => handleProtectedNav('/dashboard/explore')} className="hover:text-red-500 transition-colors">Explore Startups</button>
+          <button onClick={() => handleProtectedNav('/dashboard/explore-network')} className="hover:text-red-500 transition-colors">Network</button>
+          <button onClick={() => handleProtectedNav('/dashboard')} className="hover:text-red-500 transition-colors">Community</button>
         </div>
         <div className="flex items-center gap-6">
-          <button
-            onClick={() => setIsAuthModalOpen(true)}
-            className="font-mono text-[10px] px-6 py-2 border border-white/20 hover:border-red-600 hover:text-red-600 transition-all uppercase tracking-widest"
-          >
-            SIGN IN
-          </button>
+          {user && profile ? (
+            <button
+              onClick={() => navigate('/dashboard')}
+              className="font-mono text-[10px] px-6 py-2 border border-red-600/40 hover:border-red-600 text-red-400 hover:text-red-300 transition-all uppercase tracking-widest"
+            >
+              GO TO DASHBOARD
+            </button>
+          ) : (
+            <button
+              onClick={() => setIsAuthModalOpen(true)}
+              className="font-mono text-[10px] px-6 py-2 border border-white/20 hover:border-red-600 hover:text-red-600 transition-all uppercase tracking-widest"
+            >
+              SIGN IN
+            </button>
+          )}
         </div>
       </nav>
 
