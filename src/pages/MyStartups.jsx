@@ -57,17 +57,25 @@ const MyStartups = () => {
     localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
   };
 
+  const [cancellingId, setCancellingId] = useState(null);
+
   const handleCancelSentRequest = (req) => {
+    setCancellingId(req.id);
 
-    const updatedSent = sentRequests.filter((r) => r.id !== req.id);
-    setSentRequests(updatedSent);
-    localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
+    setTimeout(() => {
+
+      const updatedSent = sentRequests.filter((r) => r.id !== req.id);
+      setSentRequests(updatedSent);
+      localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
 
 
-    const currentReceived = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
-    const updatedReceived = currentReceived.filter((r) => r.id !== req.id);
-    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
-    setReceivedRequests(updatedReceived);
+      const currentReceived = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
+      const updatedReceived = currentReceived.filter((r) => r.id !== req.id);
+      localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+      setReceivedRequests(updatedReceived);
+
+      setCancellingId(null);
+    }, 500);
   };
 
   const STATUS_STYLE = {
@@ -88,7 +96,7 @@ const MyStartups = () => {
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
       </div>
 
-      {/* Tabs */}
+
       <div className="flex items-center gap-3 mb-8">
         {[
           { key: 'startups', label: 'My Startups', icon: '📦' },
@@ -243,7 +251,13 @@ const MyStartups = () => {
                 {sentRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 transition-all"
+                    className={`
+                      border rounded-xl p-5 flex items-center justify-between transition-all duration-500
+                      ${cancellingId === req.id
+                        ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
+                        : 'border-white/10 bg-white/[0.02] hover:border-white/15'
+                      }
+                    `}
                   >
                     <div className="flex-1 min-w-0">
                       <p className="font-mono text-sm text-white/70 truncate">
@@ -254,16 +268,24 @@ const MyStartups = () => {
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 ml-4">
-                      <span className={`px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${STATUS_STYLE[req.status] || STATUS_STYLE.pending}`}>
-                        {req.status}
-                      </span>
-                      {req.status === 'pending' && (
-                        <button
-                          onClick={() => handleCancelSentRequest(req)}
-                          className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)] transition-all uppercase tracking-widest cursor-pointer"
-                        >
-                          Cancel
-                        </button>
+                      {cancellingId === req.id ? (
+                        <span className="px-3 py-1 rounded-full border border-red-500/40 font-mono text-[9px] tracking-widest uppercase text-red-400/80 bg-red-600/10 animate-pulse">
+                          Cancelling...
+                        </span>
+                      ) : (
+                        <>
+                          <span className={`px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${STATUS_STYLE[req.status] || STATUS_STYLE.pending}`}>
+                            {req.status}
+                          </span>
+                          {req.status === 'pending' && (
+                            <button
+                              onClick={() => handleCancelSentRequest(req)}
+                              className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-red-500/50 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.95]"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>

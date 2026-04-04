@@ -99,6 +99,8 @@ const StartupDetails = () => {
   const [joinRole, setJoinRole] = useState('');
   const [customJoinRole, setCustomJoinRole] = useState('');
   const [joinSent, setJoinSent] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [justJoined, setJustJoined] = useState(false);
 
   useEffect(() => {
     const myStartups = JSON.parse(localStorage.getItem('myStartups') || '[]');
@@ -144,23 +146,29 @@ const StartupDetails = () => {
     localStorage.setItem('receivedStartupRequests', JSON.stringify(received));
 
     setJoinSent(true);
+    setJustJoined(true);
     setShowJoinModal(false);
     setJoinRole('');
     setCustomJoinRole('');
+    setTimeout(() => setJustJoined(false), 1200);
   };
 
   const handleCancelRequest = () => {
-    // Remove from sentStartupRequests
-    const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
-    const updatedSent = sent.filter((r) => r.startupId !== id);
-    localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
+    setCancelling(true);
 
-    // Remove from receivedStartupRequests
-    const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
-    const updatedReceived = received.filter((r) => r.startupId !== id);
-    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+    setTimeout(() => {
+      const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
+      const updatedSent = sent.filter((r) => r.startupId !== id);
+      localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
 
-    setJoinSent(false);
+
+      const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
+      const updatedReceived = received.filter((r) => r.startupId !== id);
+      localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+
+      setJoinSent(false);
+      setCancelling(false);
+    }, 600);
   };
 
   if (!startup) {
@@ -264,10 +272,21 @@ const StartupDetails = () => {
         </div>
 
         {!isOwner && (
-          joinSent ? (
+          cancelling ? (
+            <span className="font-mono text-[10px] px-6 py-2.5 border border-red-500/50 rounded-full text-red-400 bg-red-600/15 shadow-[0_0_20px_rgba(255,45,45,0.18)] uppercase tracking-widest animate-pulse">
+              ✕ Cancelled
+            </span>
+          ) : joinSent ? (
             <button
               onClick={handleCancelRequest}
-              className="font-mono text-[10px] px-6 py-2.5 border border-amber-500/40 rounded-full text-amber-400/80 hover:border-red-500/60 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_16px_rgba(255,45,45,0.12)] transition-all uppercase tracking-widest cursor-pointer group"
+              className={`
+                font-mono text-[10px] px-6 py-2.5 border rounded-full uppercase tracking-widest cursor-pointer group
+                transition-all duration-500 ease-out
+                ${justJoined
+                  ? 'border-green-500/50 text-green-400/90 bg-green-600/10 shadow-[0_0_20px_rgba(34,197,94,0.18)]'
+                  : 'border-amber-500/40 text-amber-400/80 hover:border-red-500/60 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_16px_rgba(255,45,45,0.12)]'
+                }
+              `}
             >
               <span className="group-hover:hidden">✓ Request Sent</span>
               <span className="hidden group-hover:inline">✕ Cancel Request</span>
@@ -275,7 +294,7 @@ const StartupDetails = () => {
           ) : (
             <button
               onClick={() => setShowJoinModal(true)}
-              className="font-mono text-[10px] px-6 py-2.5 border border-red-600/50 rounded-full text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
+              className="font-mono text-[10px] px-6 py-2.5 border border-red-600/50 rounded-full text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.97]"
             >
               🤝 Join Startup
             </button>
