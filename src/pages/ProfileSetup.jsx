@@ -202,7 +202,7 @@ const ProfileSetup = () => {
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-          <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase">Profile Setup</span>
+          <span className="font-mono text-[9px] tracking-tighter uppercase" style={{ color: 'var(--text-ghost)' }}>Profile Setup</span>
         </div>
       </nav>
 
