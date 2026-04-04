@@ -5,375 +5,311 @@ import './HeroScroll.css';
 const TOTAL_FRAMES = 41;
 const FRAME_PATH = (i) => `/hero/ezgif-frame-${String(i).padStart(3, '0')}.jpg`;
 
-// How many "virtual scroll pixels" the hero consumes before unlocking
-const SCROLL_HEIGHT_MULTIPLIER = 3; // 3x viewport height of scroll distance
+// 3x viewport of virtual scroll before animation completes
+const SCROLL_HEIGHT_MULTIPLIER = 3;
 
-// Text reveal starts at this % of animation progress (0.85 = last 15%)
+// Text reveal starts at 85% progress (last 15% of animation)
 const TEXT_REVEAL_START = 0.85;
 
-// Mobile optimization: skip every other frame on small screens
-const IS_MOBILE = typeof window !== 'undefined' && window.innerWidth < 768;
-const FRAME_STEP = IS_MOBILE ? 2 : 1;
-const EFFECTIVE_FRAMES = [];
-for (let i = 1; i <= TOTAL_FRAMES; i += FRAME_STEP) {
-  EFFECTIVE_FRAMES.push(i);
-}
+// Lerp smoothing — lower = smoother but slower response
+const LERP_FACTOR = 0.1;
 
 // ─── Easing helper ─────────────────────────────────────────────
-// Smooth-step easing to prevent jarring frame jumps
 function smoothStep(t) {
   return t * t * (3 - 2 * t);
 }
 
 const HeroScroll = ({ onAnimationComplete }) => {
-  // Refs for zero-rerender architecture
+  // DOM refs
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const ctxRef = useRef(null); // cached 2d context
   const textOverlayRef = useRef(null);
+  const vignetteRef = useRef(null);
   const scrollIndicatorRef = useRef(null);
 
-  // Animation state (all in refs to avoid rerenders)
-  const framesRef = useRef([]); // Image objects
-  const loadedCountRef = useRef(0);
-  const currentFrameRef = useRef(0);
-  const progressRef = useRef(0); // 0..1
-  const accumulatedScrollRef = useRef(0);
-  const isLockedRef = useRef(true);
-  const isCompleteRef = useRef(false);
-  const rafIdRef = useRef(null);
-  const lastDrawnFrameRef = useRef(-1);
-  const targetProgressRef = useRef(0);
+  // Animation state — all refs, zero re-renders
+  const framesRef = useRef([]); // preloaded Image objects (1-indexed)
+  const framesLoadedRef = useRef(false);
+  const currentFrameFloat = useRef(0); // lerped float frame (0..TOTAL_FRAMES-1)
+  const targetFrameFloat = useRef(0); // target float frame
+  const lastDrawnFrame = useRef(-1); // last integer frame drawn to canvas
+  const accumulatedScroll = useRef(0);
+  const isComplete = useRef(false);
+  const rafId = useRef(null);
+  const isAnimating = useRef(false); // tracks if rAF loop is actively running
 
-  // ─── Frame preloading ──────────────────────────────────────
+  // Touch state
+  const touchStartY = useRef(0);
+
+  // ─── Preload all frames upfront ──────────────────────────────
   const preloadFrames = useCallback(() => {
-    const images = new Array(TOTAL_FRAMES + 1); // 1-indexed
+    const images = new Array(TOTAL_FRAMES + 1); // 1-indexed, slot 0 unused
+    let loadedCount = 0;
 
-    // Priority load: first frame immediately (critical path)
-    const firstImg = new Image();
-    firstImg.src = FRAME_PATH(1);
-    firstImg.onload = () => {
-      images[1] = firstImg;
-      loadedCountRef.current++;
-      // Draw first frame immediately when loaded
-      drawFrame(0);
-    };
-
-    // Load remaining frames with staggered priority
-    // Batch 1: Critical frames (every ~5th for scrub preview)
-    const criticalIndices = [];
-    const remainingIndices = [];
-
-    for (let i = 2; i <= TOTAL_FRAMES; i++) {
-      if (i % 5 === 0 || i === TOTAL_FRAMES) {
-        criticalIndices.push(i);
-      } else {
-        remainingIndices.push(i);
-      }
+    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = FRAME_PATH(i);
+      img.onload = () => {
+        loadedCount++;
+        // Draw first frame as soon as it loads
+        if (i === 1) {
+          drawFrame(1);
+        }
+        if (loadedCount === TOTAL_FRAMES) {
+          framesLoadedRef.current = true;
+        }
+      };
+      images[i] = img;
     }
-
-    const loadBatch = (indices, delay) => {
-      indices.forEach((i, batchIdx) => {
-        setTimeout(() => {
-          if (images[i]) return; // already loaded
-          const img = new Image();
-          img.src = FRAME_PATH(i);
-          img.onload = () => {
-            images[i] = img;
-            loadedCountRef.current++;
-          };
-        }, delay + batchIdx * 20);
-      });
-    };
-
-    // Batch 1: Critical keyframes (immediate)
-    loadBatch(criticalIndices, 0);
-    // Batch 2: Fill remaining frames (slight delay)
-    loadBatch(remainingIndices, 200);
 
     framesRef.current = images;
   }, []);
 
-  // ─── Canvas draw ───────────────────────────────────────────
+  // ─── Draw a single frame to canvas ──────────────────────────
   const drawFrame = useCallback((frameIndex) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const ctx = ctxRef.current;
+    if (!canvas || !ctx) return;
 
-    const ctx = canvas.getContext('2d');
-    const effectiveIndex = EFFECTIVE_FRAMES[
-      Math.min(frameIndex, EFFECTIVE_FRAMES.length - 1)
-    ];
-    const img = framesRef.current[effectiveIndex];
+    // Clamp to valid range
+    const idx = Math.max(1, Math.min(TOTAL_FRAMES, frameIndex));
+    const img = framesRef.current[idx];
 
-    // If this exact frame isn't loaded, find the nearest loaded frame
-    let drawImg = img;
-    if (!drawImg) {
-      // Search backward then forward for nearest loaded frame
-      for (let delta = 1; delta <= TOTAL_FRAMES; delta++) {
-        if (framesRef.current[effectiveIndex - delta]) {
-          drawImg = framesRef.current[effectiveIndex - delta];
-          break;
-        }
-        if (framesRef.current[effectiveIndex + delta]) {
-          drawImg = framesRef.current[effectiveIndex + delta];
-          break;
-        }
-      }
-    }
+    // Only draw if the image is fully decoded
+    if (!img || !img.complete || !img.naturalWidth) return;
 
-    if (!drawImg || lastDrawnFrameRef.current === effectiveIndex) return;
-    lastDrawnFrameRef.current = effectiveIndex;
+    // Skip if this exact frame is already on screen
+    if (lastDrawnFrame.current === idx) return;
+    lastDrawnFrame.current = idx;
 
-    // Cover-fit the image to canvas (maintain aspect ratio, fill fully)
-    const imgRatio = drawImg.naturalWidth / drawImg.naturalHeight;
+    // Cover-fit: maintain aspect ratio, fill entire canvas
+    const imgRatio = img.naturalWidth / img.naturalHeight;
     const canvasRatio = canvas.width / canvas.height;
 
-    let drawW, drawH, drawX, drawY;
+    let dw, dh, dx, dy;
     if (imgRatio > canvasRatio) {
-      // Image is wider — fit height, crop sides
-      drawH = canvas.height;
-      drawW = drawH * imgRatio;
-      drawX = (canvas.width - drawW) / 2;
-      drawY = 0;
+      dh = canvas.height;
+      dw = dh * imgRatio;
+      dx = (canvas.width - dw) / 2;
+      dy = 0;
     } else {
-      // Image is taller — fit width, crop top/bottom
-      drawW = canvas.width;
-      drawH = drawW / imgRatio;
-      drawX = 0;
-      drawY = (canvas.height - drawH) / 2;
+      dw = canvas.width;
+      dh = dw / imgRatio;
+      dx = 0;
+      dy = (canvas.height - dh) / 2;
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Blur-to-sharp effect in last 15% of frames
-    const progress = progressRef.current;
-    if (progress > TEXT_REVEAL_START) {
-      const blurProgress = (progress - TEXT_REVEAL_START) / (1 - TEXT_REVEAL_START);
-      // Start with slight blur, transition to sharp
-      const blurAmount = Math.max(0, 2 - blurProgress * 2);
-      ctx.filter = `blur(${blurAmount}px)`;
-    } else {
-      ctx.filter = 'none';
-    }
-
-    ctx.drawImage(drawImg, drawX, drawY, drawW, drawH);
-    ctx.filter = 'none'; // reset filter
-
-    // Subtle dark vignette overlay for text readability in final frames
-    if (progress > TEXT_REVEAL_START) {
-      const vignetteOpacity = ((progress - TEXT_REVEAL_START) / (1 - TEXT_REVEAL_START)) * 0.4;
-      const gradient = ctx.createRadialGradient(
-        canvas.width / 2, canvas.height / 2, canvas.width * 0.2,
-        canvas.width / 2, canvas.height / 2, canvas.width * 0.7
-      );
-      gradient.addColorStop(0, `rgba(0,0,0,0)`);
-      gradient.addColorStop(1, `rgba(0,0,0,${vignetteOpacity})`);
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
+    ctx.drawImage(img, dx, dy, dw, dh);
   }, []);
 
-  // ─── Text overlay update ───────────────────────────────────
-  const updateTextOverlay = useCallback((progress) => {
+  // ─── Update text overlay and vignette via DOM (no React) ────
+  const updateOverlays = useCallback((progress) => {
+    // Text overlay
     const overlay = textOverlayRef.current;
-    if (!overlay) return;
-
-    if (progress > TEXT_REVEAL_START) {
-      const revealProgress = (progress - TEXT_REVEAL_START) / (1 - TEXT_REVEAL_START);
-      const easedReveal = smoothStep(revealProgress);
-
-      overlay.style.opacity = easedReveal;
-      overlay.style.transform = `translate(-50%, -50%) scale(${0.9 + easedReveal * 0.1})`;
-      overlay.style.filter = `blur(${(1 - easedReveal) * 4}px)`;
-      overlay.style.pointerEvents = easedReveal > 0.5 ? 'auto' : 'none';
-    } else {
-      overlay.style.opacity = 0;
-      overlay.style.transform = 'translate(-50%, -50%) scale(0.9)';
-      overlay.style.filter = 'blur(4px)';
-      overlay.style.pointerEvents = 'none';
-    }
-  }, []);
-
-  // ─── Scroll indicator update ───────────────────────────────
-  const updateScrollIndicator = useCallback((progress) => {
-    const indicator = scrollIndicatorRef.current;
-    if (!indicator) return;
-
-    if (progress > 0.1) {
-      indicator.style.opacity = '0';
-      indicator.style.transform = 'translateY(20px)';
-    } else {
-      indicator.style.opacity = '0.6';
-      indicator.style.transform = 'translateY(0)';
-    }
-  }, []);
-
-  // ─── Animation loop (runs via rAF) ─────────────────────────
-  const animationLoop = useCallback(() => {
-    // Lerp current progress towards target for smoothness
-    const current = progressRef.current;
-    const target = targetProgressRef.current;
-    const diff = target - current;
-
-    if (Math.abs(diff) > 0.001) {
-      // Ease towards target with damping
-      progressRef.current = current + diff * 0.15;
-    } else {
-      progressRef.current = target;
-    }
-
-    const progress = progressRef.current;
-
-    // Map progress to frame index
-    const frameIndex = Math.round(progress * (EFFECTIVE_FRAMES.length - 1));
-
-    if (frameIndex !== currentFrameRef.current) {
-      currentFrameRef.current = frameIndex;
-      drawFrame(frameIndex);
-    }
-
-    // Update overlay elements
-    updateTextOverlay(progress);
-    updateScrollIndicator(progress);
-
-    rafIdRef.current = requestAnimationFrame(animationLoop);
-  }, [drawFrame, updateTextOverlay, updateScrollIndicator]);
-
-  // ─── Scroll handler ────────────────────────────────────────
-  const handleWheel = useCallback((e) => {
-    if (isCompleteRef.current) return;
-
-    // Prevent default page scroll while animation is active
-    e.preventDefault();
-
-    const scrollDelta = e.deltaY;
-    const maxScroll = window.innerHeight * SCROLL_HEIGHT_MULTIPLIER;
-
-    accumulatedScrollRef.current = Math.max(
-      0,
-      Math.min(maxScroll, accumulatedScrollRef.current + scrollDelta)
-    );
-
-    const newProgress = accumulatedScrollRef.current / maxScroll;
-    targetProgressRef.current = Math.min(1, Math.max(0, newProgress));
-
-    // Check if animation is complete
-    if (targetProgressRef.current >= 1 && !isCompleteRef.current) {
-      isCompleteRef.current = true;
-      isLockedRef.current = false;
-
-      // Unlock body scrolling
-      document.body.style.overflow = '';
-      document.body.style.height = '';
-      document.documentElement.style.overflow = '';
-
-      // Notify parent
-      if (onAnimationComplete) {
-        onAnimationComplete();
+    if (overlay) {
+      if (progress > TEXT_REVEAL_START) {
+        const t = (progress - TEXT_REVEAL_START) / (1 - TEXT_REVEAL_START);
+        const eased = smoothStep(t);
+        overlay.style.opacity = eased;
+        overlay.style.transform = `translate(-50%, -50%) scale(${0.9 + eased * 0.1})`;
+        overlay.style.filter = `blur(${(1 - eased) * 4}px)`;
+        overlay.style.pointerEvents = eased > 0.5 ? 'auto' : 'none';
+      } else {
+        overlay.style.opacity = 0;
+        overlay.style.transform = 'translate(-50%, -50%) scale(0.9)';
+        overlay.style.filter = 'blur(4px)';
+        overlay.style.pointerEvents = 'none';
       }
     }
-  }, [onAnimationComplete]);
 
-  // ─── Touch handling for mobile ─────────────────────────────
-  const touchStartY = useRef(0);
+    // Vignette overlay (CSS-based, no canvas filter)
+    const vignette = vignetteRef.current;
+    if (vignette) {
+      if (progress > TEXT_REVEAL_START) {
+        const t = (progress - TEXT_REVEAL_START) / (1 - TEXT_REVEAL_START);
+        vignette.style.opacity = t * 0.45;
+      } else {
+        vignette.style.opacity = 0;
+      }
+    }
 
+    // Scroll indicator — fade out after 10% progress
+    const indicator = scrollIndicatorRef.current;
+    if (indicator) {
+      if (progress > 0.1) {
+        indicator.style.opacity = '0';
+        indicator.style.transform = 'translateX(-50%) translateY(20px)';
+      } else {
+        indicator.style.opacity = '0.6';
+        indicator.style.transform = 'translateX(-50%) translateY(0)';
+      }
+    }
+  }, []);
+
+  // ─── Core animation loop (rAF) ─────────────────────────────
+  const tick = useCallback(() => {
+    const current = currentFrameFloat.current;
+    const target = targetFrameFloat.current;
+    const diff = target - current;
+
+    // Lerp towards target — works in both directions
+    if (Math.abs(diff) > 0.05) {
+      currentFrameFloat.current = current + diff * LERP_FACTOR;
+    } else {
+      // Snap when close enough to avoid infinite micro-updates
+      currentFrameFloat.current = target;
+    }
+
+    const floatFrame = currentFrameFloat.current;
+    const intFrame = Math.round(floatFrame) + 1; // +1 because frames are 1-indexed
+    const progress = floatFrame / (TOTAL_FRAMES - 1);
+
+    // Draw only when the integer frame changes
+    if (intFrame !== lastDrawnFrame.current) {
+      drawFrame(intFrame);
+    }
+
+    // Update DOM overlays every tick for smooth transitions
+    updateOverlays(progress);
+
+    // Keep looping if we haven't converged
+    if (Math.abs(diff) > 0.01) {
+      rafId.current = requestAnimationFrame(tick);
+    } else {
+      isAnimating.current = false;
+    }
+  }, [drawFrame, updateOverlays]);
+
+  // Start or continue the animation loop
+  const startAnimation = useCallback(() => {
+    if (!isAnimating.current) {
+      isAnimating.current = true;
+      rafId.current = requestAnimationFrame(tick);
+    }
+  }, [tick]);
+
+  // ─── Scroll → progress → target frame mapping ─────────────
+  const updateTarget = useCallback((scrollDelta) => {
+    if (isComplete.current) return;
+
+    const maxScroll = window.innerHeight * SCROLL_HEIGHT_MULTIPLIER;
+
+    // Accumulate scroll, clamped [0, maxScroll] — supports both directions
+    accumulatedScroll.current = Math.max(
+      0,
+      Math.min(maxScroll, accumulatedScroll.current + scrollDelta)
+    );
+
+    const progress = accumulatedScroll.current / maxScroll; // 0..1
+    targetFrameFloat.current = progress * (TOTAL_FRAMES - 1); // 0..40
+
+    // Kick the animation loop
+    startAnimation();
+
+    // Check completion
+    if (progress >= 1 && !isComplete.current) {
+      isComplete.current = true;
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      if (onAnimationComplete) onAnimationComplete();
+    }
+  }, [onAnimationComplete, startAnimation]);
+
+  // ─── Wheel handler ────────────────────────────────────────────
+  const handleWheel = useCallback((e) => {
+    if (isComplete.current) return;
+    e.preventDefault();
+    updateTarget(e.deltaY);
+  }, [updateTarget]);
+
+  // ─── Touch handlers (mobile) ──────────────────────────────────
   const handleTouchStart = useCallback((e) => {
     touchStartY.current = e.touches[0].clientY;
   }, []);
 
   const handleTouchMove = useCallback((e) => {
-    if (isCompleteRef.current) return;
-
+    if (isComplete.current) return;
     e.preventDefault();
-
     const currentY = e.touches[0].clientY;
-    const delta = (touchStartY.current - currentY) * 2; // Amplify touch movement
+    const delta = (touchStartY.current - currentY) * 2.5; // amplify for natural feel
     touchStartY.current = currentY;
+    updateTarget(delta);
+  }, [updateTarget]);
 
-    const maxScroll = window.innerHeight * SCROLL_HEIGHT_MULTIPLIER;
-
-    accumulatedScrollRef.current = Math.max(
-      0,
-      Math.min(maxScroll, accumulatedScrollRef.current + delta)
-    );
-
-    const newProgress = accumulatedScrollRef.current / maxScroll;
-    targetProgressRef.current = Math.min(1, Math.max(0, newProgress));
-
-    if (targetProgressRef.current >= 1 && !isCompleteRef.current) {
-      isCompleteRef.current = true;
-      isLockedRef.current = false;
-      document.body.style.overflow = '';
-      document.body.style.height = '';
-      document.documentElement.style.overflow = '';
-      if (onAnimationComplete) onAnimationComplete();
-    }
-  }, [onAnimationComplete]);
-
-  // ─── Canvas resize ─────────────────────────────────────────
+  // ─── Canvas sizing ────────────────────────────────────────────
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2); // Cap at 2x for perf
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    canvas.style.width = `${window.innerWidth}px`;
-    canvas.style.height = `${window.innerHeight}px`;
+    // Cap DPR at 2 for performance
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
 
-    // Redraw current frame at new size
-    lastDrawnFrameRef.current = -1; // Force redraw
-    drawFrame(currentFrameRef.current);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+
+    // Cache the context
+    ctxRef.current = canvas.getContext('2d', {
+      alpha: false, // opaque canvas = faster compositing
+      desynchronized: true, // hint: allow off-main-thread rendering
+    });
+
+    // Force redraw at new size
+    lastDrawnFrame.current = -1;
+    const currentInt = Math.round(currentFrameFloat.current) + 1;
+    drawFrame(currentInt);
   }, [drawFrame]);
 
-  // ─── Lifecycle ─────────────────────────────────────────────
+  // ─── Lifecycle ─────────────────────────────────────────────────
   useEffect(() => {
-    // Lock body scroll
+    // Lock body scroll while animation is active
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
 
-    // Initialize
+    // Setup canvas
     resizeCanvas();
+
+    // Load frames
     preloadFrames();
 
-    // Start animation loop
-    rafIdRef.current = requestAnimationFrame(animationLoop);
-
     // Event listeners
-    const container = containerRef.current;
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('resize', resizeCanvas);
 
+    const container = containerRef.current;
     if (container) {
       container.addEventListener('touchstart', handleTouchStart, { passive: true });
       container.addEventListener('touchmove', handleTouchMove, { passive: false });
     }
 
     return () => {
-      // Cleanup
-      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      if (rafId.current) cancelAnimationFrame(rafId.current);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('resize', resizeCanvas);
-
       if (container) {
         container.removeEventListener('touchstart', handleTouchStart);
         container.removeEventListener('touchmove', handleTouchMove);
       }
-
-      // Ensure body scroll is restored on unmount
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
     };
-  }, [
-    preloadFrames, animationLoop, handleWheel,
-    handleTouchStart, handleTouchMove, resizeCanvas,
-  ]);
+  }, [preloadFrames, handleWheel, handleTouchStart, handleTouchMove, resizeCanvas]);
 
   return (
     <section ref={containerRef} className="hero-scroll" id="hero-scroll-section">
       {/* Canvas for frame rendering */}
       <canvas ref={canvasRef} className="hero-scroll__canvas" />
 
-      {/* Text overlay that fades in on final frames */}
+      {/* CSS vignette overlay — cheaper than canvas filter */}
+      <div ref={vignetteRef} className="hero-scroll__vignette" />
+
+      {/* Text overlay */}
       <div ref={textOverlayRef} className="hero-scroll__overlay">
         <div className="hero-scroll__overlay-content">
           <span className="hero-scroll__pre-title">WELCOME TO</span>
@@ -400,7 +336,7 @@ const HeroScroll = ({ onAnimationComplete }) => {
         </svg>
       </div>
 
-      {/* Gradient transition overlay at bottom */}
+      {/* Bottom gradient fade */}
       <div className="hero-scroll__bottom-fade" />
     </section>
   );

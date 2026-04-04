@@ -7,7 +7,6 @@
   overflow: hidden;
   background: #050505;
   z-index: 1;
-  /* Lock as a containing block */
   isolation: isolate;
 }
 
@@ -19,8 +18,32 @@
   left: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   z-index: 1;
+  /* GPU-accelerate the canvas layer */
+  will-change: transform;
+  /* Prevent subpixel rendering artifacts */
+  image-rendering: auto;
+  /* Force own compositing layer */
+  transform: translateZ(0);
+}
+
+/* ─── Vignette Overlay (replaces expensive canvas filter) ────── */
+
+.hero-scroll__vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 20%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
 }
 
 /* ─── Text Overlay ────────────────────────────────────────────── */
@@ -35,9 +58,9 @@
   pointer-events: none;
   opacity: 0;
   filter: blur(4px);
-  /* Smooth transitions driven by JS for max perf */
+  /* JS drives these via rAF — no CSS transitions */
   will-change: opacity, transform, filter;
-  transition: none; /* JS handles this via rAF */
+  transition: none;
 }
 
 .hero-scroll__overlay-content {
@@ -99,8 +122,9 @@
   align-items: center;
   gap: 8px;
   opacity: 0.6;
-  transition: opacity 0.5s ease, transform 0.5s ease;
   will-change: opacity, transform;
+  /* Smooth CSS transition for the indicator only */
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 .hero-scroll__indicator-text {
