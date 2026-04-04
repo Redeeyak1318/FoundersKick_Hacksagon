@@ -23,5 +23,6 @@ dist-ssr
 
 .agents
 .superdesign
-skills-lock.json
+.skills-lock.json
 .env
+.env.*
