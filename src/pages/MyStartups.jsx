@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
-import { getMyStartups, deleteStartup, updateStartup } from '../backend/services/startupService';
+import { getMyStartups, deleteStartup, updateStartup, toggleStartupVisibility } from '../backend/services/startupService';
 import { getReceivedInvites, getSentInvites, acceptInvite, rejectInvite, cancelInvite } from '../backend/services/inviteService';
 import StartupCard from '../components/StartupCard';
+import VisibilityToggle from '../components/VisibilityToggle';
 
 const STATUS_STYLE = {
   PENDING: 'border-amber-500/30 text-amber-400/70 bg-amber-500/10',
@@ -29,11 +30,16 @@ const MyStartups = () => {
   const [deletingId, setDeletingId] = useState(null);
 
   const [editingStartup, setEditingStartup] = useState(null);
-  const [editName, setEditName] = useState('');
-  const [editTagline, setEditTagline] = useState('');
-  const [editDescription, setEditDescription] = useState('');
-  const [editStage, setEditStage] = useState('');
+  const [editForm, setEditForm] = useState({
+    name: '', tagline: '', description: '', problem: '', stage: '',
+    role: '', reason: '', market: '', solution: '',
+    isPublicSolution: true,
+    locationState: '', locationDistrict: '',
+    contactEmail: '', contactPhone: '',
+    contactInstagram: '', contactLinkedin: '', contactFacebook: '',
+  });
   const [editSaving, setEditSaving] = useState(false);
+  const [togglingVisibility, setTogglingVisibility] = useState(null);
 
 
   const fetchData = useCallback(async () => {
@@ -79,21 +85,54 @@ const MyStartups = () => {
 
   const openEditModal = (startup) => {
     setEditingStartup(startup);
-    setEditName(startup.name || '');
-    setEditTagline(startup.tagline || '');
-    setEditDescription(startup.description || '');
-    setEditStage(startup.stage || '');
+    // Pre-fill ALL fields from DB data (snake_case → camelCase)
+    setEditForm({
+      name: startup.name || '',
+      tagline: startup.tagline || '',
+      description: startup.description || '',
+      problem: startup.problem || '',
+      stage: startup.stage || '',
+      role: startup.role || '',
+      reason: startup.reason || '',
+      market: startup.market || '',
+      solution: startup.solution || '',
+      isPublicSolution: startup.is_public_solution ?? true,
+      locationState: startup.location_state || '',
+      locationDistrict: startup.location_district || '',
+      contactEmail: startup.contact_email || '',
+      contactPhone: startup.contact_phone || '',
+      contactInstagram: startup.contact_instagram || '',
+      contactLinkedin: startup.contact_linkedin || '',
+      contactFacebook: startup.contact_facebook || '',
+    });
+  };
+
+  const updateField = (field, value) => {
+    setEditForm(prev => ({ ...prev, [field]: value }));
   };
 
   const handleEditSave = async () => {
-    if (!editingStartup || !editName.trim()) return;
+    if (!editingStartup || !editForm.name.trim()) return;
     setEditSaving(true);
 
     const { data, error } = await updateStartup(editingStartup.id, {
-      name: editName.trim(),
-      tagline: editTagline.trim(),
-      description: editDescription.trim(),
-      stage: editStage,
+      name: editForm.name.trim(),
+      tagline: editForm.tagline.trim(),
+      description: editForm.description.trim(),
+      problem: editForm.problem.trim(),
+      stage: editForm.stage,
+      role: editForm.role.trim(),
+      reason: editForm.reason.trim(),
+      market: editForm.market.trim(),
+      solution: editForm.solution.trim(),
+      isPublicSolution: editForm.isPublicSolution,
+      locationState: editForm.locationState,
+      locationDistrict: editForm.locationDistrict.trim(),
+      contactEmail: editForm.contactEmail.trim(),
+      contactPhone: editForm.contactPhone.trim(),
+      contactInstagram: editForm.contactInstagram.trim(),
+      contactLinkedin: editForm.contactLinkedin.trim(),
+      contactFacebook: editForm.contactFacebook.trim(),
     });
 
     if (!error && data) {
@@ -103,6 +142,20 @@ const MyStartups = () => {
       alert('Failed to update: ' + (error?.message || 'Unknown error'));
     }
     setEditSaving(false);
+  };
+
+  // ── Toggle visibility (persisted to DB) ──────────────────────────
+  const handleToggleVisibility = async (startup) => {
+    const newValue = !startup.is_public_solution;
+    setTogglingVisibility(startup.id);
+
+    const { data, error } = await toggleStartupVisibility(startup.id, newValue);
+    if (!error && data) {
+      setStartups(prev => prev.map(s => s.id === data.id ? { ...s, ...data } : s));
+    } else {
+      alert('Failed to update visibility: ' + (error?.message || 'Unknown error'));
+    }
+    setTogglingVisibility(null);
   };
 
   const handleAccept = async (req) => {
@@ -227,7 +280,7 @@ const MyStartups = () => {
                 >
                   <StartupCard startup={startup} onClick={() => navigate(`/dashboard/startup/${startup.id}`)} />
 
-                  <div className="flex items-center gap-2 mt-3 ml-2">
+                  <div className="flex items-center gap-3 mt-3 ml-2 flex-wrap">
                     <button
                       onClick={(e) => { e.stopPropagation(); openEditModal(startup); }}
                       className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-amber-500/40 hover:text-amber-400 hover:bg-amber-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer"
@@ -240,6 +293,22 @@ const MyStartups = () => {
                       className="font-mono text-[9px] px-4 py-1.5 border border-white/10 rounded-full text-white/40 hover:border-red-500/40 hover:text-red-400 hover:bg-red-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer disabled:opacity-30"
                     >
                       {deletingId === startup.id ? '⏳ Deleting...' : '✕ Delete'}
+                    </button>
+
+                    {/* Visibility Toggle — persisted to Supabase */}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleToggleVisibility(startup); }}
+                      disabled={togglingVisibility === startup.id}
+                      className={`font-mono text-[9px] px-4 py-1.5 border rounded-full transition-all duration-300 uppercase tracking-widest cursor-pointer disabled:opacity-40 ${
+                        startup.is_public_solution
+                          ? 'border-green-500/30 text-green-400/70 hover:border-green-400/60 hover:bg-green-500/5'
+                          : 'border-amber-500/30 text-amber-400/70 hover:border-amber-400/60 hover:bg-amber-500/5'
+                      }`}
+                    >
+                      {togglingVisibility === startup.id
+                        ? '⏳ Updating...'
+                        : startup.is_public_solution ? '🌐 Public' : '🔒 Private'
+                      }
                     </button>
                   </div>
 
@@ -424,14 +493,14 @@ const MyStartups = () => {
         </div>
       )}
 
-      {/* ── Edit Modal ────────────────────────────────────────────── */}
+      {/* ── Edit Modal (Full Form — pre-filled from DB) ────────────── */}
       {editingStartup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setEditingStartup(null)}
           />
-          <div className="relative z-10 w-full max-w-lg border border-white/10 rounded-2xl bg-[#0a0a0a] p-8 space-y-6 animate-fade-in">
+          <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto border border-white/10 rounded-2xl bg-[#0a0a0a] p-8 space-y-6 animate-fade-in">
             <div>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-red-500/70 mb-1">
                 Edit Startup
@@ -443,48 +512,128 @@ const MyStartups = () => {
 
             <div className="h-px bg-white/5" />
 
+            {/* ── Core Info ── */}
             <div className="space-y-4">
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Core Details</p>
               <div>
                 <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">
                   Name <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all"
-                />
+                <input type="text" value={editForm.name} onChange={(e) => updateField('name', e.target.value)}
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
               </div>
               <div>
                 <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Tagline</label>
-                <input
-                  type="text"
-                  value={editTagline}
-                  onChange={(e) => setEditTagline(e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all"
-                />
+                <input type="text" value={editForm.tagline} onChange={(e) => updateField('tagline', e.target.value)}
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
               </div>
               <div>
                 <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Description</label>
-                <textarea
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  rows={3}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none"
-                />
+                <textarea value={editForm.description} onChange={(e) => updateField('description', e.target.value)} rows={3}
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
               </div>
               <div>
-                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Stage</label>
-                <select
-                  value={editStage}
-                  onChange={(e) => setEditStage(e.target.value)}
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 focus:outline-none focus:border-red-600/50 transition-all"
-                >
-                  <option value="">Select stage...</option>
-                  {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Problem Statement</label>
+                <textarea value={editForm.problem} onChange={(e) => updateField('problem', e.target.value)} rows={2}
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Stage</label>
+                  <select value={editForm.stage} onChange={(e) => updateField('stage', e.target.value)}
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 focus:outline-none focus:border-red-600/50 transition-all">
+                    <option value="">Select stage...</option>
+                    {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Your Role</label>
+                  <input type="text" value={editForm.role} onChange={(e) => updateField('role', e.target.value)}
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+              </div>
+              <div>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Reason / Motivation</label>
+                <textarea value={editForm.reason} onChange={(e) => updateField('reason', e.target.value)} rows={2}
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
+              </div>
+              <div>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Target Market</label>
+                <input type="text" value={editForm.market} onChange={(e) => updateField('market', e.target.value)}
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
               </div>
             </div>
+
+            <div className="h-px bg-white/5" />
+
+            {/* ── Solution + Visibility ── */}
+            <div className="space-y-4">
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Solution</p>
+              <div>
+                <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Solution</label>
+                <textarea value={editForm.solution} onChange={(e) => updateField('solution', e.target.value)} rows={3}
+                  className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all resize-none" />
+              </div>
+              <VisibilityToggle
+                isPublic={editForm.isPublicSolution}
+                onToggle={() => updateField('isPublicSolution', !editForm.isPublicSolution)}
+              />
+            </div>
+
+            <div className="h-px bg-white/5" />
+
+            {/* ── Location ── */}
+            <div className="space-y-4">
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Location</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">State</label>
+                  <input type="text" value={editForm.locationState} onChange={(e) => updateField('locationState', e.target.value)}
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">District</label>
+                  <input type="text" value={editForm.locationDistrict} onChange={(e) => updateField('locationDistrict', e.target.value)}
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+              </div>
+            </div>
+
+            <div className="h-px bg-white/5" />
+
+            {/* ── Contact ── */}
+            <div className="space-y-4">
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25">Contact Details</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Email</label>
+                  <input type="email" value={editForm.contactEmail} onChange={(e) => updateField('contactEmail', e.target.value)}
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Phone</label>
+                  <input type="tel" value={editForm.contactPhone} onChange={(e) => updateField('contactPhone', e.target.value)}
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Instagram</label>
+                  <input type="text" value={editForm.contactInstagram} onChange={(e) => updateField('contactInstagram', e.target.value)} placeholder="@handle"
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+                <div>
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">LinkedIn</label>
+                  <input type="text" value={editForm.contactLinkedin} onChange={(e) => updateField('contactLinkedin', e.target.value)} placeholder="linkedin.com/in/..."
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/40 block mb-1.5">Facebook</label>
+                  <input type="text" value={editForm.contactFacebook} onChange={(e) => updateField('contactFacebook', e.target.value)} placeholder="facebook.com/..."
+                    className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 font-mono text-[11px] text-white/90 placeholder:text-white/20 focus:outline-none focus:border-red-600/50 transition-all" />
+                </div>
+              </div>
+            </div>
+
+            <div className="h-px bg-white/5" />
 
             <div className="flex items-center justify-between pt-2">
               <button
@@ -494,9 +643,9 @@ const MyStartups = () => {
                 Cancel
               </button>
               <button
-                disabled={!editName.trim() || editSaving}
+                disabled={!editForm.name.trim() || editSaving}
                 onClick={handleEditSave}
-                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${editName.trim() && !editSaving
+                className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${editForm.name.trim() && !editSaving
                     ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
                     : 'border border-white/10 text-white/20 cursor-not-allowed'
                   }`}

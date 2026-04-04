@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { createStartup } from '../backend/services/startupService';
@@ -56,6 +56,11 @@ const StartupLaunch = () => {
   // Validation
   const [errors, setErrors] = useState({});
   const [triedSubmit, setTriedSubmit] = useState(false);
+
+  // Scroll to top on step change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [section]);
 
   const activeRole = role || '';
   const canProceed = name.trim() && tagline.trim() && description.trim() && problem.trim() && stage && activeRole.trim() && reason.trim();

@@ -106,6 +106,9 @@ export async function updateStartup(startupId, updates) {
   if (updates.locationDistrict !== undefined) payload.location_district = updates.locationDistrict;
   if (updates.contactEmail !== undefined) payload.contact_email = updates.contactEmail;
   if (updates.contactPhone !== undefined) payload.contact_phone = updates.contactPhone;
+  if (updates.contactInstagram !== undefined) payload.contact_instagram = updates.contactInstagram;
+  if (updates.contactLinkedin !== undefined) payload.contact_linkedin = updates.contactLinkedin;
+  if (updates.contactFacebook !== undefined) payload.contact_facebook = updates.contactFacebook;
 
   const { data, error } = await supabase
     .from('startups')
@@ -140,4 +143,26 @@ export async function deleteStartup(startupId) {
 
   console.log('[startupService] Startup deleted:', startupId);
   return { error: null };
+}
+
+// ── Toggle Solution Visibility ───────────────────────────────────────
+export async function toggleStartupVisibility(startupId, isPublicSolution) {
+  if (!supabase || !startupId) {
+    return { data: null, error: new Error('Invalid params') };
+  }
+
+  const { data, error } = await supabase
+    .from('startups')
+    .update({ is_public_solution: isPublicSolution })
+    .eq('id', startupId)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('[startupService] toggleVisibility error:', error.message);
+    return { data: null, error };
+  }
+
+  console.log('[startupService] Visibility toggled:', data.id, '→', isPublicSolution ? 'public' : 'private');
+  return { data, error: null };
 }
