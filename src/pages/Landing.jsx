@@ -65,11 +65,13 @@ const Landing = () => {
       <div className="fixed inset-0 dot-pattern opacity-30 pointer-events-none z-0"></div>
 
 
-      <nav className="fixed top-0 w-full z-50 mix-blend-difference border-b border-white/5 bg-black/40 backdrop-blur-md px-6 py-4 md:px-12 flex justify-between items-center">
-        <div className="flex items-center gap-4">
-          <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
-            <div className="w-4 h-4 bg-red-600"></div>
-          </div>
+      <nav className="fixed top-0 w-full z-50 border-b border-white/10 bg-black/50 backdrop-blur-xl px-6 py-4 md:px-12 flex justify-between items-center">
+        <div className="flex items-center gap-3">
+          <img
+            src="/logo.svg"
+            alt="FoundersKick Logo"
+            className="w-9 h-9 object-contain flex-shrink-0"
+          />
           <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
         </div>
         <div className="hidden md:flex gap-12 font-mono text-[10px] tracking-[0.3em] uppercase opacity-60">
@@ -81,14 +83,14 @@ const Landing = () => {
           {user && profile ? (
             <button
               onClick={() => navigate('/dashboard')}
-              className="font-mono text-[10px] px-6 py-2 border border-red-600/40 hover:border-red-600 text-red-400 hover:text-red-300 transition-all uppercase tracking-widest"
+              className="font-mono text-[10px] px-6 py-2.5 border border-red-500/50 bg-red-600/15 backdrop-blur-sm text-red-300 hover:bg-red-600/25 hover:border-red-500/70 hover:text-red-200 hover:shadow-[0_0_20px_rgba(220,38,38,0.15)] transition-all duration-300 uppercase tracking-widest rounded-sm"
             >
               GO TO DASHBOARD
             </button>
           ) : (
             <button
               onClick={() => setIsAuthModalOpen(true)}
-              className="font-mono text-[10px] px-6 py-2 border border-white/20 hover:border-red-600 hover:text-red-600 transition-all uppercase tracking-widest"
+              className="font-mono text-[10px] px-6 py-2.5 border border-white/25 bg-white/10 backdrop-blur-sm text-white/90 hover:bg-white/15 hover:border-red-500/60 hover:text-red-400 hover:shadow-[0_0_20px_rgba(220,38,38,0.1)] transition-all duration-300 uppercase tracking-widest rounded-sm"
             >
               SIGN IN
             </button>

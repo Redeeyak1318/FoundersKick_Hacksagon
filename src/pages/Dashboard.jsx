@@ -53,10 +53,12 @@ const Dashboard = () => {
           >
             ☰
           </button>
-          <div className="flex items-center gap-4 cursor-pointer" onClick={() => navigate('/dashboard')}>
-            <div className="w-8 h-8 border border-red-600 flex items-center justify-center">
-              <div className="w-4 h-4 bg-red-600" />
-            </div>
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/dashboard')}>
+            <img
+              src="/logo.svg"
+              alt="FoundersKick Logo"
+              className="w-9 h-9 object-contain flex-shrink-0"
+            />
             <span className="font-bebas text-2xl tracking-widest" style={{ color: 'var(--text-primary)' }}>FOUNDERSKICK</span>
           </div>
         </div>
