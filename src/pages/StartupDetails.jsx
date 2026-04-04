@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { getStartupById } from '../backend/services/startupService';
@@ -49,7 +49,7 @@ const StartupDetails = () => {
   const [submitting, setSubmitting] = useState(false);
   const { profile: currentUser } = useAuth();
 
-  // â”€â”€ Fetch startup from Supabase â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Fetch startup from Supabase ────────────────────────────────────
   useEffect(() => {
     const fetchStartup = async () => {
       setLoading(true);
@@ -60,7 +60,7 @@ const StartupDetails = () => {
     fetchStartup();
   }, [id]);
 
-  // â”€â”€ Check if user already has a pending request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Check if user already has a pending request ────────────────────
   useEffect(() => {
     const checkPending = async () => {
       if (!user || !id) return;
@@ -74,7 +74,7 @@ const StartupDetails = () => {
     checkPending();
   }, [user, id]);
 
-  // â”€â”€ Submit join request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Submit join request ────────────────────────────────────────────
   const handleJoinSubmit = async () => {
     const role = joinRole.trim();
     if (!role || !user || !startup) return;
@@ -104,7 +104,7 @@ const StartupDetails = () => {
     setTimeout(() => setJustJoined(false), 1200);
   };
 
-  // â”€â”€ Cancel request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Cancel request ─────────────────────────────────────────────────
   const handleCancelRequest = async () => {
     if (!pendingInviteId) return;
     setCancelling(true);
@@ -122,7 +122,7 @@ const StartupDetails = () => {
     }
   };
 
-  // â”€â”€ Loading state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Loading state ──────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
@@ -144,7 +144,7 @@ const StartupDetails = () => {
             onClick={() => navigate('/dashboard/explore')}
             className="font-mono text-[10px] px-6 py-2.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
           >
-            â† Back to Explore
+            ← Back to Explore
           </button>
         </div>
       </div>
@@ -163,7 +163,7 @@ const StartupDetails = () => {
         onClick={() => navigate(-1)}
         className="font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-tertiary)] transition-colors uppercase tracking-widest mb-8 cursor-pointer"
       >
-        â† Back
+        ← Back
       </button>
 
       {/* Header */}
@@ -215,12 +215,12 @@ const StartupDetails = () => {
           <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Solution</p>
           {startup.is_public_solution && startup.solution ? (
             <div className="bg-[var(--bg-surface)] border border-[var(--border-secondary)] rounded-xl px-5 py-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">ðŸŒ Public</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">🌐 Public</p>
               <p className="font-mono text-sm text-[var(--text-tertiary)] leading-relaxed">{startup.solution}</p>
             </div>
           ) : (
             <div className="flex items-center gap-2 px-5 py-4 bg-[var(--bg-surface)] border border-[var(--border-secondary)] rounded-xl">
-              <span className="text-amber-400/60 text-sm">ðŸ”’</span>
+              <span className="text-amber-400/60 text-sm">🔒</span>
               <span className="font-mono text-[10px] text-amber-400/50 tracking-wider uppercase">Hidden by founder</span>
             </div>
           )}
@@ -243,7 +243,7 @@ const StartupDetails = () => {
                 </div>
                 <div>
                   <span className="font-mono text-[11px] text-[var(--text-tertiary)]">{member.profiles?.name || 'Unknown'}</span>
-                  <span className="font-mono text-[9px] text-[var(--text-faint)] ml-2">â€¢ {member.role}</span>
+                  <span className="font-mono text-[9px] text-[var(--text-faint)] ml-2">• {member.role}</span>
                 </div>
               </div>
             ))}
@@ -269,7 +269,7 @@ const StartupDetails = () => {
         {!isOwner && user && (
           cancelling ? (
             <span className="font-mono text-[10px] px-6 py-2.5 border border-red-500/50 rounded-full text-red-400 bg-red-600/15 shadow-[0_0_20px_rgba(255,45,45,0.18)] uppercase tracking-widest animate-pulse">
-              âœ• Cancelled
+              ✕ Cancelled
             </span>
           ) : joinSent ? (
             <button
@@ -283,15 +283,15 @@ const StartupDetails = () => {
                 }
               `}
             >
-              <span className="group-hover:hidden">âœ“ Request Sent</span>
-              <span className="hidden group-hover:inline">âœ• Cancel Request</span>
+              <span className="group-hover:hidden">✓ Request Sent</span>
+              <span className="hidden group-hover:inline">✕ Cancel Request</span>
             </button>
           ) : (
             <button
               onClick={() => setShowJoinModal(true)}
               className="font-mono text-[10px] px-6 py-2.5 border border-red-600/50 rounded-full text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.97]"
             >
-              ðŸ¤ Join Startup
+              🤝 Join Startup
             </button>
           )
         )}
@@ -345,7 +345,7 @@ const StartupDetails = () => {
                     : 'border border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
                 }`}
               >
-                {submitting ? 'â³ Sending...' : 'Send Request'}
+                {submitting ? '⌛ Sending...' : 'Send Request'}
               </button>
             </div>
           </div>

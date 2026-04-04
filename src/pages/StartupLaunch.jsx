@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { createStartup } from '../backend/services/startupService';
@@ -26,7 +26,7 @@ const StartupLaunch = () => {
   const [section, setSection] = useState(1);
   const [launching, setLaunching] = useState(false);
 
-  // Section 1 â€” Startup Details
+  // Section 1 — Startup Details
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
@@ -35,7 +35,7 @@ const StartupLaunch = () => {
   const [reason, setReason] = useState('');
   const [market, setMarket] = useState('');
 
-  // Role â€” chip-based
+  // Role — chip-based
   const [role, setRole] = useState('');
   const [customRoles, setCustomRoles] = useState([]);
   const [customRoleInput, setCustomRoleInput] = useState('');
@@ -44,7 +44,7 @@ const StartupLaunch = () => {
   const [locState, setLocState] = useState('');
   const [locDistrict, setLocDistrict] = useState('');
 
-  // Section 2 â€” Solution + Contact
+  // Section 2 — Solution + Contact
   const [solution, setSolution] = useState('');
   const [isPublicSolution, setIsPublicSolution] = useState(true);
   const [email, setEmail] = useState('');
@@ -136,7 +136,7 @@ const StartupLaunch = () => {
     if (!errors[field]) return null;
     return (
       <p className="font-mono text-[9px] text-red-400/90 mt-1.5 tracking-wider flex items-center gap-1">
-        <span className="text-red-500">âœ¦</span> {errors[field]}
+        <span className="text-red-500">✦</span> {errors[field]}
       </p>
     );
   };
@@ -240,7 +240,7 @@ const StartupLaunch = () => {
                 }
               `}
             >
-              Next â†’
+              Next →
             </button>
           </div>
         </div>
@@ -282,7 +282,7 @@ const StartupLaunch = () => {
               onClick={() => setSection(1)}
               className="font-mono text-[10px] px-6 py-3 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
             >
-              â† Back
+              ← Back
             </button>
             <button
               onClick={handleLaunch}
@@ -293,7 +293,7 @@ const StartupLaunch = () => {
                   : 'border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_30px_rgba(255,45,45,0.2)]'
               }`}
             >
-              {launching ? 'â³ Launching...' : 'ðŸš€ Launch Startup'}
+              {launching ? '⌛ Launching...' : '🚀 Launch Startup'}
             </button>
           </div>
         </div>

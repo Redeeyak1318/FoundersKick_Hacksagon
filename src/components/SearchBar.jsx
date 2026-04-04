@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { searchProfiles } from '../backend/services/profileService';
@@ -64,7 +64,7 @@ const SearchBar = () => {
   const hasSearch = query.trim().length > 0;
   const isSearchActive = hasSearch || hasActiveFilters;
 
-  // â”€â”€ Perform Supabase search (debounced) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Perform Supabase search (debounced) ────────────────────────────
   const performSearch = useCallback(async (q, f) => {
     const hasQuery = q.trim().length > 0;
     const hasFilters = !!(f.state || f.district || f.stage);
@@ -120,7 +120,7 @@ const SearchBar = () => {
     }
   }, [filters, hasActiveFilters]);
 
-  // Click outside â€” closes dropdown and filter panel
+  // Click outside — closes dropdown and filter panel
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
@@ -150,7 +150,7 @@ const SearchBar = () => {
     setShowResults(true);
   };
 
-  // â”€â”€ Navigate to full-page results on Enter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Navigate to full-page results on Enter ─────────────────────────
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -159,7 +159,7 @@ const SearchBar = () => {
   };
 
   const navigateToFullResults = () => {
-    // Build URL with ALL active params â€” text + filter popup values
+    // Build URL with ALL active params — text + filter popup values
     const params = new URLSearchParams();
     if (query.trim()) params.set('q', query.trim());
     if (filters.state) params.set('state', filters.state);
@@ -303,20 +303,20 @@ const SearchBar = () => {
         <div className="absolute top-full left-0 right-0 mt-1.5 flex flex-wrap gap-1.5 z-[60]">
           {filters.state && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600/10 border border-red-600/20 font-mono text-[9px] text-red-400/80 tracking-wider uppercase">
-              ðŸ“ {filters.state}
-              <button onClick={() => removeFilter('state')} className="ml-0.5 hover:text-red-300 cursor-pointer">Ã—</button>
+              📍 {filters.state}
+              <button onClick={() => removeFilter('state')} className="ml-0.5 hover:text-red-300 cursor-pointer">×</button>
             </span>
           )}
           {filters.district && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600/10 border border-blue-600/20 font-mono text-[9px] text-blue-400/80 tracking-wider uppercase">
-              ðŸ˜ {filters.district}
-              <button onClick={() => removeFilter('district')} className="ml-0.5 hover:text-blue-300 cursor-pointer">Ã—</button>
+              🏠 {filters.district}
+              <button onClick={() => removeFilter('district')} className="ml-0.5 hover:text-blue-300 cursor-pointer">×</button>
             </span>
           )}
           {filters.stage && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-600/10 border border-purple-600/20 font-mono text-[9px] text-purple-400/80 tracking-wider uppercase">
-              ðŸš€ {filters.stage}
-              <button onClick={() => removeFilter('stage')} className="ml-0.5 hover:text-purple-300 cursor-pointer">Ã—</button>
+              🚀 {filters.stage}
+              <button onClick={() => removeFilter('stage')} className="ml-0.5 hover:text-purple-300 cursor-pointer">×</button>
             </span>
           )}
         </div>
@@ -349,7 +349,7 @@ const SearchBar = () => {
               color: 'var(--text-ghost)',
             } : undefined}
           >
-            ðŸ” Search with Filters
+            🔍 Search with Filters
           </button>
         </div>
       )}
@@ -380,7 +380,7 @@ const SearchBar = () => {
           ) : !hasResults ? (
             <div className="flex flex-col items-center justify-center py-10">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ border: '1px solid var(--border-primary)' }}>
-                <span className="text-lg opacity-20">ðŸ”</span>
+                <span className="text-lg opacity-20">🔍</span>
               </div>
               <p className="font-mono text-[11px] tracking-wider" style={{ color: 'var(--text-faint)' }}>No results found</p>
               {hasActiveFilters && (
@@ -458,7 +458,7 @@ const SearchBar = () => {
                       onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ border: '1px solid var(--border-primary)', backgroundColor: 'var(--bg-surface)' }}>
-                        <span className="text-[11px]">ðŸš€</span>
+                        <span className="text-[11px]">🚀</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-mono text-[11px] truncate transition-colors" style={{ color: 'var(--text-tertiary)' }}>
@@ -484,7 +484,7 @@ const SearchBar = () => {
                   onClick={navigateToFullResults}
                   className="w-full text-center font-mono text-[10px] text-red-400/70 hover:text-red-400 tracking-widest uppercase py-2 transition-colors cursor-pointer"
                 >
-                  View All Results â†’
+                  View All Results →
                 </button>
               </div>
             </div>

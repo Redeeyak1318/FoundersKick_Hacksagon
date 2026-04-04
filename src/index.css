@@ -71,22 +71,14 @@
     --bg-input: rgba(0, 0, 0, 0.05);
     --bg-nav: rgba(255, 255, 255, 0.88);
 
-    /* Text — WCAG AA compliant on #f4f4f6
-     * primary:   #111111 → 16.5:1 ✓
-     * secondary: #4a4a4a →  7.9:1 ✓ (was #2b2b2b → 12.8:1)
-     * tertiary:  #474747 →  7.6:1 ✓
-     * muted:     #6b6b6b →  4.4:1 ✓ (was #5e5e5e → 5.5:1)
-     * faint:     #6e6e6e →  4.7:1 ✓ (was #999 → 2.5:1 ✗)
-     * ghost:     #8a8a8a →  3.1:1 ~ decorative only
-     * placeholder: #7a7a7a → 4.0:1 ✓ (was #aaa → 2.0:1 ✗)
-     */
+    /* Text — High-contrast on #f4f4f6 for demo-ready readability */
     --text-primary: #111111;
-    --text-secondary: #4a4a4a;
-    --text-tertiary: #474747;
-    --text-muted: #6b6b6b;
-    --text-faint: #6e6e6e;
-    --text-ghost: #8a8a8a;
-    --text-placeholder: #7a7a7a;
+    --text-secondary: #222222;
+    --text-tertiary: #2a2a2a;
+    --text-muted: #333333;
+    --text-faint: #555555;
+    --text-ghost: #666666;
+    --text-placeholder: #666666;
 
     /* Borders — visible card edges */
     --border-primary: rgba(0, 0, 0, 0.15);

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { getProfileById } from '../backend/services/profileService';
@@ -14,7 +14,7 @@ const INVITE_ROLES = ['Co-Founder', 'Developer', 'Designer', 'Marketing', 'Sales
 const InfoRow = ({ label, value }) => (
   <div className="flex flex-col gap-1">
     <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">{label}</span>
-    <span className="font-mono text-sm text-[var(--text-secondary)]">{value || 'â€”'}</span>
+    <span className="font-mono text-sm text-[var(--text-secondary)]">{value || '—'}</span>
   </div>
 );
 
@@ -42,7 +42,7 @@ const ProfileDetails = () => {
   const [justInvited, setJustInvited] = useState(false);
   const [submittingInvite, setSubmittingInvite] = useState(false);
 
-  // â”€â”€ Fetch profile + connection status + startups â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Fetch profile + connection status + startups ─────────────────────
   const fetchData = useCallback(async () => {
     setLoading(true);
 
@@ -88,7 +88,7 @@ const ProfileDetails = () => {
     fetchData();
   }, [fetchData]);
 
-  // â”€â”€ Send connection request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Send connection request ──────────────────────────────────────────
   const handleConnect = async () => {
     if (!user || !profile || isOwnProfile) return;
 
@@ -106,7 +106,7 @@ const ProfileDetails = () => {
     }
   };
 
-  // â”€â”€ Cancel connection request â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Cancel connection request ────────────────────────────────────────
   const handleCancelConnect = async () => {
     if (!connectionStatus?.id) return;
     setCancellingConnect(true);
@@ -122,7 +122,7 @@ const ProfileDetails = () => {
     }
   };
 
-  // â”€â”€ Send startup invite â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Send startup invite ──────────────────────────────────────────────
   const handleInviteSubmit = async () => {
     const role = inviteRole.trim();
     if (!role || !selectedStartup || !profile || !user) return;
@@ -157,12 +157,12 @@ const ProfileDetails = () => {
     ? calculateMatchScore(authProfile, profile)
     : 0;
 
-  // â”€â”€ Connection UI helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Connection UI helpers ──────────────────────────────────────────
   const isConnected = connectionStatus?.status === 'ACCEPTED';
   const isPendingSent = connectionStatus?.status === 'PENDING' && connectionStatus?.requester_id === user?.id;
   const isPendingReceived = connectionStatus?.status === 'PENDING' && connectionStatus?.addressee_id === user?.id;
 
-  // â”€â”€ Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Loading ──────────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
@@ -184,7 +184,7 @@ const ProfileDetails = () => {
             onClick={() => navigate('/dashboard/explore-network')}
             className="font-mono text-[10px] px-6 py-2.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
           >
-            â† Back to Network
+            ← Back to Network
           </button>
         </div>
       </div>
@@ -199,7 +199,7 @@ const ProfileDetails = () => {
         onClick={() => navigate(-1)}
         className="font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--text-tertiary)] transition-colors uppercase tracking-widest mb-8 cursor-pointer"
       >
-        â† Back
+        ← Back
       </button>
 
       {/* Header */}
@@ -289,7 +289,7 @@ const ProfileDetails = () => {
         )}
       </div>
 
-      {/* â”€â”€ Action Buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Action Buttons ──────────────────────────────────────────── */}
       <div className="flex items-center justify-end gap-3 mt-6 px-2">
 
         {isOwnProfile ? (
@@ -304,34 +304,34 @@ const ProfileDetails = () => {
             {/* Connect Button */}
             {cancellingConnect ? (
               <span className="font-mono text-[10px] px-6 py-2.5 border border-red-500/50 rounded-full text-red-400 bg-red-600/15 shadow-[0_0_20px_rgba(255,45,45,0.18)] uppercase tracking-widest animate-pulse">
-                âœ• Cancelled
+                ✕ Cancelled
               </span>
             ) : isConnected ? (
               <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/70 border border-green-500/30 bg-green-600/10 px-4 py-2 rounded-full">
-                ðŸ¤ Connected
+                🤝 Connected
               </span>
             ) : sendingConnect ? (
               <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/80 border border-green-500/40 bg-green-600/10 px-4 py-2 rounded-full animate-pulse shadow-[0_0_16px_rgba(34,197,94,0.15)]">
-                âœ“ Sending...
+                ✓ Sending...
               </span>
             ) : isPendingSent ? (
               <button
                 onClick={handleCancelConnect}
                 className="font-mono text-[10px] px-6 py-2.5 border border-amber-500/40 rounded-full text-amber-400/80 hover:border-red-500/60 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_16px_rgba(255,45,45,0.12)] transition-all duration-500 uppercase tracking-widest cursor-pointer group"
               >
-                <span className="group-hover:hidden">âœ“ Request Sent</span>
-                <span className="hidden group-hover:inline">âœ• Cancel Request</span>
+                <span className="group-hover:hidden">✓ Request Sent</span>
+                <span className="hidden group-hover:inline">✕ Cancel Request</span>
               </button>
             ) : isPendingReceived ? (
               <span className="font-mono text-[10px] tracking-widest uppercase text-blue-400/70 border border-blue-500/30 bg-blue-600/10 px-4 py-2 rounded-full">
-                ðŸ“¬ Wants to connect
+                📬 Wants to connect
               </span>
             ) : (
               <button
                 onClick={handleConnect}
                 className="font-mono text-[10px] px-6 py-2.5 border border-red-600/50 rounded-full text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
               >
-                ðŸ¤ Connect
+                🤝 Connect
               </button>
             )}
 
@@ -344,14 +344,14 @@ const ProfileDetails = () => {
                     : 'text-amber-400/70 border-amber-500/30 bg-amber-500/10'
                     }`}
                 >
-                  âœ“ Invite Sent
+                  ✓ Invite Sent
                 </span>
               ) : (
                 <button
                   onClick={() => setShowInviteModal(true)}
                   className="font-mono text-[10px] px-6 py-2.5 border border-blue-500/40 rounded-full text-blue-400/80 hover:border-blue-400 hover:text-blue-300 hover:bg-blue-600/10 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)] transition-all uppercase tracking-widest cursor-pointer"
                 >
-                  ðŸ“© Invite to Startup
+                  📩 Invite to Startup
                 </button>
               )
             )}
@@ -359,7 +359,7 @@ const ProfileDetails = () => {
         )}
       </div>
 
-      {/* â”€â”€ Invite Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Invite Modal ────────────────────────────────────────────── */}
       {showInviteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
@@ -448,7 +448,7 @@ const ProfileDetails = () => {
                       }
                     }
                   }}
-                  placeholder={customInviteRole ? 'Custom role added âœ“' : 'Or type a custom role & press Enter...'}
+                  placeholder={customInviteRole ? 'Custom role added ✓' : 'Or type a custom role & press Enter...'}
                   disabled={!!customInviteRole}
                   className={`flex-1 bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-blue-500/50 transition-all duration-300 ${customInviteRole ? 'opacity-40 cursor-not-allowed' : ''}`}
                 />
@@ -471,7 +471,7 @@ const ProfileDetails = () => {
                   : 'border border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
                   }`}
               >
-                {submittingInvite ? 'â³ Sending...' : 'Send Invite'}
+                {submittingInvite ? '⌛ Sending...' : 'Send Invite'}
               </button>
             </div>
           </div>

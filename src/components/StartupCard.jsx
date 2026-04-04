@@ -68,7 +68,7 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
           {isPublicSolution && startup.solution ? (
             <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-secondary)' }}>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">
-                ðŸŒ Solution
+                🌐 Solution
               </p>
               <p className="font-mono text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--text-muted)' }}>
                 {startup.solution}
@@ -76,7 +76,7 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
             </div>
           ) : (
             <div className="flex items-center gap-2 px-4 py-3 rounded-xl" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-secondary)' }}>
-              <span className="text-amber-400/60 text-sm">ðŸ”’</span>
+              <span className="text-amber-400/60 text-sm">🔒</span>
               <span className="font-mono text-[10px] text-amber-400/50 tracking-wider uppercase">
                 Solution hidden
               </span>

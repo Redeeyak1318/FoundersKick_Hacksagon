@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
 import { getMyStartups, deleteStartup, updateStartup, toggleStartupVisibility } from '../backend/services/startupService';
@@ -85,7 +85,7 @@ const MyStartups = () => {
 
   const openEditModal = (startup) => {
     setEditingStartup(startup);
-    // Pre-fill ALL fields from DB data (snake_case â†’ camelCase)
+    // Pre-fill ALL fields from DB data (snake_case → camelCase)
     setEditForm({
       name: startup.name || '',
       tagline: startup.tagline || '',
@@ -144,7 +144,7 @@ const MyStartups = () => {
     setEditSaving(false);
   };
 
-  // â”€â”€ Toggle visibility (persisted to DB) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ── Toggle visibility (persisted to DB) ──────────────────────────
   const handleToggleVisibility = async (startup) => {
     const newValue = !startup.is_public_solution;
     setTogglingVisibility(startup.id);
@@ -219,8 +219,8 @@ const MyStartups = () => {
 
       <div className="flex items-center gap-3 mb-8">
         {[
-          { key: 'startups', label: 'My Startups', icon: 'ðŸ“¦' },
-          { key: 'requests', label: 'Requests', icon: 'ðŸ“¬' },
+          { key: 'startups', label: 'My Startups', icon: '📦' },
+          { key: 'requests', label: 'Requests', icon: '📬' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -258,9 +258,9 @@ const MyStartups = () => {
           {startups.length === 0 ? (
             <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
               <div className="w-16 h-16 border border-[var(--border-primary)] rounded-2xl flex items-center justify-center mb-6">
-                <span className="text-2xl opacity-30">ðŸ“¦</span>
+                <span className="text-2xl opacity-30">📦</span>
               </div>
-              <p className="font-mono text-sm text-[var(--text-muted)] mb-2">No startups launched yet. Your journey starts here ðŸš€</p>
+              <p className="font-mono text-sm text-[var(--text-muted)] mb-2">No startups launched yet. Your journey starts here 🚀</p>
               <p className="font-mono text-[10px] text-[var(--text-ghost)] mb-8 max-w-xs">
                 Start your journey by launching your first startup idea.
               </p>
@@ -268,7 +268,7 @@ const MyStartups = () => {
                 onClick={() => navigate('/dashboard/launch')}
                 className="font-mono text-[10px] px-8 py-3 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
               >
-                ðŸš€ Launch Your First Startup
+                🚀 Launch Your First Startup
               </button>
             </div>
           ) : (
@@ -285,17 +285,17 @@ const MyStartups = () => {
                       onClick={(e) => { e.stopPropagation(); openEditModal(startup); }}
                       className="font-mono text-[9px] px-4 py-1.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-amber-500/40 hover:text-amber-400 hover:bg-amber-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer"
                     >
-                      âœŽ Edit
+                      ✎ Edit
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDelete(startup.id); }}
                       disabled={deletingId === startup.id}
                       className="font-mono text-[9px] px-4 py-1.5 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-red-500/40 hover:text-red-400 hover:bg-red-500/5 transition-all duration-300 uppercase tracking-widest cursor-pointer disabled:opacity-30"
                     >
-                      {deletingId === startup.id ? 'â³ Deleting...' : 'âœ• Delete'}
+                      {deletingId === startup.id ? '⌛ Deleting...' : '✕ Delete'}
                     </button>
 
-                    {/* Visibility Toggle â€” persisted to Supabase */}
+                    {/* Visibility Toggle — persisted to Supabase */}
                     <button
                       onClick={(e) => { e.stopPropagation(); handleToggleVisibility(startup); }}
                       disabled={togglingVisibility === startup.id}
@@ -306,8 +306,8 @@ const MyStartups = () => {
                       }`}
                     >
                       {togglingVisibility === startup.id
-                        ? 'â³ Updating...'
-                        : startup.is_public_solution ? 'ðŸŒ Public' : 'ðŸ”’ Private'
+                        ? '⌛ Updating...'
+                        : startup.is_public_solution ? '🌐 Public' : '🔒 Private'
                       }
                     </button>
                   </div>
@@ -327,7 +327,7 @@ const MyStartups = () => {
                           </div>
                           <div>
                             <span className="font-mono text-[11px] text-[var(--text-tertiary)]">{member.profiles?.name || 'Unknown'}</span>
-                            <span className="font-mono text-[9px] text-[var(--text-faint)] ml-2">â€¢ {member.role}</span>
+                            <span className="font-mono text-[9px] text-[var(--text-faint)] ml-2">• {member.role}</span>
                           </div>
                         </div>
                       ))}
@@ -340,14 +340,14 @@ const MyStartups = () => {
         </>
       )}
 
-      {/* â”€â”€ Requests Tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Requests Tab ──────────────────────────────────────────── */}
       {!loading && activeTab === 'requests' && (
         <div className="space-y-10">
 
-          {/* â”€â”€ Received Requests â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Received Requests ──────────────────────────────────── */}
           <div>
             <div className="flex items-center gap-2 mb-5">
-              <span className="text-sm">â†“</span>
+              <span className="text-sm">↓</span>
               <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
                 Received Requests
               </p>
@@ -355,7 +355,7 @@ const MyStartups = () => {
 
             {receivedRequests.length === 0 ? (
               <div className="border border-[var(--border-secondary)] rounded-xl bg-[var(--bg-surface)] p-6 text-center">
-                <p className="font-mono text-[11px] text-[var(--text-faint)]">No incoming requests yet â€” your startups are waiting for collaborators ðŸŒŸ</p>
+                <p className="font-mono text-[11px] text-[var(--text-faint)]">No incoming requests yet — your startups are waiting for collaborators 🌟</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -395,7 +395,7 @@ const MyStartups = () => {
                           </span>
                         ) : acceptingReqId === req.id ? (
                           <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
-                            âœ“ Accepted!
+                            ✓ Accepted!
                           </span>
                         ) : rejectingReqId === req.id ? (
                           <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
@@ -425,10 +425,10 @@ const MyStartups = () => {
             )}
           </div>
 
-          {/* â”€â”€ Sent Requests â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+          {/* ── Sent Requests ──────────────────────────────────────── */}
           <div>
             <div className="flex items-center gap-2 mb-5">
-              <span className="text-sm">â†‘</span>
+              <span className="text-sm">↑</span>
               <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
                 Sent Requests
               </p>
@@ -436,7 +436,7 @@ const MyStartups = () => {
 
             {sentRequests.length === 0 ? (
               <div className="border border-[var(--border-secondary)] rounded-xl bg-[var(--bg-surface)] p-6 text-center">
-                <p className="font-mono text-[11px] text-[var(--text-faint)]">No outgoing requests yet â€” explore startups to get involved ðŸš€</p>
+                <p className="font-mono text-[11px] text-[var(--text-faint)]">No outgoing requests yet — explore startups to get involved 🚀</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -493,7 +493,7 @@ const MyStartups = () => {
         </div>
       )}
 
-      {/* â”€â”€ Edit Modal (Full Form â€” pre-filled from DB) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Edit Modal (Full Form — pre-filled from DB) ────────────── */}
       {editingStartup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           <div
@@ -512,7 +512,7 @@ const MyStartups = () => {
 
             <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* â”€â”€ Core Info â”€â”€ */}
+            {/* ── Core Info ── */}
             <div className="space-y-4">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Core Details</p>
               <div>
@@ -566,7 +566,7 @@ const MyStartups = () => {
 
             <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* â”€â”€ Solution + Visibility â”€â”€ */}
+            {/* ── Solution + Visibility ── */}
             <div className="space-y-4">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Solution</p>
               <div>
@@ -582,7 +582,7 @@ const MyStartups = () => {
 
             <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* â”€â”€ Location â”€â”€ */}
+            {/* ── Location ── */}
             <div className="space-y-4">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Location</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -601,7 +601,7 @@ const MyStartups = () => {
 
             <div className="h-px bg-[var(--bg-surface)]" />
 
-            {/* â”€â”€ Contact â”€â”€ */}
+            {/* ── Contact ── */}
             <div className="space-y-4">
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Contact Details</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -650,7 +650,7 @@ const MyStartups = () => {
                     : 'border border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
                   }`}
               >
-                {editSaving ? 'â³ Saving...' : 'âœ“ Save Changes'}
+                {editSaving ? '⌛ Saving...' : '✓ Save Changes'}
               </button>
             </div>
           </div>

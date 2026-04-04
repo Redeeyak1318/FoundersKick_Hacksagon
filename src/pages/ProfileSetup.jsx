@@ -213,7 +213,7 @@ const ProfileSetup = () => {
             {profile ? 'EDIT YOUR ' : 'SET UP YOUR '}<span className="text-red-600">PROFILE</span>
           </h1>
           <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-[var(--text-muted)]">
-            Tell us about yourself â€” join the founders network
+            Tell us about yourself — join the founders network
           </p>
         </div>
 
@@ -312,7 +312,7 @@ const ProfileSetup = () => {
 
 
         <section className="mb-10">
-          {sectionTitle('Skills', 'Select your strengths â€” or add your own')}
+          {sectionTitle('Skills', 'Select your strengths — or add your own')}
           <div className="flex flex-wrap gap-2 mb-4">
             {SKILL_OPTIONS.map((skill) => (
               <Chip
@@ -357,7 +357,7 @@ const ProfileSetup = () => {
 
 
         <section className="mb-12">
-          {sectionTitle('Hashtags', `Select up to 5 tags that define you â€” ${selectedHashtags.length}/5 selected`)}
+          {sectionTitle('Hashtags', `Select up to 5 tags that define you — ${selectedHashtags.length}/5 selected`)}
 
           {HASHTAG_GROUPS.map((group) => (
             <div key={group.title} className="mb-6">
@@ -383,7 +383,7 @@ const ProfileSetup = () => {
 
           {selectedHashtags.length >= 5 && (
             <p className="font-mono text-[10px] text-red-400/80 mt-2 tracking-wider">
-              âœ¦ Maximum 5 tags selected â€” remove one to pick a different tag.
+              ✦ Maximum 5 tags selected — remove one to pick a different tag.
             </p>
           )}
         </section>
