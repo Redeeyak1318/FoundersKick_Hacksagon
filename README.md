@@ -1,6 +1,6 @@
 # FoundersKick 🚀
 
-## Build. Launch. Connect.
+## Connect. Commit. Collaborate.
 
 FoundersKick is built around a simple idea:
 
