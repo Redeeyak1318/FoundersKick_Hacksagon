@@ -125,29 +125,12 @@ const Chat = () => {
     setSending(true);
     setNewMessage('');
 
-    // Optimistic update
-    const optimisticMsg = {
-      id: `temp-${Date.now()}`,
-      sender_id: user.id,
-      receiver_id: otherUserId,
-      content: text,
-      created_at: new Date().toISOString(),
-      _optimistic: true,
-    };
-    setMessages((prev) => [...prev, optimisticMsg]);
-    scrollToBottom();
-
-    const { data, error } = await sendMessage(otherUserId, text);
+    const { error } = await sendMessage(otherUserId, text);
 
     if (error) {
       console.error('[Chat] send error:', error);
-      // Remove optimistic message on error
-      setMessages((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
-    } else if (data) {
-      // Replace optimistic with real message
-      setMessages((prev) =>
-        prev.map((m) => (m.id === optimisticMsg.id ? data : m))
-      );
+      // Restore the text so the user can retry
+      setNewMessage(text);
     }
 
     setSending(false);
@@ -282,7 +265,6 @@ const Chat = () => {
             }
 
             const isMe = item.sender_id === user.id;
-            const isOptimistic = item._optimistic;
 
             return (
               <div
@@ -297,7 +279,6 @@ const Chat = () => {
                       ? 'rounded-br-md'
                       : 'rounded-bl-md'
                     }
-                    ${isOptimistic ? 'opacity-70' : ''}
                   `}
                   style={{
                     backgroundColor: isMe
@@ -316,11 +297,8 @@ const Chat = () => {
                     style={{ color: 'var(--text-ghost)' }}
                   >
                     {formatTime(item.created_at)}
-                    {isMe && !isOptimistic && (
+                    {isMe && (
                       <span className="ml-1.5">✓</span>
-                    )}
-                    {isOptimistic && (
-                      <span className="ml-1.5 animate-pulse">⏳</span>
                     )}
                   </p>
                 </div>
