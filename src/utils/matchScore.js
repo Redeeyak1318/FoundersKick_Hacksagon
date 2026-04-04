@@ -1,5 +1,6 @@
 
 export const getCurrentUser = () => {
+  if (window.__AUTH_PROFILE) return window.__AUTH_PROFILE;
   try {
     return JSON.parse(localStorage.getItem('userProfile') || 'null');
   } catch {

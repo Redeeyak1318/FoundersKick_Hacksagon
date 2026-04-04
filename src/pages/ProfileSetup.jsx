@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
 import CustomSelect from '../components/CustomSelect';
-import { supabase } from '../lib/supabase';
+import { useAuth } from '../backend/auth/AuthContext';
+import { upsertProfile } from '../backend/services/profileService';
 
 
 
@@ -97,14 +98,18 @@ const ProfileSetup = () => {
   const toggleHashtag = (tag) => {
     setSelectedHashtags((prev) => {
       if (prev.includes(tag)) return prev.filter((t) => t !== tag);
-      if (prev.length >= 5) return prev; // enforce max 5
+      if (prev.length >= 5) return prev;
       return [...prev, tag];
     });
   };
 
+  const { user, refreshProfile } = useAuth();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const profile = {
+    console.log('[ProfileSetup] Submit triggered');
+
+    const profileData = {
       name,
       username,
       bio,
@@ -115,18 +120,39 @@ const ProfileSetup = () => {
       hashtags: selectedHashtags,
     };
 
-    if (supabase) {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        await supabase.from('profiles').upsert({ id: session.user.id, ...profile });
+    try {
+      if (user) {
+        console.log('[ProfileSetup] Authenticated user:', user.id, user.email);
 
-        localStorage.setItem('userProfile', JSON.stringify({ id: session.user.id, ...profile }));
-        navigate('/dashboard');
+        const { data: savedProfile, error: upsertError } = await upsertProfile(user.id, profileData);
+
+        if (upsertError) {
+          console.error('[ProfileSetup] Upsert failed:', upsertError.message);
+          alert('Failed to save profile. Please try again.');
+          return;
+        }
+
+        if (!savedProfile) {
+          console.error('[ProfileSetup] Profile not returned after upsert');
+          alert('Profile not found after save. Please try again.');
+          return;
+        }
+
+        console.log('[ProfileSetup] Profile saved and verified:', savedProfile.id);
+
+        await refreshProfile();
+
+        navigate('/dashboard', { replace: true });
         return;
       }
+
+      console.log('[ProfileSetup] No authenticated user, using localStorage fallback');
+      localStorage.setItem('userProfile', JSON.stringify(profileData));
+      navigate('/dashboard');
+    } catch (err) {
+      console.error('[ProfileSetup] Unexpected error during submission:', err);
+      alert('Something went wrong. Check console for details.');
     }
-    localStorage.setItem('userProfile', JSON.stringify(profile));
-    navigate('/dashboard');
   };
 
 

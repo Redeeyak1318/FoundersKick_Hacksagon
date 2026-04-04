@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import AIModeToggle from '../components/AIModeToggle';
-import { fetchCurrentUserProfile } from '../backend/services/profileService';
-import { supabase } from '../lib/supabase';
+import { useAuth } from '../backend/auth/AuthContext';
 
 const SIDEBAR_LINKS = [
   { label: 'Explore Startups', path: '/dashboard/explore', icon: '🔍' },
@@ -15,19 +14,15 @@ const SIDEBAR_LINKS = [
 const Dashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [profile, setProfile] = useState(null);
+  const { profile, signOut } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [aiMode, setAiMode] = useState(() => localStorage.getItem('aiMode') === 'true');
 
   useEffect(() => {
-    fetchCurrentUserProfile().then(data => {
-      if (!data) {
-        navigate('/setup-profile', { replace: true });
-      } else {
-        setProfile(data);
-      }
-    });
-  }, [navigate]);
+    if (profile) {
+      window.__AUTH_PROFILE = profile;
+    }
+  }, [profile]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -93,9 +88,8 @@ const Dashboard = () => {
 
           <button
             onClick={async () => {
-              if (supabase) await supabase.auth.signOut();
-              localStorage.removeItem('userProfile');
-              navigate('/');
+              await signOut();
+              navigate('/', { replace: true });
             }}
             className="font-mono text-[10px] px-4 py-2 border border-white/10 hover:border-red-600/60 hover:text-red-400 transition-all uppercase tracking-widest"
           >
