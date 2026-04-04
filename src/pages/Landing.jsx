@@ -34,20 +34,16 @@ const Landing = () => {
           <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
         </div>
         <div className="hidden md:flex gap-12 font-mono text-[10px] tracking-[0.3em] uppercase opacity-60">
-          <a href="#features" className="hover:text-red-500 transition-colors">Protocol</a>
-          <a href="#editorial" className="hover:text-red-500 transition-colors">Intelligence</a>
-          <a href="#cta" className="hover:text-red-500 transition-colors">Archive</a>
+          <button onClick={() => navigate('/dashboard/explore')} className="hover:text-red-500 transition-colors">Explore Startups</button>
+          <button onClick={() => navigate('/dashboard/explore-network')} className="hover:text-red-500 transition-colors">Network</button>
+          <button onClick={() => navigate('/dashboard')} className="hover:text-red-500 transition-colors">Community</button>
         </div>
         <div className="flex items-center gap-6">
-          <div className="hidden sm:flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
-            <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase">System Online v4.0.2</span>
-          </div>
           <button
             onClick={() => navigate('/setup-profile')}
             className="font-mono text-[10px] px-6 py-2 border border-white/20 hover:border-red-600 hover:text-red-600 transition-all uppercase tracking-widest"
           >
-            Login
+            SIGN IN
           </button>
         </div>
       </nav>
