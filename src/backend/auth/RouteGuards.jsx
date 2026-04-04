@@ -39,21 +39,18 @@ export function GuestRoute({ children }) {
 }
 
 /**
- * SetupRoute: shows profile setup page for logged-in users without a profile.
- * Does NOT block on profile loading.
+ * SetupRoute: shows profile setup/edit page for logged-in users.
+ * Allows both initial setup (no profile) AND editing (has profile).
  */
 export function SetupRoute({ children }) {
-  const { initializing, user, profile } = useAuth();
+  const { initializing, user } = useAuth();
 
   if (initializing) return <AuthLoadingScreen />;
 
   // No user → back to landing
   if (!user) return <Navigate to="/" replace />;
 
-  // If profile already loaded → redirect to dashboard
-  if (profile) return <Navigate to="/dashboard" replace />;
-
-  // Show setup (profile is null or still loading — either way, show setup)
+  // Allow access for both setup (new profiles) and editing (existing profiles)
   return children;
 }
 

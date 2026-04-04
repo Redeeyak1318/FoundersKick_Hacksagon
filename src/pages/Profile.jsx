@@ -45,12 +45,22 @@ const Profile = () => {
 
         <div className="h-px bg-white/5" />
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
           <InfoRow label="Role" value={profile.role} />
-          <InfoRow label="Country" value={profile.country} />
           <InfoRow label="State" value={profile.state} />
           <InfoRow label="District" value={profile.district} />
         </div>
+
+        {profile.updated_at && (
+          <>
+            <div className="h-px bg-white/5" />
+            <div>
+              <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/20">
+                Last updated: {new Date(profile.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+              </span>
+            </div>
+          </>
+        )}
 
         <div className="h-px bg-white/5" />
 
