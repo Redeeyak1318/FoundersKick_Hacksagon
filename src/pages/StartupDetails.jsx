@@ -117,6 +117,14 @@ const StartupDetails = () => {
     const role = joinRole.trim();
     if (!role) return;
 
+
+    const existingSent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
+    if (existingSent.some((r) => r.startupId === startup.id && r.status === 'pending')) {
+      setJoinSent(true);
+      setShowJoinModal(false);
+      return;
+    }
+
     const request = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       startupId: startup.id,
@@ -127,9 +135,8 @@ const StartupDetails = () => {
     };
 
 
-    const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
-    sent.push(request);
-    localStorage.setItem('sentStartupRequests', JSON.stringify(sent));
+    existingSent.push(request);
+    localStorage.setItem('sentStartupRequests', JSON.stringify(existingSent));
 
 
     const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
@@ -140,6 +147,20 @@ const StartupDetails = () => {
     setShowJoinModal(false);
     setJoinRole('');
     setCustomJoinRole('');
+  };
+
+  const handleCancelRequest = () => {
+    // Remove from sentStartupRequests
+    const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
+    const updatedSent = sent.filter((r) => r.startupId !== id);
+    localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
+
+    // Remove from receivedStartupRequests
+    const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
+    const updatedReceived = received.filter((r) => r.startupId !== id);
+    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+
+    setJoinSent(false);
   };
 
   if (!startup) {
@@ -244,9 +265,13 @@ const StartupDetails = () => {
 
         {!isOwner && (
           joinSent ? (
-            <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/60 border border-green-500/20 px-4 py-2 rounded-full">
-              ✓ Request Sent
-            </span>
+            <button
+              onClick={handleCancelRequest}
+              className="font-mono text-[10px] px-6 py-2.5 border border-amber-500/40 rounded-full text-amber-400/80 hover:border-red-500/60 hover:text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_16px_rgba(255,45,45,0.12)] transition-all uppercase tracking-widest cursor-pointer group"
+            >
+              <span className="group-hover:hidden">✓ Request Sent</span>
+              <span className="hidden group-hover:inline">✕ Cancel Request</span>
+            </button>
           ) : (
             <button
               onClick={() => setShowJoinModal(true)}
@@ -312,8 +337,8 @@ const StartupDetails = () => {
                 disabled={!joinRole.trim()}
                 onClick={handleJoinSubmit}
                 className={`font-mono text-[10px] px-6 py-2.5 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer ${joinRole.trim()
-                    ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
-                    : 'border border-white/10 text-white/20 cursor-not-allowed'
+                  ? 'border border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
+                  : 'border border-white/10 text-white/20 cursor-not-allowed'
                   }`}
               >
                 Send Request

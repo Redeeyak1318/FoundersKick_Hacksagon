@@ -27,7 +27,7 @@ const MyStartups = () => {
   }, []);
 
   const handleAccept = (req) => {
-    // Remove from received requests
+
     const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
     setReceivedRequests(updatedReceived);
     localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
@@ -51,10 +51,23 @@ const MyStartups = () => {
   };
 
   const handleReject = (req) => {
-    // Remove from received requests
+
     const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
     setReceivedRequests(updatedReceived);
     localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+  };
+
+  const handleCancelSentRequest = (req) => {
+
+    const updatedSent = sentRequests.filter((r) => r.id !== req.id);
+    setSentRequests(updatedSent);
+    localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
+
+
+    const currentReceived = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
+    const updatedReceived = currentReceived.filter((r) => r.id !== req.id);
+    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+    setReceivedRequests(updatedReceived);
   };
 
   const STATUS_STYLE = {
@@ -129,7 +142,7 @@ const MyStartups = () => {
                 <div key={startup.id}>
                   <StartupCard startup={startup} onClick={() => navigate(`/dashboard/startup/${startup.id}`)} />
 
-                  {/* Team members */}
+
                   {startup.team && startup.team.length > 0 && (
                     <div className="mt-3 ml-4 border-l-2 border-white/5 pl-4 space-y-2">
                       <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-white/25 mb-2">
@@ -240,9 +253,19 @@ const MyStartups = () => {
                         Applied as <span className="text-red-400/60">{req.requestedRole}</span>
                       </p>
                     </div>
-                    <span className={`shrink-0 ml-4 px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${STATUS_STYLE[req.status] || STATUS_STYLE.pending}`}>
-                      {req.status}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0 ml-4">
+                      <span className={`px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${STATUS_STYLE[req.status] || STATUS_STYLE.pending}`}>
+                        {req.status}
+                      </span>
+                      {req.status === 'pending' && (
+                        <button
+                          onClick={() => handleCancelSentRequest(req)}
+                          className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 hover:bg-red-600/10 hover:shadow-[0_0_12px_rgba(255,45,45,0.12)] transition-all uppercase tracking-widest cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
