@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from '../components/AuthModal';
+import HeroScroll from '../components/HeroScroll';
 import { useAuth } from '../backend/auth/AuthContext';
 
 const Landing = () => {
@@ -9,6 +10,11 @@ const Landing = () => {
   const { user, profile, profileLoading } = useAuth();
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [heroComplete, setHeroComplete] = useState(false);
+
+  const handleHeroComplete = useCallback(() => {
+    setHeroComplete(true);
+  }, []);
 
   // Post-OAuth redirect handling: detect OAuth callback hash and auto-route
   useEffect(() => {
@@ -48,6 +54,9 @@ const Landing = () => {
 
   return (
     <div className="landing-page min-h-screen bg-[#050505] selection:bg-red-600/30 selection:text-white relative overflow-hidden">
+      {/* Scroll-driven hero animation */}
+      <HeroScroll onAnimationComplete={handleHeroComplete} />
+
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
       <div className="scanline"></div>
@@ -125,9 +134,9 @@ const Landing = () => {
 
           <div className="text-center z-20">
             <h1 className="font-bebas text-7xl md:text-[14rem] leading-[0.85] tracking-tighter mb-4 flex flex-col">
-              <span className="inline-block">BUILD.</span>
-              <span className="inline-block text-red-600">LAUNCH.</span>
-              <span className="inline-block">DOMINATE.</span>
+              <span className="inline-block">CONNECT.</span>
+              <span className="inline-block text-red-600">COMMIT.</span>
+              <span className="inline-block">COLLABORATE.</span>
             </h1>
             <p className="font-mono text-[10px] md:text-sm tracking-[0.5em] uppercase opacity-50 max-w-2xl mx-auto mt-8 mb-12 px-4">
               The premier intelligence engine for the next generation of founders. Realize the impossible.
