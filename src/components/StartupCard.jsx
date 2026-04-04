@@ -1,4 +1,5 @@
 import React from 'react';
+import MatchBadge from './MatchBadge';
 
 const STAGE_COLORS = {
   'Idea': 'border-purple-500/40 text-purple-400 bg-purple-500/10',
@@ -8,7 +9,7 @@ const STAGE_COLORS = {
   'Growth': 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10',
 };
 
-const StartupCard = ({ startup, showSolution = true, onClick }) => {
+const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) => {
   const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
 
   return (
@@ -66,11 +67,15 @@ const StartupCard = ({ startup, showSolution = true, onClick }) => {
       )}
 
 
-      {startup.createdAt && (
-        <p className="font-mono text-[9px] text-white/15 mt-4 tracking-wider">
-          Launched {new Date(startup.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-        </p>
-      )}
+      <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5">
+        {startup.createdAt ? (
+          <p className="font-mono text-[9px] text-white/15 tracking-wider">
+            Launched {new Date(startup.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          </p>
+        ) : <div />}
+
+        {matchScore > 0 && <MatchBadge score={matchScore} />}
+      </div>
     </div>
   );
 };

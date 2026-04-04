@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
+import MatchBadge from '../components/MatchBadge';
+import { getCurrentUser, calculateMatchScore } from '../utils/matchScore';
 
 const MOCK_USERS = [
   {
@@ -90,6 +92,7 @@ const ProfileDetails = () => {
   const [profile, setProfile] = useState(null);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
   const [connectSent, setConnectSent] = useState(false);
+  const currentUser = useMemo(() => getCurrentUser(), []);
 
   useEffect(() => {
 
@@ -143,6 +146,10 @@ const ProfileDetails = () => {
     setConnectSent(true);
   };
 
+  const matchScore = (!isOwnProfile && currentUser && profile)
+    ? calculateMatchScore(currentUser, profile)
+    : 0;
+
   if (!profile) {
     return (
       <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
@@ -194,6 +201,13 @@ const ProfileDetails = () => {
         </div>
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-6" />
       </div>
+
+
+      {matchScore > 0 && (
+        <div className="mb-8">
+          <MatchBadge score={matchScore} variant="banner" />
+        </div>
+      )}
 
 
       <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">

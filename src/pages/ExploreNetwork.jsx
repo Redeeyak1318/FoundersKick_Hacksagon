@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import MatchBadge from '../components/MatchBadge';
+import { getCurrentUser, calculateMatchScore } from '../utils/matchScore';
 
 const MOCK_USERS = [
   {
@@ -8,6 +10,7 @@ const MOCK_USERS = [
     username: '@arjunm',
     role: 'Full-Stack Developer',
     skills: ['React', 'Node.js', 'TypeScript', 'AWS'],
+    hashtags: ['Building Startup', 'Open Source', 'AI/ML'],
   },
   {
     id: 'user-2',
@@ -15,6 +18,7 @@ const MOCK_USERS = [
     username: '@priyasharma',
     role: 'Product Designer',
     skills: ['Figma', 'UI/UX', 'Design Systems', 'Prototyping'],
+    hashtags: ['Design Thinking', 'Product Design', 'UX Research'],
   },
   {
     id: 'user-3',
@@ -22,6 +26,7 @@ const MOCK_USERS = [
     username: '@rahulv',
     role: 'Growth Marketer',
     skills: ['SEO', 'Content Strategy', 'Analytics', 'Paid Ads'],
+    hashtags: ['Growth Hacking', 'SaaS', 'Marketing'],
   },
   {
     id: 'user-4',
@@ -29,6 +34,7 @@ const MOCK_USERS = [
     username: '@snehap',
     role: 'Backend Engineer',
     skills: ['Python', 'Django', 'PostgreSQL', 'Docker'],
+    hashtags: ['Backend', 'Cloud Native', 'DevOps'],
   },
   {
     id: 'user-5',
@@ -36,6 +42,7 @@ const MOCK_USERS = [
     username: '@karans',
     role: 'Co-Founder & CEO',
     skills: ['Strategy', 'Fundraising', 'Leadership', 'Product'],
+    hashtags: ['Founder Life', 'EdTech', 'Impact'],
   },
   {
     id: 'user-6',
@@ -43,11 +50,13 @@ const MOCK_USERS = [
     username: '@ananyag',
     role: 'Data Scientist',
     skills: ['ML', 'Python', 'TensorFlow', 'SQL'],
+    hashtags: ['AI/ML', 'Data Science', 'NLP'],
   },
 ];
 
 const ExploreNetwork = () => {
   const navigate = useNavigate();
+  const currentUser = useMemo(() => getCurrentUser(), []);
   const [connectedIds, setConnectedIds] = useState(() => {
     const sent = JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]');
     return new Set(sent.map((r) => r.userId));
@@ -99,6 +108,7 @@ const ExploreNetwork = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {MOCK_USERS.map((user) => {
           const alreadySent = connectedIds.has(user.id);
+          const matchScore = currentUser ? calculateMatchScore(currentUser, user) : 0;
 
           return (
             <div
@@ -137,7 +147,7 @@ const ExploreNetwork = () => {
               </p>
 
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 mb-3">
                 {user.skills.map((skill) => (
                   <span
                     key={skill}
@@ -147,6 +157,13 @@ const ExploreNetwork = () => {
                   </span>
                 ))}
               </div>
+
+              {/* Match Score Badge */}
+              {matchScore > 0 && (
+                <div className="pt-2 border-t border-white/5">
+                  <MatchBadge score={matchScore} />
+                </div>
+              )}
             </div>
           );
         })}

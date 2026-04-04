@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
+import MatchBadge from '../components/MatchBadge';
+import { getCurrentUser, calculateStartupMatchScore } from '../utils/matchScore';
 
 const JOIN_ROLES = ['Co-Founder', 'Developer', 'Designer', 'Marketing', 'Sales'];
 
@@ -17,6 +19,8 @@ const MOCK_STARTUPS = [
     market: 'Remote-first startups, distributed engineering teams',
     solution: 'An AI layer that sits on top of existing tools (Slack, Linear, GitHub) and surfaces the right context at the right time, reducing meetings by 60%.',
     isPublicSolution: true,
+    skills: ['React', 'Node.js', 'ML', 'AI/ML'],
+    hashtags: ['Building Startup', 'AI/ML', 'SaaS'],
     contact: { email: 'hi@neuralsync.io' },
     createdAt: '2026-03-28T10:00:00Z',
   },
@@ -32,6 +36,8 @@ const MOCK_STARTUPS = [
     market: 'SMBs, freelancers, D2C brands',
     solution: '',
     isPublicSolution: false,
+    skills: ['Python', 'Django', 'Analytics'],
+    hashtags: ['Impact', 'Cloud Native', 'Open Source'],
     contact: { email: 'team@greenledger.eco' },
     createdAt: '2026-03-25T14:30:00Z',
   },
@@ -47,6 +53,8 @@ const MOCK_STARTUPS = [
     market: 'Gen-Z professionals, bootcamp graduates, career switchers',
     solution: 'A matching algorithm that pairs mentors and mentees based on specific micro-skills, availability windows, and learning styles.',
     isPublicSolution: true,
+    skills: ['UI/UX', 'React', 'Node.js', 'Product'],
+    hashtags: ['EdTech', 'Design Thinking', 'Product Design'],
     contact: { email: 'hello@skillforge.dev' },
     createdAt: '2026-03-20T09:15:00Z',
   },
@@ -62,6 +70,8 @@ const MOCK_STARTUPS = [
     market: 'D2C e-commerce brands, fulfillment centers',
     solution: '',
     isPublicSolution: false,
+    skills: ['Python', 'TensorFlow', 'SQL'],
+    hashtags: ['Data Science', 'AI/ML', 'Growth Hacking'],
     contact: { email: 'info@packpulse.co' },
     createdAt: '2026-04-01T16:45:00Z',
   },
@@ -101,6 +111,7 @@ const StartupDetails = () => {
   const [joinSent, setJoinSent] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [justJoined, setJustJoined] = useState(false);
+  const currentUser = useMemo(() => getCurrentUser(), []);
 
   useEffect(() => {
     const myStartups = JSON.parse(localStorage.getItem('myStartups') || '[]');
@@ -189,6 +200,7 @@ const StartupDetails = () => {
 
   const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
   const isOwner = JSON.parse(localStorage.getItem('myStartups') || '[]').some((s) => s.id === id);
+  const matchScore = (!isOwner && currentUser) ? calculateStartupMatchScore(currentUser, startup) : 0;
 
   return (
     <div className="max-w-3xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
@@ -221,6 +233,13 @@ const StartupDetails = () => {
         </div>
         <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-6" />
       </div>
+
+
+      {matchScore > 0 && (
+        <div className="mb-8">
+          <MatchBadge score={matchScore} variant="banner" />
+        </div>
+      )}
 
 
       <div className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-8 md:p-10 space-y-8">

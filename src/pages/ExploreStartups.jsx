@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import StartupCard from '../components/StartupCard';
+import { getCurrentUser, calculateStartupMatchScore } from '../utils/matchScore';
 
 const MOCK_STARTUPS = [
   {
@@ -15,6 +16,8 @@ const MOCK_STARTUPS = [
     market: 'Remote-first startups, distributed engineering teams',
     solution: 'An AI layer that sits on top of existing tools (Slack, Linear, GitHub) and surfaces the right context at the right time, reducing meetings by 60%.',
     isPublicSolution: true,
+    skills: ['React', 'Node.js', 'ML', 'AI/ML'],
+    hashtags: ['Building Startup', 'AI/ML', 'SaaS'],
     contact: { email: 'hi@neuralsync.io', phone: '', instagram: '', linkedin: 'linkedin.com/company/neuralsync', facebook: '' },
     createdAt: '2026-03-28T10:00:00Z',
   },
@@ -30,6 +33,8 @@ const MOCK_STARTUPS = [
     market: 'SMBs, freelancers, D2C brands',
     solution: '',
     isPublicSolution: false,
+    skills: ['Python', 'Django', 'Analytics'],
+    hashtags: ['Impact', 'Cloud Native', 'Open Source'],
     contact: { email: 'team@greenledger.eco', phone: '', instagram: '@greenledger', linkedin: '', facebook: '' },
     createdAt: '2026-03-25T14:30:00Z',
   },
@@ -45,6 +50,8 @@ const MOCK_STARTUPS = [
     market: 'Gen-Z professionals, bootcamp graduates, career switchers',
     solution: 'A matching algorithm that pairs mentors and mentees based on specific micro-skills, availability windows, and learning styles.',
     isPublicSolution: true,
+    skills: ['UI/UX', 'React', 'Node.js', 'Product'],
+    hashtags: ['EdTech', 'Design Thinking', 'Product Design'],
     contact: { email: 'hello@skillforge.dev', phone: '', instagram: '', linkedin: 'linkedin.com/company/skillforge', facebook: '' },
     createdAt: '2026-03-20T09:15:00Z',
   },
@@ -60,6 +67,8 @@ const MOCK_STARTUPS = [
     market: 'D2C e-commerce brands, fulfillment centers',
     solution: '',
     isPublicSolution: false,
+    skills: ['Python', 'TensorFlow', 'SQL'],
+    hashtags: ['Data Science', 'AI/ML', 'Growth Hacking'],
     contact: { email: 'info@packpulse.co', phone: '', instagram: '', linkedin: '', facebook: '' },
     createdAt: '2026-04-01T16:45:00Z',
   },
@@ -67,6 +76,7 @@ const MOCK_STARTUPS = [
 
 const ExploreStartups = () => {
   const navigate = useNavigate();
+  const currentUser = useMemo(() => getCurrentUser(), []);
   const [startups, setStartups] = useState([]);
 
   useEffect(() => {
@@ -102,9 +112,17 @@ const ExploreStartups = () => {
             {startups.length} startup{startups.length !== 1 ? 's' : ''} in the ecosystem
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {startups.map((startup) => (
-              <StartupCard key={startup.id} startup={startup} onClick={() => navigate(`/dashboard/startup/${startup.id}`)} />
-            ))}
+            {startups.map((startup) => {
+              const matchScore = currentUser ? calculateStartupMatchScore(currentUser, startup) : 0;
+              return (
+                <StartupCard
+                  key={startup.id}
+                  startup={startup}
+                  matchScore={matchScore}
+                  onClick={() => navigate(`/dashboard/startup/${startup.id}`)}
+                />
+              );
+            })}
           </div>
         </>
       )}
