@@ -1,8 +1,8 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../backend/auth/AuthContext';
-import { getAllProfiles } from '../backend/services/profileService';
-import { getAllStartups } from '../backend/services/startupService';
+import { searchProfiles } from '../backend/services/profileService';
+import { searchStartups } from '../backend/services/startupService';
 import SearchFilters from './SearchFilters';
 import MatchBadge from './MatchBadge';
 import { calculateMatchScore, calculateStartupMatchScore } from '../utils/matchScore';
@@ -16,7 +16,7 @@ const STATES = [
   'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
   'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
 ];
-const DISTRICTS = []; // Districts are free-text from profiles, no static list needed
+const DISTRICTS = [];
 
 const STAGE_COLORS = {
   'Idea': 'text-purple-400 border-purple-500/30 bg-purple-500/5',
@@ -52,39 +52,73 @@ const SearchBar = () => {
   const inputRef = useRef(null);
   const containerRef = useRef(null);
 
-  // Cached data from Supabase
-  const [allUsers, setAllUsers] = useState([]);
-  const [allStartups, setAllStartups] = useState([]);
-  const [dataLoaded, setDataLoaded] = useState(false);
+  // Supabase search results
+  const [searchUsers, setSearchUsers] = useState([]);
+  const [searchStartupsData, setSearchStartupsData] = useState([]);
+  const [searching, setSearching] = useState(false);
+
+  // Debounce timer
+  const debounceRef = useRef(null);
 
   const hasActiveFilters = filters.state || filters.district || filters.stage;
+  const isSearching = query.trim().length > 0 || hasActiveFilters;
 
-  // Load search data when search expands
-  useEffect(() => {
-    if (expanded && !dataLoaded) {
-      const loadData = async () => {
-        try {
-          const [users, startups] = await Promise.all([
-            getAllProfiles(),
-            getAllStartups(),
-          ]);
-          setAllUsers(users);
-          setAllStartups(startups);
-          setDataLoaded(true);
-        } catch (err) {
-          console.error('[SearchBar] Failed to load search data:', err);
-        }
-      };
-      loadData();
+  // ── Perform Supabase search (debounced) ────────────────────────────
+  const performSearch = useCallback(async (q, f) => {
+    const hasQuery = q.trim().length > 0;
+    const hasFilters = f.state || f.district || f.stage;
+
+    if (!hasQuery && !hasFilters) {
+      setSearchUsers([]);
+      setSearchStartupsData([]);
+      return;
     }
-  }, [expanded, dataLoaded]);
 
+    setSearching(true);
+    try {
+      const [users, startups] = await Promise.all([
+        searchProfiles({
+          query: q.trim(),
+          state: f.state || '',
+          district: f.district || '',
+        }),
+        searchStartups({
+          query: q.trim(),
+          state: f.state || '',
+          stage: f.stage || '',
+        }),
+      ]);
+      setSearchUsers(users);
+      setSearchStartupsData(startups);
+    } catch (err) {
+      console.error('[SearchBar] search error:', err);
+    } finally {
+      setSearching(false);
+    }
+  }, []);
+
+  // Trigger search on query or filter change (debounced 300ms)
+  useEffect(() => {
+    if (!expanded) return;
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      performSearch(query, filters);
+    }, 300);
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [query, filters, expanded, performSearch]);
+
+  // Show results when filters change
   useEffect(() => {
     if (hasActiveFilters) {
       setShowResults(true);
     }
   }, [filters, hasActiveFilters]);
 
+  // Click outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
@@ -114,10 +148,32 @@ const SearchBar = () => {
     setShowResults(true);
   };
 
+  // ── Navigate to full-page results on Enter ─────────────────────────
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      navigateToFullResults();
+    }
+  };
+
+  const navigateToFullResults = () => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set('q', query.trim());
+    if (filters.state) params.set('state', filters.state);
+    if (filters.stage) params.set('stage', filters.stage);
+
+    setExpanded(false);
+    setShowResults(false);
+    setShowFilters(false);
+    navigate(`/dashboard/search?${params.toString()}`);
+  };
+
   const handleClear = () => {
     setQuery('');
     setFilters({ state: '', district: '', stage: '' });
     setShowFilters(false);
+    setSearchUsers([]);
+    setSearchStartupsData([]);
     inputRef.current?.focus();
   };
 
@@ -133,32 +189,7 @@ const SearchBar = () => {
     setFilters((prev) => ({ ...prev, [key]: '' }));
   };
 
-  // ── Search logic ──────────────────────────────────────────────
-  const getResults = useCallback(() => {
-    const q = query.toLowerCase().trim();
-
-    // Filter users
-    let filteredUsers = allUsers.filter((u) => {
-      if (q && !(u.name || '').toLowerCase().includes(q) && !(u.role || '').toLowerCase().includes(q)) return false;
-      if (filters.state && u.state !== filters.state) return false;
-      if (filters.district && u.district !== filters.district) return false;
-      return true;
-    });
-
-    // Filter startups
-    let filteredStartups = allStartups.filter((s) => {
-      if (q && !(s.name || '').toLowerCase().includes(q) && !(s.tagline || '').toLowerCase().includes(q)) return false;
-      if (filters.state && s.location_state !== filters.state) return false;
-      if (filters.stage && s.stage !== filters.stage) return false;
-      return true;
-    });
-
-    return { users: filteredUsers, startups: filteredStartups };
-  }, [query, filters, allUsers, allStartups]);
-
-  const results = getResults();
-  const hasResults = results.users.length > 0 || results.startups.length > 0;
-  const isSearching = query.trim().length > 0 || hasActiveFilters;
+  const hasResults = searchUsers.length > 0 || searchStartupsData.length > 0;
 
   return (
     <div ref={containerRef} className="relative">
@@ -202,6 +233,7 @@ const SearchBar = () => {
               onChange={handleInputChange}
               onFocus={handleInputFocus}
               onBlur={handleCollapse}
+              onKeyDown={handleKeyDown}
               placeholder="Search users or startups..."
               className="flex-1 bg-transparent border-none outline-none font-mono text-[11px] text-white/80 placeholder:text-white/20 pr-2 py-2 tracking-wider"
             />
@@ -288,7 +320,14 @@ const SearchBar = () => {
           `}
           onMouseDown={(e) => e.preventDefault()}
         >
-          {!hasResults ? (
+          {searching ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="w-5 h-5 border border-red-600/40 flex items-center justify-center animate-pulse">
+                <div className="w-2.5 h-2.5 bg-red-600/60" />
+              </div>
+              <span className="ml-3 font-mono text-[10px] text-white/25 tracking-wider">Searching...</span>
+            </div>
+          ) : !hasResults ? (
             <div className="flex flex-col items-center justify-center py-10">
               <div className="w-10 h-10 border border-white/10 rounded-xl flex items-center justify-center mb-3">
                 <span className="text-lg opacity-20">🔍</span>
@@ -299,14 +338,14 @@ const SearchBar = () => {
             <div className="py-2">
 
               {/* User Results */}
-              {results.users.length > 0 && (
+              {searchUsers.length > 0 && (
                 <div>
                   <div className="px-4 py-2 flex items-center gap-2">
                     <span className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/20">Users</span>
-                    <span className="font-mono text-[8px] text-white/15">{results.users.length}</span>
+                    <span className="font-mono text-[8px] text-white/15">{searchUsers.length}</span>
                     <div className="flex-1 h-px bg-white/5" />
                   </div>
-                  {results.users.slice(0, 5).map((user) => (
+                  {searchUsers.slice(0, 5).map((user) => (
                     <button
                       key={user.id}
                       onClick={() => {
@@ -324,7 +363,9 @@ const SearchBar = () => {
                         <p className="font-mono text-[11px] text-white/70 group-hover:text-white/90 truncate transition-colors">
                           <HighlightText text={user.name} query={query} />
                         </p>
-                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={user.role || ''} query={query} /></p>
+                        <p className="font-mono text-[9px] text-red-400/40 truncate">
+                          @<HighlightText text={user.username || ''} query={query} />
+                        </p>
                       </div>
                       {(() => {
                         const score = currentUser ? calculateMatchScore(currentUser, user) : 0;
@@ -341,14 +382,14 @@ const SearchBar = () => {
               )}
 
               {/* Startup Results */}
-              {results.startups.length > 0 && (
+              {searchStartupsData.length > 0 && (
                 <div>
                   <div className="px-4 py-2 flex items-center gap-2">
                     <span className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/20">Startups</span>
-                    <span className="font-mono text-[8px] text-white/15">{results.startups.length}</span>
+                    <span className="font-mono text-[8px] text-white/15">{searchStartupsData.length}</span>
                     <div className="flex-1 h-px bg-white/5" />
                   </div>
-                  {results.startups.slice(0, 5).map((startup) => (
+                  {searchStartupsData.slice(0, 5).map((startup) => (
                     <button
                       key={startup.id}
                       onClick={() => {
@@ -379,6 +420,16 @@ const SearchBar = () => {
                   ))}
                 </div>
               )}
+
+              {/* "View all" link to full-page results */}
+              <div className="px-4 pt-2 pb-3 border-t border-white/5 mt-2">
+                <button
+                  onClick={navigateToFullResults}
+                  className="w-full text-center font-mono text-[10px] text-red-400/70 hover:text-red-400 tracking-widest uppercase py-2 transition-colors cursor-pointer"
+                >
+                  View All Results →
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -1,0 +1,365 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../backend/auth/AuthContext';
+import { searchProfiles } from '../backend/services/profileService';
+import { searchStartups } from '../backend/services/startupService';
+import Chip from '../components/Chip';
+import MatchBadge from '../components/MatchBadge';
+import { calculateMatchScore, calculateStartupMatchScore } from '../utils/matchScore';
+
+const STAGES = ['Idea', 'Validation', 'MVP', 'Early Traction', 'Growth'];
+const STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+  'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh',
+  'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra',
+  'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+  'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana',
+  'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+];
+
+const STAGE_COLORS = {
+  'Idea': 'border-purple-500/40 text-purple-400 bg-purple-500/10',
+  'Validation': 'border-blue-500/40 text-blue-400 bg-blue-500/10',
+  'MVP': 'border-amber-500/40 text-amber-400 bg-amber-500/10',
+  'Early Traction': 'border-green-500/40 text-green-400 bg-green-500/10',
+  'Growth': 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10',
+};
+
+const SearchResults = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { profile: currentUser } = useAuth();
+
+  const [searchText, setSearchText] = useState(searchParams.get('q') || '');
+  const [filterState, setFilterState] = useState(searchParams.get('state') || '');
+  const [filterStage, setFilterStage] = useState(searchParams.get('stage') || '');
+
+  const [users, setUsers] = useState([]);
+  const [startups, setStartups] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('all');
+
+  // ── Fetch results from Supabase ───────────────────────────────────
+  const fetchResults = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [profileResults, startupResults] = await Promise.all([
+        searchProfiles({
+          query: searchParams.get('q') || '',
+          state: searchParams.get('state') || '',
+        }),
+        searchStartups({
+          query: searchParams.get('q') || '',
+          state: searchParams.get('state') || '',
+          stage: searchParams.get('stage') || '',
+        }),
+      ]);
+      setUsers(profileResults);
+      setStartups(startupResults);
+    } catch (err) {
+      console.error('[SearchResults] fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    fetchResults();
+  }, [fetchResults]);
+
+  // Sync local state from URL params on navigation
+  useEffect(() => {
+    setSearchText(searchParams.get('q') || '');
+    setFilterState(searchParams.get('state') || '');
+    setFilterStage(searchParams.get('stage') || '');
+  }, [searchParams]);
+
+  // ── Submit new search ─────────────────────────────────────────────
+  const handleSearch = (e) => {
+    e?.preventDefault();
+    const params = {};
+    if (searchText.trim()) params.q = searchText.trim();
+    if (filterState) params.state = filterState;
+    if (filterStage) params.stage = filterStage;
+    setSearchParams(params);
+  };
+
+  const clearFilters = () => {
+    setFilterState('');
+    setFilterStage('');
+    setSearchParams(searchText.trim() ? { q: searchText.trim() } : {});
+  };
+
+  const hasActiveFilters = filterState || filterStage;
+  const totalResults = users.length + startups.length;
+  const queryLabel = searchParams.get('q') || '';
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
+
+      {/* Header */}
+      <div className="mb-8">
+        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
+          Search
+        </p>
+        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
+          SEARCH RESULTS
+        </h1>
+        <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
+      </div>
+
+      {/* Search Bar */}
+      <form onSubmit={handleSearch} className="mb-6">
+        <div className="flex items-center gap-3">
+          <div className="flex-1 flex items-center border border-white/10 rounded-xl bg-white/[0.03] overflow-hidden focus-within:border-red-600/40 transition-all">
+            <span className="pl-4 pr-2">
+              <svg className="w-4 h-4 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </span>
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search by name, username, startup..."
+              className="flex-1 bg-transparent border-none outline-none font-mono text-sm text-white/80 placeholder:text-white/20 py-3 pr-4 tracking-wider"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-6 py-3 border border-red-600/50 rounded-xl font-mono text-[10px] tracking-widest uppercase text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_20px_rgba(255,45,45,0.15)] transition-all cursor-pointer"
+          >
+            Search
+          </button>
+        </div>
+      </form>
+
+      {/* Filters */}
+      <div className="mb-6 space-y-4">
+        {/* State Filter */}
+        <div>
+          <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2">State</p>
+          <div className="flex flex-wrap gap-1.5">
+            {STATES.map((s) => (
+              <button
+                key={s}
+                onClick={() => { setFilterState(filterState === s ? '' : s); }}
+                className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-wider uppercase border transition-all duration-200 cursor-pointer ${
+                  filterState === s
+                    ? 'bg-red-600/15 border-red-600/40 text-red-400 shadow-[0_0_8px_rgba(255,45,45,0.1)]'
+                    : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Stage Filter */}
+        <div>
+          <p className="font-mono text-[8px] tracking-[0.4em] uppercase text-white/25 mb-2">Startup Stage</p>
+          <div className="flex flex-wrap gap-1.5">
+            {STAGES.map((s) => (
+              <button
+                key={s}
+                onClick={() => { setFilterStage(filterStage === s ? '' : s); }}
+                className={`px-2.5 py-1 rounded-full font-mono text-[9px] tracking-wider uppercase border transition-all duration-200 cursor-pointer ${
+                  filterStage === s
+                    ? 'bg-red-600/15 border-red-600/40 text-red-400 shadow-[0_0_8px_rgba(255,45,45,0.1)]'
+                    : 'bg-white/[0.02] border-white/8 text-white/30 hover:border-white/15 hover:text-white/45'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Apply / Clear */}
+        <div className="flex items-center gap-3">
+          {hasActiveFilters && (
+            <button
+              onClick={handleSearch}
+              className="font-mono text-[9px] px-5 py-2 border border-red-600/40 rounded-full text-red-400/80 hover:bg-red-600/10 transition-all uppercase tracking-widest cursor-pointer"
+            >
+              Apply Filters
+            </button>
+          )}
+          {hasActiveFilters && (
+            <button
+              onClick={clearFilters}
+              className="font-mono text-[9px] px-5 py-2 border border-white/10 rounded-full text-white/30 hover:text-white/50 hover:border-white/20 transition-all uppercase tracking-widest cursor-pointer"
+            >
+              Clear All
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Result Summary */}
+      <div className="flex items-center gap-3 mb-6">
+        <p className="font-mono text-[10px] text-white/30 tracking-wider">
+          {loading ? 'Searching...' : `${totalResults} result${totalResults !== 1 ? 's' : ''}`}
+          {queryLabel && <span className="text-red-400/60 ml-1">for "{queryLabel}"</span>}
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex items-center gap-3 mb-8">
+        {[
+          { key: 'all', label: 'All', count: totalResults },
+          { key: 'users', label: 'Users', count: users.length },
+          { key: 'startups', label: 'Startups', count: startups.length },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-full border font-mono text-[10px] tracking-widest uppercase transition-all duration-300 cursor-pointer ${
+              activeTab === tab.key
+                ? 'border-red-600/60 bg-red-600/10 text-red-400 shadow-[0_0_20px_rgba(255,45,45,0.1)]'
+                : 'border-white/10 text-white/30 hover:border-white/20 hover:text-white/50'
+            }`}
+          >
+            <span>{tab.label}</span>
+            <span className="font-mono text-[8px] text-white/20">{tab.count}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Loading */}
+      {loading && (
+        <div className="flex items-center justify-center min-h-[30vh]">
+          <div className="w-8 h-8 border border-red-600/40 flex items-center justify-center animate-pulse">
+            <div className="w-4 h-4 bg-red-600/60" />
+          </div>
+        </div>
+      )}
+
+      {/* No Results */}
+      {!loading && totalResults === 0 && (
+        <div className="flex flex-col items-center justify-center min-h-[30vh] text-center">
+          <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
+            <span className="text-2xl opacity-20">🔍</span>
+          </div>
+          <p className="font-mono text-sm text-white/30 mb-2">No results found</p>
+          <p className="font-mono text-[10px] text-white/15 max-w-xs">
+            Try different keywords or adjust your filters.
+          </p>
+        </div>
+      )}
+
+      {/* Results */}
+      {!loading && (
+        <div className="space-y-10">
+
+          {/* Users Section */}
+          {(activeTab === 'all' || activeTab === 'users') && users.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-5">
+                <span className="text-sm">👤</span>
+                <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+                  Users ({users.length})
+                </p>
+              </div>
+              <div className="space-y-3">
+                {users.map((user) => {
+                  const score = currentUser && currentUser.id !== user.id
+                    ? calculateMatchScore(currentUser, user) : 0;
+                  return (
+                    <button
+                      key={user.id}
+                      onClick={() => navigate(`/dashboard/profile/${user.id}`)}
+                      className="w-full border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center gap-4 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer text-left group"
+                    >
+                      <div className="w-12 h-12 rounded-full border-2 border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
+                        <span className="font-bebas text-lg text-red-400">
+                          {(user.name || '?').charAt(0).toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-mono text-sm text-white/70 group-hover:text-white/90 truncate transition-colors">
+                          {user.name}
+                        </p>
+                        <p className="font-mono text-[10px] text-red-400/60 truncate">
+                          @{user.username}
+                        </p>
+                        <div className="flex items-center gap-3 mt-1">
+                          {user.role && (
+                            <span className="font-mono text-[9px] text-white/25">{user.role}</span>
+                          )}
+                          {user.state && (
+                            <span className="font-mono text-[9px] text-white/15">{user.state}</span>
+                          )}
+                        </div>
+                      </div>
+                      {score > 0 && <MatchBadge score={score} />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Startups Section */}
+          {(activeTab === 'all' || activeTab === 'startups') && startups.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mb-5">
+                <span className="text-sm">🚀</span>
+                <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-white/40">
+                  Startups ({startups.length})
+                </p>
+              </div>
+              <div className="space-y-3">
+                {startups.map((startup) => {
+                  const stageStyle = STAGE_COLORS[startup.stage] || 'border-white/20 text-white/50 bg-white/5';
+                  const score = currentUser ? calculateStartupMatchScore(currentUser, startup) : 0;
+                  return (
+                    <button
+                      key={startup.id}
+                      onClick={() => navigate(`/dashboard/startup/${startup.id}`)}
+                      className="w-full border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center gap-4 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer text-left group"
+                    >
+                      <div className="w-12 h-12 rounded-lg border border-white/10 bg-white/[0.03] flex items-center justify-center shrink-0">
+                        <span className="text-lg">🚀</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-mono text-sm text-white/70 group-hover:text-white/90 truncate transition-colors">
+                          {startup.name}
+                        </p>
+                        <p className="font-mono text-[10px] text-white/30 truncate">
+                          {startup.tagline}
+                        </p>
+                        <div className="flex items-center gap-3 mt-1">
+                          {startup.profiles?.name && (
+                            <span
+                              onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/profile/${startup.owner_id}`); }}
+                              className="font-mono text-[9px] text-red-400/50 hover:text-red-400 transition-colors cursor-pointer"
+                            >
+                              by {startup.profiles.name}
+                            </span>
+                          )}
+                          {startup.location_state && (
+                            <span className="font-mono text-[9px] text-white/15">{startup.location_state}</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {score > 0 && <MatchBadge score={score} />}
+                        <span className={`px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${stageStyle}`}>
+                          {startup.stage}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SearchResults;

@@ -201,7 +201,14 @@ const StartupDetails = () => {
         <DetailRow label="Creator Role" value={startup.role} />
         <DetailRow label="Target Market" value={startup.market} />
         <DetailRow label="Reason" value={startup.reason} />
-        <DetailRow label="Owner" value={startup.profiles?.name || 'Unknown'} />
+        <DetailRow label="Owner">
+          <span
+            onClick={() => navigate(`/dashboard/profile/${startup.owner_id}`)}
+            className="font-mono text-sm text-red-400/80 hover:text-red-400 transition-colors cursor-pointer underline decoration-red-400/20 hover:decoration-red-400/60"
+          >
+            {startup.profiles?.name || 'Unknown'}
+          </span>
+        </DetailRow>
 
         {/* Solution */}
         <div className="space-y-1.5">

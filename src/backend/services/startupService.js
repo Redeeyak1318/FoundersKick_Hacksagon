@@ -31,6 +31,37 @@ export async function getAllStartups() {
   return data || [];
 }
 
+// ── Search startups (server-side: text + filters) ────────────────────
+export async function searchStartups({ query = '', state = '', stage = '' } = {}) {
+  if (!supabase) return [];
+
+  let qb = supabase
+    .from('startups')
+    .select('*, profiles:owner_id(name, username)')
+    .order('created_at', { ascending: false });
+
+  if (query.trim()) {
+    const q = `%${query.trim()}%`;
+    qb = qb.or(`name.ilike.${q},tagline.ilike.${q}`);
+  }
+
+  if (state) {
+    qb = qb.eq('location_state', state);
+  }
+
+  if (stage) {
+    qb = qb.eq('stage', stage);
+  }
+
+  const { data, error } = await qb;
+
+  if (error) {
+    console.error('[startupService] searchStartups error:', error.message);
+    return [];
+  }
+  return data || [];
+}
+
 export async function getStartupById(startupId) {
   if (!supabase || !startupId) return null;
 

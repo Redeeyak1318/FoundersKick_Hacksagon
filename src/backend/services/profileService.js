@@ -42,6 +42,41 @@ export async function getAllProfiles(excludeUserId = null) {
   return data || [];
 }
 
+// ── Search profiles (server-side: text + filters) ────────────────────
+export async function searchProfiles({ query = '', state = '', district = '', skills = [] } = {}) {
+  if (!supabase) return [];
+
+  let qb = supabase
+    .from('profiles')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (query.trim()) {
+    const q = `%${query.trim()}%`;
+    qb = qb.or(`name.ilike.${q},username.ilike.${q}`);
+  }
+
+  if (state) {
+    qb = qb.eq('state', state);
+  }
+
+  if (district) {
+    qb = qb.eq('district', district);
+  }
+
+  if (skills.length > 0) {
+    qb = qb.contains('skills', skills);
+  }
+
+  const { data, error } = await qb;
+
+  if (error) {
+    console.error('[profileService] searchProfiles error:', error.message);
+    return [];
+  }
+  return data || [];
+}
+
 // ── Get profile by ID (public view) ──────────────────────────────────
 export async function getProfileById(profileId) {
   if (!supabase || !profileId) return null;
