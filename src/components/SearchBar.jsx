@@ -44,6 +44,12 @@ const SearchBar = () => {
 
 
   useEffect(() => {
+    if (hasActiveFilters) {
+      setShowResults(true);
+    }
+  }, [filters, hasActiveFilters]);
+
+  useEffect(() => {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         if (!query && !hasActiveFilters) {
