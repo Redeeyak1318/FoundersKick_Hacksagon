@@ -18,6 +18,7 @@ import ProfileDetails from './pages/ProfileDetails';
 import SearchResults from './pages/SearchResults';
 import Chat from './pages/Chat';
 import Messages from './pages/Messages';
+import AICoFounder from './pages/AICoFounder';
 
 const App = () => {
   return (
@@ -61,6 +62,7 @@ const App = () => {
             <Route path="my-network" element={<MyNetwork />} />
             <Route path="chat/:id" element={<Chat />} />
             <Route path="messages" element={<Messages />} />
+            <Route path="ai" element={<AICoFounder />} />
           </Route>
         </Routes>
       </ThemeProvider>
