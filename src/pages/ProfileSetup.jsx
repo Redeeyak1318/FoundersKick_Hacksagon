@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
+import CustomSelect from '../components/CustomSelect';
 
 
 
@@ -207,16 +208,15 @@ const ProfileSetup = () => {
           {sectionTitle('Location', 'Where are you based?')}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
-              <label className={labelClass}>State</label>
-              <select
-                className={inputClass}
+              <CustomSelect
+                label="State"
+                id="profile-state"
                 value={state}
                 onChange={(e) => setState(e.target.value)}
+                options={STATES}
+                placeholder="Select State"
                 required
-              >
-                <option value="">Select State</option>
-                {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
+              />
             </div>
             <div>
               <label className={labelClass}>District</label>
@@ -234,15 +234,14 @@ const ProfileSetup = () => {
 
         <section className="mb-10">
           {sectionTitle('Your Role', 'What best describes you?')}
-          <select
-            className={inputClass}
+          <CustomSelect
+            id="profile-role"
             value={role}
             onChange={(e) => setRole(e.target.value)}
+            options={ROLES}
+            placeholder="Select Role"
             required
-          >
-            <option value="">Select Role</option>
-            {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-          </select>
+          />
         </section>
 
 
