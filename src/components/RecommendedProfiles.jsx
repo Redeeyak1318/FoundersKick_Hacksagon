@@ -122,10 +122,10 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
             <span className="text-xl opacity-30">🤖</span>
           </div>
           <p className="font-mono text-[11px] text-white/25 tracking-wider">
-            No recommendations yet
+            No recommendations yet — add skills & interests to unlock 🤖
           </p>
           <p className="font-mono text-[9px] text-white/15 mt-1.5 tracking-wider">
-            Add hashtags to your profile to unlock AI-powered matches
+            The more you fill your profile, the smarter your matches get
           </p>
         </div>
       </section>

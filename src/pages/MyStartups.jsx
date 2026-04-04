@@ -26,37 +26,46 @@ const MyStartups = () => {
     }
   }, []);
 
+  const [acceptingReqId, setAcceptingReqId] = useState(null);
+  const [rejectingReqId, setRejectingReqId] = useState(null);
+
   const handleAccept = (req) => {
+    setAcceptingReqId(req.id);
+    setTimeout(() => {
+      const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
+      setReceivedRequests(updatedReceived);
+      localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
 
-    const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
-    setReceivedRequests(updatedReceived);
-    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+      const isInvite = req.type === 'invite';
 
-    const isInvite = req.type === 'invite';
-
-    // Add user to startup team
-    const currentStartups = JSON.parse(localStorage.getItem('myStartups') || '[]');
-    const updatedStartups = currentStartups.map((s) => {
-      if (s.id === req.startupId) {
-        const team = s.team || [];
-        team.push({
-          name: isInvite ? (req.invitedUserName || 'Unknown') : (req.userName || 'Unknown'),
-          role: isInvite ? req.role : req.requestedRole,
-          joinedAt: new Date().toISOString(),
-        });
-        return { ...s, team };
-      }
-      return s;
-    });
-    setStartups(updatedStartups);
-    localStorage.setItem('myStartups', JSON.stringify(updatedStartups));
+      // Add user to startup team
+      const currentStartups = JSON.parse(localStorage.getItem('myStartups') || '[]');
+      const updatedStartups = currentStartups.map((s) => {
+        if (s.id === req.startupId) {
+          const team = s.team || [];
+          team.push({
+            name: isInvite ? (req.invitedUserName || 'Unknown') : (req.userName || 'Unknown'),
+            role: isInvite ? req.role : req.requestedRole,
+            joinedAt: new Date().toISOString(),
+          });
+          return { ...s, team };
+        }
+        return s;
+      });
+      setStartups(updatedStartups);
+      localStorage.setItem('myStartups', JSON.stringify(updatedStartups));
+      setAcceptingReqId(null);
+    }, 600);
   };
 
   const handleReject = (req) => {
-
-    const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
-    setReceivedRequests(updatedReceived);
-    localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+    setRejectingReqId(req.id);
+    setTimeout(() => {
+      const updatedReceived = receivedRequests.filter((r) => r.id !== req.id);
+      setReceivedRequests(updatedReceived);
+      localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
+      setRejectingReqId(null);
+    }, 500);
   };
 
   const [cancellingId, setCancellingId] = useState(null);
@@ -129,7 +138,7 @@ const MyStartups = () => {
               <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
                 <span className="text-2xl opacity-30">📦</span>
               </div>
-              <p className="font-mono text-sm text-white/30 mb-2">No startups launched yet</p>
+              <p className="font-mono text-sm text-white/30 mb-2">No startups launched yet. Your journey starts here 🚀</p>
               <p className="font-mono text-[10px] text-white/15 mb-8 max-w-xs">
                 Start your journey by launching your first startup idea.
               </p>
@@ -192,7 +201,7 @@ const MyStartups = () => {
 
             {receivedRequests.length === 0 ? (
               <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No incoming requests yet</p>
+                <p className="font-mono text-[11px] text-white/20">No incoming requests yet — your startups are waiting for collaborators 🌟</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -201,7 +210,13 @@ const MyStartups = () => {
                   return (
                     <div
                       key={req.id}
-                      className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 transition-all"
+                      className={`border rounded-xl bg-white/[0.02] p-5 flex items-center justify-between transition-all duration-500 ${
+                        acceptingReqId === req.id
+                          ? 'border-green-500/40 bg-green-600/[0.06] scale-[0.98]'
+                          : rejectingReqId === req.id
+                          ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
+                          : 'border-white/10 hover:border-white/15'
+                      }`}
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
@@ -224,18 +239,30 @@ const MyStartups = () => {
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 ml-4">
-                        <button
-                          onClick={() => handleAccept(req)}
-                          className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all uppercase tracking-widest cursor-pointer"
-                        >
-                          Accept
-                        </button>
-                        <button
-                          onClick={() => handleReject(req)}
-                          className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all uppercase tracking-widest cursor-pointer"
-                        >
-                          Reject
-                        </button>
+                        {acceptingReqId === req.id ? (
+                          <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
+                            ✓ Accepted!
+                          </span>
+                        ) : rejectingReqId === req.id ? (
+                          <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
+                            Declined
+                          </span>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => handleAccept(req)}
+                              className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                            >
+                              Accept
+                            </button>
+                            <button
+                              onClick={() => handleReject(req)}
+                              className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   );
@@ -255,7 +282,7 @@ const MyStartups = () => {
 
             {sentRequests.length === 0 ? (
               <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No outgoing requests yet</p>
+                <p className="font-mono text-[11px] text-white/20">No outgoing requests yet — explore startups to get involved 🚀</p>
               </div>
             ) : (
               <div className="space-y-3">

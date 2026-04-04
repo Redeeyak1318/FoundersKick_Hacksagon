@@ -15,6 +15,7 @@ const Dashboard = () => {
   const location = useLocation();
   const [profile, setProfile] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [aiMode, setAiMode] = useState(() => localStorage.getItem('aiMode') === 'true');
 
   useEffect(() => {
     const stored = localStorage.getItem('userProfile');
@@ -28,6 +29,14 @@ const Dashboard = () => {
       navigate('/setup-profile', { replace: true });
     }
   }, [navigate]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const current = localStorage.getItem('aiMode') === 'true';
+      setAiMode(current);
+    }, 500);
+    return () => clearInterval(interval);
+  }, []);
 
   if (!profile) return null;
 
@@ -56,6 +65,13 @@ const Dashboard = () => {
         <div className="flex items-center gap-3">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
           <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase hidden sm:inline">Dashboard</span>
+
+          {aiMode && (
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-600/30 bg-red-600/[0.07] font-mono text-[9px] tracking-wider uppercase text-red-400/80 animate-pulse shadow-[0_0_16px_rgba(255,45,45,0.1)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+              AI Mode Active
+            </span>
+          )}
 
           <SearchBar />
 

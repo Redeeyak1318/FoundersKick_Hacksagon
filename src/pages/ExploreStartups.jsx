@@ -99,12 +99,18 @@ const ExploreStartups = () => {
 
         <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
           <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
-            <span className="text-2xl opacity-30">🔍</span>
+            <span className="text-2xl opacity-30">🚀</span>
           </div>
-          <p className="font-mono text-sm text-white/30 mb-2">No startups available</p>
-          <p className="font-mono text-[10px] text-white/15 max-w-xs">
-            Be the first to launch a startup and inspire others.
+          <p className="font-mono text-sm text-white/30 mb-2">No startups yet. Be the first to launch 🚀</p>
+          <p className="font-mono text-[10px] text-white/15 max-w-xs mb-8">
+            Your next big idea could be the one everyone's been waiting for.
           </p>
+          <button
+            onClick={() => navigate('/dashboard/launch')}
+            className="font-mono text-[10px] px-8 py-3 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.97]"
+          >
+            🚀 Launch Your Startup
+          </button>
         </div>
       ) : (
         <>

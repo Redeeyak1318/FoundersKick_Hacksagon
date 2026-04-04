@@ -32,6 +32,21 @@ const STAGE_COLORS = {
   'Growth': 'text-red-400 border-red-500/30 bg-red-500/5',
 };
 
+const HighlightText = ({ text, query }) => {
+  if (!query || !text) return <>{text}</>;
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <span className="text-red-400 font-bold">{text.slice(idx, idx + q.length)}</span>
+      {text.slice(idx + q.length)}
+    </>
+  );
+};
+
 const SearchBar = () => {
   const navigate = useNavigate();
   const currentUser = useMemo(() => getCurrentUser(), []);
@@ -272,7 +287,7 @@ const SearchBar = () => {
 
 
       {expanded && showFilters && (
-        <div className="absolute top-full left-0 mt-8 z-[61]">
+        <div className="absolute top-full left-0 mt-10 z-[61]">
           <SearchFilters
             filters={filters}
             setFilters={setFilters}
@@ -327,9 +342,9 @@ const SearchBar = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-mono text-[11px] text-white/70 group-hover:text-white/90 truncate transition-colors">
-                          {user.name}
+                          <HighlightText text={user.name} query={query} />
                         </p>
-                        <p className="font-mono text-[9px] text-white/25 truncate">{user.role}</p>
+                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={user.role} query={query} /></p>
                       </div>
                       {(() => {
                         const score = currentUser ? calculateMatchScore(currentUser, user) : 0;
@@ -369,9 +384,9 @@ const SearchBar = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-mono text-[11px] text-white/70 group-hover:text-white/90 truncate transition-colors">
-                          {startup.name}
+                          <HighlightText text={startup.name} query={query} />
                         </p>
-                        <p className="font-mono text-[9px] text-white/25 truncate">{startup.tagline}</p>
+                        <p className="font-mono text-[9px] text-white/25 truncate"><HighlightText text={startup.tagline} query={query} /></p>
                       </div>
                       {(() => {
                         const score = currentUser ? calculateStartupMatchScore(currentUser, startup) : 0;

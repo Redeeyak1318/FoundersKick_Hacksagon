@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MatchBadge from '../components/MatchBadge';
 import { getCurrentUser, calculateMatchScore } from '../utils/matchScore';
@@ -23,30 +23,40 @@ const MyNetwork = () => {
     }
   }, []);
 
-  const handleAccept = (req) => {
-    // Remove from received
-    const updated = receivedRequests.filter((r) => r.id !== req.id);
-    setReceivedRequests(updated);
-    localStorage.setItem('receivedConnectionRequests', JSON.stringify(updated));
+  const [acceptingId, setAcceptingId] = useState(null);
+  const [rejectingId, setRejectingId] = useState(null);
 
-    // Add to connections
-    const newConnection = {
-      id: req.userId,
-      name: req.userName,
-      role: req.userRole,
-      connectedAt: new Date().toISOString(),
-    };
-    const updatedConnections = [...connections, newConnection];
-    setConnections(updatedConnections);
-    localStorage.setItem('connections', JSON.stringify(updatedConnections));
-  };
+  const handleAccept = useCallback((req) => {
+    setAcceptingId(req.id);
+    setTimeout(() => {
+      // Remove from received
+      const updated = receivedRequests.filter((r) => r.id !== req.id);
+      setReceivedRequests(updated);
+      localStorage.setItem('receivedConnectionRequests', JSON.stringify(updated));
 
-  const handleReject = (req) => {
-    // Remove from received
-    const updated = receivedRequests.filter((r) => r.id !== req.id);
-    setReceivedRequests(updated);
-    localStorage.setItem('receivedConnectionRequests', JSON.stringify(updated));
-  };
+      // Add to connections
+      const newConnection = {
+        id: req.userId,
+        name: req.userName,
+        role: req.userRole,
+        connectedAt: new Date().toISOString(),
+      };
+      const updatedConnections = [...connections, newConnection];
+      setConnections(updatedConnections);
+      localStorage.setItem('connections', JSON.stringify(updatedConnections));
+      setAcceptingId(null);
+    }, 600);
+  }, [receivedRequests, connections]);
+
+  const handleReject = useCallback((req) => {
+    setRejectingId(req.id);
+    setTimeout(() => {
+      const updated = receivedRequests.filter((r) => r.id !== req.id);
+      setReceivedRequests(updated);
+      localStorage.setItem('receivedConnectionRequests', JSON.stringify(updated));
+      setRejectingId(null);
+    }, 500);
+  }, [receivedRequests]);
 
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
@@ -98,10 +108,16 @@ const MyNetwork = () => {
             <div className="w-16 h-16 border border-white/10 rounded-2xl flex items-center justify-center mb-6">
               <span className="text-2xl opacity-30">🤝</span>
             </div>
-            <p className="font-mono text-sm text-white/30 mb-2">No connections yet</p>
-            <p className="font-mono text-[10px] text-white/15 max-w-xs">
-              Start connecting with people in the ecosystem. Your accepted connections will appear here.
+            <p className="font-mono text-sm text-white/30 mb-2">Start building your network 🤝</p>
+            <p className="font-mono text-[10px] text-white/15 max-w-xs mb-8">
+              Connect with builders, founders, and creators who share your vision.
             </p>
+            <button
+              onClick={() => navigate('/dashboard/explore-network')}
+              className="font-mono text-[10px] px-8 py-3 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.97]"
+            >
+              🌐 Explore Network
+            </button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -109,7 +125,7 @@ const MyNetwork = () => {
               <div
                 key={conn.id}
                 onClick={() => navigate(`/dashboard/profile/${conn.id}`)}
-                className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 hover:bg-white/[0.03] transition-all cursor-pointer group"
+                className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 cursor-pointer group hover:scale-[1.01]"
               >
                 <div className="flex items-center gap-4 flex-1 min-w-0">
                   <div className="w-10 h-10 rounded-full border border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
@@ -156,14 +172,20 @@ const MyNetwork = () => {
 
             {receivedRequests.length === 0 ? (
               <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No incoming connection requests</p>
+                <p className="font-mono text-[11px] text-white/20">No incoming requests yet — your network is growing 🌱</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {receivedRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 transition-all"
+                    className={`border rounded-xl bg-white/[0.02] p-5 flex items-center justify-between transition-all duration-500 ${
+                      acceptingId === req.id
+                        ? 'border-green-500/40 bg-green-600/[0.06] scale-[0.98]'
+                        : rejectingId === req.id
+                        ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
+                        : 'border-white/10 hover:border-white/15'
+                    }`}
                   >
                     <div className="flex-1 min-w-0">
                       <p className="font-mono text-sm text-white/70 truncate">
@@ -174,18 +196,30 @@ const MyNetwork = () => {
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 ml-4">
-                      <button
-                        onClick={() => handleAccept(req)}
-                        className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all uppercase tracking-widest cursor-pointer"
-                      >
-                        Accept
-                      </button>
-                      <button
-                        onClick={() => handleReject(req)}
-                        className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all uppercase tracking-widest cursor-pointer"
-                      >
-                        Reject
-                      </button>
+                      {acceptingId === req.id ? (
+                        <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
+                          ✓ Accepted!
+                        </span>
+                      ) : rejectingId === req.id ? (
+                        <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
+                          Declined
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => handleAccept(req)}
+                            className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                          >
+                            Accept
+                          </button>
+                          <button
+                            onClick={() => handleReject(req)}
+                            className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -204,14 +238,14 @@ const MyNetwork = () => {
 
             {sentRequests.length === 0 ? (
               <div className="border border-white/5 rounded-xl bg-white/[0.01] p-6 text-center">
-                <p className="font-mono text-[11px] text-white/20">No outgoing connection requests</p>
+                <p className="font-mono text-[11px] text-white/20">No outgoing requests yet — explore the network to connect 🌐</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {sentRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 transition-all"
+                    className="border border-white/10 rounded-xl bg-white/[0.02] p-5 flex items-center justify-between hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300"
                   >
                     <div className="flex-1 min-w-0">
                       <p className="font-mono text-sm text-white/70 truncate">

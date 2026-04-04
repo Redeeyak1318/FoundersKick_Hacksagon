@@ -94,6 +94,7 @@ const ProfileDetails = () => {
   const [profile, setProfile] = useState(null);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
   const [connectSent, setConnectSent] = useState(false);
+  const [sendingConnect, setSendingConnect] = useState(false);
   const currentUser = useMemo(() => getCurrentUser(), []);
 
   // Invite modal state
@@ -163,7 +164,11 @@ const ProfileDetails = () => {
     sent.push(request);
     localStorage.setItem('sentConnectionRequests', JSON.stringify(sent));
 
-    setConnectSent(true);
+    setSendingConnect(true);
+    setTimeout(() => {
+      setConnectSent(true);
+      setSendingConnect(false);
+    }, 600);
   };
 
   const handleInviteSubmit = () => {
@@ -348,7 +353,11 @@ const ProfileDetails = () => {
         ) : (
           <>
 
-            {connectSent ? (
+            {sendingConnect ? (
+              <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/80 border border-green-500/40 bg-green-600/10 px-4 py-2 rounded-full animate-pulse shadow-[0_0_16px_rgba(34,197,94,0.15)]">
+                ✓ Sending...
+              </span>
+            ) : connectSent ? (
               <span className="font-mono text-[10px] tracking-widest uppercase text-green-400/60 border border-green-500/20 px-4 py-2 rounded-full">
                 ✓ Request Sent
               </span>

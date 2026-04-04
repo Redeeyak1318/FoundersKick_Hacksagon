@@ -62,6 +62,7 @@ const ExploreNetwork = () => {
     const sent = JSON.parse(localStorage.getItem('sentConnectionRequests') || '[]');
     return new Set(sent.map((r) => r.userId));
   });
+  const [sendingId, setSendingId] = useState(null);
 
   const handleConnect = (e, user) => {
     e.stopPropagation();
@@ -80,7 +81,11 @@ const ExploreNetwork = () => {
     sent.push(request);
     localStorage.setItem('sentConnectionRequests', JSON.stringify(sent));
 
-    setConnectedIds((prev) => new Set([...prev, user.id]));
+    setSendingId(user.id);
+    setTimeout(() => {
+      setConnectedIds((prev) => new Set([...prev, user.id]));
+      setSendingId(null);
+    }, 600);
   };
 
   return (
@@ -123,7 +128,7 @@ const ExploreNetwork = () => {
             <div
               key={user.id}
               onClick={() => navigate(`/dashboard/profile/${user.id}`)}
-              className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group cursor-pointer"
+              className="border border-white/10 rounded-2xl bg-white/[0.02] backdrop-blur-sm p-6 hover:border-white/15 hover:bg-white/[0.03] transition-all duration-300 group cursor-pointer hover:scale-[1.01] hover:shadow-[0_8px_32px_rgba(0,0,0,0.3)]"
             >
 
               <div className="flex items-start justify-between mb-3">
@@ -136,14 +141,18 @@ const ExploreNetwork = () => {
                   </p>
                 </div>
 
-                {alreadySent ? (
+                {sendingId === user.id ? (
+                  <span className="shrink-0 ml-3 font-mono text-[9px] tracking-widest uppercase text-green-400/80 border border-green-500/40 bg-green-600/10 px-3 py-1.5 rounded-full animate-pulse shadow-[0_0_12px_rgba(34,197,94,0.15)]">
+                    ✓ Sending...
+                  </span>
+                ) : alreadySent ? (
                   <span className="shrink-0 ml-3 font-mono text-[9px] tracking-widest uppercase text-green-400/60 border border-green-500/20 px-3 py-1.5 rounded-full">
                     ✓ Sent
                   </span>
                 ) : (
                   <button
                     onClick={(e) => handleConnect(e, user)}
-                    className="shrink-0 ml-3 font-mono text-[9px] px-4 py-1.5 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_12px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
+                    className="shrink-0 ml-3 font-mono text-[9px] px-4 py-1.5 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_12px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
                   >
                     Connect
                   </button>
