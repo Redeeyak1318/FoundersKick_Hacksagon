@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
 import CustomSelect from '../components/CustomSelect';
+import { supabase } from '../lib/supabase';
 
 
 
@@ -101,7 +102,7 @@ const ProfileSetup = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const profile = {
       name,
@@ -113,6 +114,17 @@ const ProfileSetup = () => {
       skills: selectedSkills,
       hashtags: selectedHashtags,
     };
+
+    if (supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        await supabase.from('profiles').upsert({ id: session.user.id, ...profile });
+
+        localStorage.setItem('userProfile', JSON.stringify({ id: session.user.id, ...profile }));
+        navigate('/dashboard');
+        return;
+      }
+    }
     localStorage.setItem('userProfile', JSON.stringify(profile));
     navigate('/dashboard');
   };

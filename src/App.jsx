@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { initAuthListener } from './backend/auth/authListener';
 import Landing from './pages/Landing';
 import ProfileSetup from './pages/ProfileSetup';
 import Dashboard from './pages/Dashboard';
@@ -14,6 +15,18 @@ import MyNetwork from './pages/MyNetwork';
 import ProfileDetails from './pages/ProfileDetails';
 
 const App = () => {
+  useEffect(() => {
+    let subscription = null;
+    try {
+      subscription = initAuthListener();
+    } catch (err) {
+      console.error('[App] Auth listener init failed:', err.message);
+    }
+    return () => {
+      subscription?.unsubscribe?.();
+    };
+  }, []);
+
   return (
     <Routes>
       <Route path="/" element={<Landing />} />

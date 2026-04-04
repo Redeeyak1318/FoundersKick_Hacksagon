@@ -1,9 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AuthModal from '../components/AuthModal';
 
 const Landing = () => {
   const visualRef = useRef(null);
   const navigate = useNavigate();
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e) => {
@@ -19,6 +22,7 @@ const Landing = () => {
 
   return (
     <div className="min-h-screen bg-[#050505] selection:bg-red-600/30 selection:text-white relative overflow-hidden">
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
       <div className="scanline"></div>
 
@@ -40,7 +44,7 @@ const Landing = () => {
         </div>
         <div className="flex items-center gap-6">
           <button
-            onClick={() => navigate('/setup-profile')}
+            onClick={() => setIsAuthModalOpen(true)}
             className="font-mono text-[10px] px-6 py-2 border border-white/20 hover:border-red-600 hover:text-red-600 transition-all uppercase tracking-widest"
           >
             SIGN IN

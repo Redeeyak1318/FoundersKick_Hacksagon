@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import AIModeToggle from '../components/AIModeToggle';
+import { fetchCurrentUserProfile } from '../backend/services/profileService';
+import { supabase } from '../lib/supabase';
 
 const SIDEBAR_LINKS = [
   { label: 'Explore Startups', path: '/dashboard/explore', icon: '🔍' },
@@ -18,16 +20,13 @@ const Dashboard = () => {
   const [aiMode, setAiMode] = useState(() => localStorage.getItem('aiMode') === 'true');
 
   useEffect(() => {
-    const stored = localStorage.getItem('userProfile');
-    if (!stored) {
-      navigate('/setup-profile', { replace: true });
-      return;
-    }
-    try {
-      setProfile(JSON.parse(stored));
-    } catch {
-      navigate('/setup-profile', { replace: true });
-    }
+    fetchCurrentUserProfile().then(data => {
+      if (!data) {
+        navigate('/setup-profile', { replace: true });
+      } else {
+        setProfile(data);
+      }
+    });
   }, [navigate]);
 
   useEffect(() => {
@@ -93,7 +92,8 @@ const Dashboard = () => {
           </button>
 
           <button
-            onClick={() => {
+            onClick={async () => {
+              if (supabase) await supabase.auth.signOut();
               localStorage.removeItem('userProfile');
               navigate('/');
             }}
