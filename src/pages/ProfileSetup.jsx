@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Chip from '../components/Chip';
 
@@ -67,6 +67,10 @@ const HASHTAG_GROUPS = [
 
 const ProfileSetup = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   // basic info
   const [name, setName] = useState('');
