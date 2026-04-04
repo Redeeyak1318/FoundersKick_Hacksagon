@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
+import SearchBar from '../components/SearchBar';
+import AIModeToggle from '../components/AIModeToggle';
 
 const SIDEBAR_LINKS = [
   { label: 'Explore Startups', path: '/dashboard/explore', icon: '🔍' },
@@ -51,9 +53,11 @@ const Dashboard = () => {
             <span className="font-bebas text-2xl tracking-widest text-white">FOUNDERSKICK</span>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-          <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase">Dashboard</span>
+          <span className="font-mono text-[9px] tracking-tighter opacity-40 uppercase hidden sm:inline">Dashboard</span>
+
+          <SearchBar />
 
           <button
             onClick={() => navigate('/dashboard/launch')}
@@ -129,6 +133,10 @@ const Dashboard = () => {
 
         <div className="mt-auto">
           <div className="h-px bg-white/5 mb-4" />
+
+          <AIModeToggle />
+
+          <div className="h-px bg-white/5 my-4" />
           <button
             onClick={() => { navigate('/dashboard'); setSidebarOpen(false); }}
             className={`
