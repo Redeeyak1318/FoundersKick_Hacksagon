@@ -68,12 +68,6 @@ const MyStartups = () => {
       setSentRequests(updatedSent);
       localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
 
-
-      const currentReceived = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
-      const updatedReceived = currentReceived.filter((r) => r.id !== req.id);
-      localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
-      setReceivedRequests(updatedReceived);
-
       setCancellingId(null);
     }, 500);
   };

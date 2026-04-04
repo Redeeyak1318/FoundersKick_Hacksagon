@@ -151,11 +151,6 @@ const StartupDetails = () => {
     existingSent.push(request);
     localStorage.setItem('sentStartupRequests', JSON.stringify(existingSent));
 
-
-    const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
-    received.push(request);
-    localStorage.setItem('receivedStartupRequests', JSON.stringify(received));
-
     setJoinSent(true);
     setJustJoined(true);
     setShowJoinModal(false);
@@ -171,11 +166,6 @@ const StartupDetails = () => {
       const sent = JSON.parse(localStorage.getItem('sentStartupRequests') || '[]');
       const updatedSent = sent.filter((r) => r.startupId !== id);
       localStorage.setItem('sentStartupRequests', JSON.stringify(updatedSent));
-
-
-      const received = JSON.parse(localStorage.getItem('receivedStartupRequests') || '[]');
-      const updatedReceived = received.filter((r) => r.startupId !== id);
-      localStorage.setItem('receivedStartupRequests', JSON.stringify(updatedReceived));
 
       setJoinSent(false);
       setCancelling(false);

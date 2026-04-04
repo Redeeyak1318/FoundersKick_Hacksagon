@@ -138,11 +138,6 @@ const ProfileDetails = () => {
     sent.push(request);
     localStorage.setItem('sentConnectionRequests', JSON.stringify(sent));
 
-
-    const received = JSON.parse(localStorage.getItem('receivedConnectionRequests') || '[]');
-    received.push(request);
-    localStorage.setItem('receivedConnectionRequests', JSON.stringify(received));
-
     setConnectSent(true);
   };
 
