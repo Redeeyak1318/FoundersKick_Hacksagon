@@ -54,55 +54,139 @@
 
 /* ═══ 1. HERO — CINEMATIC FULLSCREEN ═══ */
 .landing-hero {
-  position:relative; width:100%; height:100vh; overflow:hidden; display:flex;
-  align-items:center; justify-content:center;
+  position:relative; width:100%; height:100vh; min-height:700px;
+  overflow:hidden; display:flex; align-items:flex-end;
 }
+
+/* ── Background Image ── */
 .landing-hero__bg {
   position:absolute; inset:0; z-index:0;
 }
 .landing-hero__bg img {
-  width:100%; height:100%; object-fit:cover; object-position:center 15%;
-  filter:grayscale(100%) contrast(1.2) brightness(.7);
-  animation: kenBurns 25s ease-in-out infinite alternate;
-  /* Safe zone: slight inset to prevent edge cropping */
-  padding:0;
+  width:100%; height:100%; object-fit:cover;
+  object-position:center 20%;
+  filter:grayscale(100%) contrast(1.15) brightness(.65);
+  animation:kenBurns 25s ease-in-out infinite alternate;
 }
-@keyframes kenBurns { 0%{transform:scale(1) translate(0,0)} 100%{transform:scale(1.05) translate(-0.5%,-0.3%)} }
+@keyframes kenBurns {
+  0%   { transform:scale(1) translate(0,0); }
+  100% { transform:scale(1.05) translate(-0.5%,-0.3%); }
+}
+
+/* ── Film-grain overlay ── */
 .landing-hero__grain {
   position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.06;
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* ── Dark overlay — directional gradient protects bottom-left text zone ── */
 .landing-hero__overlay {
   position:absolute; inset:0; z-index:2;
-  background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,.1) 40%,rgba(0,0,0,.6) 80%,#000 100%);
+  background:
+    /* Bottom fade — strongest where text sits */
+    linear-gradient(to top, #000 0%, rgba(0,0,0,.85) 15%, rgba(0,0,0,.45) 40%, rgba(0,0,0,.15) 60%, rgba(0,0,0,.3) 100%),
+    /* Left-side directional darken for text contrast */
+    linear-gradient(to right, rgba(0,0,0,.5) 0%, rgba(0,0,0,.15) 50%, transparent 70%);
 }
+
+/* ── Container — constrains content width ── */
+.landing-hero__container {
+  position:relative; z-index:5; width:100%;
+  max-width:1160px; margin:0 auto;
+  padding:0 clamp(1.5rem,4vw,4rem) clamp(4rem,8vh,6rem);
+}
+
+/* ── Content block — left-aligned text stack ── */
 .landing-hero__content {
-  position:relative; z-index:5; text-align:center; max-width:900px; padding:0 2rem;
+  text-align:left; max-width:680px;
 }
+
+/* ── Eyebrow label ── */
 .landing-hero__label {
-  display:inline-block; font-family:var(--font-m); font-size:10px; letter-spacing:.4em;
-  color:var(--c-g500); margin-bottom:28px; padding:8px 18px; border:1px solid rgba(255,255,255,.1);
+  display:inline-block; font-family:var(--font-m); font-size:10px;
+  letter-spacing:.35em; color:var(--c-g500);
+  margin-bottom:24px; padding:8px 16px;
+  border:1px solid rgba(255,255,255,.1);
   backdrop-filter:blur(8px); background:rgba(255,255,255,.03);
+  text-transform:uppercase;
 }
+
+/* ── Main heading (H1) ── */
 .landing-hero__heading {
-  font-family:var(--font-d); font-size:clamp(4rem,12vw,10rem); font-weight:900;
-  letter-spacing:-.03em; line-height:.85; margin:0 0 28px; text-transform:uppercase;
+  font-family:var(--font-d);
+  font-size:clamp(3rem,8vw,6.5rem);
+  font-weight:900;
+  letter-spacing:-.04em;
+  line-height:.92;
+  margin:0 0 24px;
+  text-transform:uppercase;
+  color:var(--c-white);
 }
-.landing-hero__subtext { font-size:16px; font-weight:300; line-height:1.8; color:var(--c-g500); letter-spacing:.03em; margin-bottom:40px; }
-.landing-hero__buttons { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-bottom:48px; }
-.landing-hero__meta { display:flex; align-items:center; gap:24px; justify-content:center; padding-top:32px; border-top:1px solid rgba(255,255,255,.08); }
-.landing-hero__meta-item { display:flex; flex-direction:column; gap:2px; align-items:center; }
-.landing-hero__meta-value { font-family:var(--font-d); font-size:15px; font-weight:700; letter-spacing:.05em; }
-.landing-hero__meta-label { font-size:11px; color:var(--c-g700); text-transform:lowercase; }
-.landing-hero__meta-divider { width:1px; height:28px; background:rgba(255,255,255,.1); }
-/* Floating cards */
-.landing-hero__float { position:absolute; z-index:3; backdrop-filter:blur(16px); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:16px 20px; }
-.landing-hero__float--1 { top:18%; left:8%; animation:heroFloat 6s ease-in-out infinite; }
-.landing-hero__float--2 { bottom:22%; right:6%; animation:heroFloat 8s ease-in-out infinite reverse; }
-.landing-hero__float--3 { top:30%; right:12%; animation:heroFloat 7s ease-in-out 1s infinite; }
-@keyframes heroFloat { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-12px) rotate(1deg)} }
-.landing-hero__float-text { font-size:11px; color:var(--c-g500); letter-spacing:.1em; font-family:var(--font-m); }
-/* Scroll hint removed for cleaner hierarchy */
+
+/* ── Subheading ── */
+.landing-hero__subtext {
+  font-size:clamp(14px,1.1vw,17px); font-weight:300;
+  line-height:1.75; color:var(--c-g300);
+  letter-spacing:.02em; margin-bottom:32px;
+  max-width:440px;
+}
+
+/* ── CTA Buttons ── */
+.landing-hero__buttons {
+  display:flex; flex-wrap:wrap; gap:14px;
+  justify-content:flex-start; margin-bottom:40px;
+}
+
+/* ── Meta stats row ── */
+.landing-hero__meta {
+  display:flex; align-items:center; gap:24px;
+  justify-content:flex-start;
+  padding-top:24px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.landing-hero__meta-item {
+  display:flex; flex-direction:column; gap:2px;
+  align-items:flex-start;
+}
+.landing-hero__meta-value {
+  font-family:var(--font-d); font-size:14px;
+  font-weight:700; letter-spacing:.05em;
+}
+.landing-hero__meta-label {
+  font-size:11px; color:var(--c-g700);
+  text-transform:lowercase; letter-spacing:.02em;
+}
+.landing-hero__meta-divider {
+  width:1px; height:28px; background:rgba(255,255,255,.1);
+}
+
+/* ── Floating glassmorphism cards — right side negative space ── */
+.landing-hero__float {
+  position:absolute; z-index:3;
+  backdrop-filter:blur(16px); background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06); border-radius:12px;
+  padding:14px 18px;
+}
+.landing-hero__float--1 {
+  top:16%; right:6%;
+  animation:heroFloat 6s ease-in-out infinite;
+}
+.landing-hero__float--2 {
+  top:38%; right:3%;
+  animation:heroFloat 8s ease-in-out infinite reverse;
+}
+.landing-hero__float--3 {
+  bottom:30%; right:10%;
+  animation:heroFloat 7s ease-in-out 1s infinite;
+}
+@keyframes heroFloat {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  50%     { transform:translateY(-12px) rotate(1deg); }
+}
+.landing-hero__float-text {
+  font-size:11px; color:var(--c-g500);
+  letter-spacing:.1em; font-family:var(--font-m);
+}
 
 /* ═══ 2. BUILDER ENERGY STRIP ═══ */
 .landing-builders { padding:100px 0 80px; background:linear-gradient(180deg,#000,#080808,#000); position:relative; }
@@ -337,15 +421,26 @@
 
 /* RESPONSIVE */
 @media(max-width:640px) {
-  .landing-hero__heading { font-size:3.5rem; }
-  .landing-hero__buttons { flex-direction:column; }
+  /* Hero: center-align on small screens for visual balance */
+  .landing-hero { align-items:flex-end; }
+  .landing-hero__container { padding-bottom:3rem; }
+  .landing-hero__content { text-align:center; max-width:100%; }
+  .landing-hero__heading { font-size:2.8rem; letter-spacing:-.02em; }
+  .landing-hero__subtext { max-width:100%; }
+  .landing-hero__buttons { flex-direction:column; justify-content:center; }
+  .landing-hero__meta { justify-content:center; flex-wrap:wrap; gap:16px; }
+  .landing-hero__meta-item { align-items:center; }
   .landing-btn { width:100%; justify-content:center; }
-  .landing-hero__meta { flex-wrap:wrap; gap:16px; }
   .landing-hero__float { display:none; }
+  /* Other sections */
   .landing-community__stats { gap:20px; }
   .landing-stat { padding:24px 28px; }
   .landing-thinking__image img { height:280px; }
 }
+@media(min-width:641px) and (max-width:900px) {
+  .landing-hero__heading { font-size:clamp(2.8rem,7vw,4.5rem); }
+  .landing-hero__float--2 { display:none; }
+}
 @media(min-width:1440px) {
-  .landing-hero__heading { font-size:10rem; }
+  .landing-hero__heading { font-size:7.5rem; }
 }

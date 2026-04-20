@@ -181,7 +181,7 @@ const Landing = () => {
         <div className="landing-hero__grain" />
         <div className="landing-hero__overlay" />
 
-        {/* Floating glassmorphism cards */}
+        {/* Floating glassmorphism cards — positioned in right-side negative space */}
         <div className="landing-hero__float landing-hero__float--1">
           <span className="landing-hero__float-text">▲ 127% GROWTH</span>
         </div>
@@ -192,40 +192,50 @@ const Landing = () => {
           <span className="landing-hero__float-text">● 24 ACTIVE NOW</span>
         </div>
 
-        <div className="landing-hero__content">
-          <span className="landing-hero__label">#1 PLATFORM FOR BUILDERS</span>
-          <h1 className="landing-hero__heading">FOUNDERS<br/>KICK</h1>
-          <p className="landing-hero__subtext">
-            Build like a founder. Think like a brand.<br/>Execute like a machine.
-          </p>
-          <div className="landing-hero__buttons">
-            <button onClick={() => document.getElementById('builders-section')?.scrollIntoView({ behavior: 'smooth' })} className="landing-btn landing-btn--primary" id="hero-explore-btn" onMouseMove={handleBtnMouseMove}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              EXPLORE
-            </button>
-            <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--outline" id="hero-join-btn" onMouseMove={handleBtnMouseMove}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14"/></svg>
-              JOIN COMMUNITY
-            </button>
-          </div>
-          <div className="landing-hero__meta">
-            <div className="landing-hero__meta-item">
-              <span className="landing-hero__meta-value">10K+</span>
-              <span className="landing-hero__meta-label">founders</span>
+        <div className="landing-hero__container">
+          <div className="landing-hero__content">
+            {/* Eyebrow */}
+            <span className="landing-hero__label">#1 PLATFORM FOR BUILDERS</span>
+
+            {/* Main heading — single line for clean visual weight */}
+            <h1 className="landing-hero__heading">FOUNDERSKICK</h1>
+
+            {/* Subheading */}
+            <p className="landing-hero__subtext">
+              Build like a founder. Think like a brand.<br />Execute like a machine.
+            </p>
+
+            {/* CTA buttons — properly grouped */}
+            <div className="landing-hero__buttons">
+              <button onClick={() => document.getElementById('builders-section')?.scrollIntoView({ behavior: 'smooth' })} className="landing-btn landing-btn--primary" id="hero-explore-btn" onMouseMove={handleBtnMouseMove}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                EXPLORE
+              </button>
+              <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--outline" id="hero-join-btn" onMouseMove={handleBtnMouseMove}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14"/></svg>
+                JOIN COMMUNITY
+              </button>
             </div>
-            <div className="landing-hero__meta-divider" />
-            <div className="landing-hero__meta-item">
-              <span className="landing-hero__meta-value">Global</span>
-              <span className="landing-hero__meta-label">network</span>
-            </div>
-            <div className="landing-hero__meta-divider" />
-            <div className="landing-hero__meta-item">
-              <span className="landing-hero__meta-value">Daily</span>
-              <span className="landing-hero__meta-label">insights</span>
+
+            {/* Meta stats row */}
+            <div className="landing-hero__meta">
+              <div className="landing-hero__meta-item">
+                <span className="landing-hero__meta-value">10K+</span>
+                <span className="landing-hero__meta-label">founders</span>
+              </div>
+              <div className="landing-hero__meta-divider" />
+              <div className="landing-hero__meta-item">
+                <span className="landing-hero__meta-value">Global</span>
+                <span className="landing-hero__meta-label">network</span>
+              </div>
+              <div className="landing-hero__meta-divider" />
+              <div className="landing-hero__meta-item">
+                <span className="landing-hero__meta-value">Daily</span>
+                <span className="landing-hero__meta-label">insights</span>
+              </div>
             </div>
           </div>
         </div>
-
       </section>
 
       {/* ═══ 2. BUILDER ENERGY STRIP ═══ */}
