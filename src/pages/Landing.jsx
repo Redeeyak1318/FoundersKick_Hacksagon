@@ -5,87 +5,97 @@ import { useAuth } from '../backend/auth/AuthContext';
 import './Landing.css';
 
 /* ═══════════════════════════════════════════════════════════════
-   CONTENT DATA
+   CONTENT DATA — ALL UNIQUE IMAGES
    ═══════════════════════════════════════════════════════════════ */
 const FOUNDERS = [
-  { name: 'Arjun Mehta', tagline: 'Building the future of fintech', img: '/landing/founder1.png' },
-  { name: 'Priya Sharma', tagline: 'AI-first product visionary', img: '/landing/founder2.png' },
-  { name: 'Kai Tanaka', tagline: 'Zero-to-one growth architect', img: '/landing/founder3.png' },
-  { name: 'Ravi Desai', tagline: 'Deep tech × design thinker', img: '/landing/founder4.png' },
-  { name: 'Arjun Mehta', tagline: 'Building the future of fintech', img: '/landing/founder1.png' },
-  { name: 'Priya Sharma', tagline: 'AI-first product visionary', img: '/landing/founder2.png' },
+  { name: 'Arjun Mehta', tagline: 'Building the future of fintech', img: '/landing/cinematic/founder_01.png' },
+  { name: 'Priya Sharma', tagline: 'AI-first product visionary', img: '/landing/cinematic/founder_02.png' },
+  { name: 'Kai Tanaka', tagline: 'Zero-to-one growth architect', img: '/landing/cinematic/founder_03.png' },
+  { name: 'Zara Chen', tagline: 'Deep tech × design thinker', img: '/landing/cinematic/founder_04.png' },
+  { name: 'Ravi Desai', tagline: 'Full-stack builder & operator', img: '/landing/cinematic/founder_05.png' },
+  { name: 'Mira Patel', tagline: 'Community-led growth strategist', img: '/landing/cinematic/founder_06.png' },
+];
+
+const THINKING = [
+  {
+    img: '/landing/cinematic/thinking_01.png',
+    quote: 'The best founders don\'t wait for perfect — they ship, learn, and iterate at midnight.',
+    desc: 'Late nights aren\'t about hustle culture. They\'re about obsession with the problem you\'re solving.',
+  },
+  {
+    img: '/landing/cinematic/thinking_02.png',
+    quote: 'Strategy without execution is hallucination. Plans mean nothing until they hit the board.',
+    desc: 'Every whiteboard session is a battlefield. Map the territory, then move fast.',
+  },
+  {
+    img: '/landing/cinematic/thinking_03.png',
+    quote: 'Code is the language of creation. Every keystroke builds a universe.',
+    desc: 'Technical founders think in systems. They see architecture where others see complexity.',
+  },
+  {
+    img: '/landing/cinematic/thinking_04.png',
+    quote: 'The co-founder relationship is the most important decision you\'ll ever make.',
+    desc: 'Two minds aligned on vision, divergent in skill. That\'s where magic happens.',
+  },
 ];
 
 const PLAYBOOKS = [
-  { title: 'Growth Hacking 101', category: 'Growth', img: '/landing/playbook_growth.png' },
-  { title: 'Technical Architecture', category: 'Tech', img: '/landing/playbook_tech.png' },
-  { title: 'Brand Identity Systems', category: 'Branding', img: '/landing/playbook_branding.png' },
-  { title: 'Growth Hacking 101', category: 'Growth', img: '/landing/playbook_growth.png' },
-  { title: 'Technical Architecture', category: 'Tech', img: '/landing/playbook_tech.png' },
-  { title: 'Brand Identity Systems', category: 'Branding', img: '/landing/playbook_branding.png' },
+  { title: 'Growth Hacking 101', category: 'Growth', img: '/landing/cinematic/playbook_01.png', large: true },
+  { title: 'Technical Architecture', category: 'Engineering', img: '/landing/cinematic/playbook_02.png' },
+  { title: 'Brand Identity Systems', category: 'Branding', img: '/landing/cinematic/playbook_03.png' },
+  { title: 'Fundraising Playbook', category: 'Finance', img: '/landing/cinematic/playbook_04.png' },
+  { title: 'Product-Market Fit', category: 'Strategy', img: '/landing/cinematic/playbook_05.png', large: true },
 ];
 
-const OPPORTUNITIES = [
-  { title: 'Summer Hackathon 2026', type: 'Hackathon', desc: 'Build. Ship. Win.' },
-  { title: 'AI Co-Founder Match', type: 'Collab', desc: 'Find your technical co-founder' },
-  { title: 'YC S26 Prep Cohort', type: 'Accelerator', desc: 'Mock interviews & deck reviews' },
-  { title: 'Design Sprint Internship', type: 'Internship', desc: 'Remote · 12 weeks · Paid' },
-  { title: 'Startup Weekend Delhi', type: 'Hackathon', desc: '54 hours. One idea. Ship it.' },
+const FEATURES = [
+  { num: '01', heading: 'BUILD\nFASTER', sub: 'From idea to MVP in weeks, not months. Our AI tools and builder network accelerate everything.' },
+  { num: '02', heading: 'CONNECT\nSMARTER', sub: 'Find your co-founder, advisor, or first hire through intelligent matching — not random networking.' },
+  { num: '03', heading: 'EXECUTE\nBETTER', sub: 'Playbooks, templates, and real founder wisdom. Stop guessing. Start shipping.' },
+];
+
+const STATS = [
+  { number: '10K+', label: 'Builders' },
+  { number: '50+', label: 'Cities' },
+  { number: '100+', label: 'Projects' },
+  { number: '24/7', label: 'Community' },
 ];
 
 /* ═══════════════════════════════════════════════════════════════
-   HORIZONTAL SCROLL STRIP COMPONENT
+   ANIMATED COUNTER COMPONENT
    ═══════════════════════════════════════════════════════════════ */
-const ContentStrip = ({ title, children }) => {
-  const scrollRef = useRef(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-
-  const checkScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 10);
-    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 10);
-  }, []);
+const AnimatedNumber = ({ target, suffix = '' }) => {
+  const ref = useRef(null);
+  const [display, setDisplay] = useState('0');
+  const hasAnimated = useRef(false);
 
   useEffect(() => {
-    const el = scrollRef.current;
+    const el = ref.current;
     if (!el) return;
-    el.addEventListener('scroll', checkScroll, { passive: true });
-    checkScroll();
-    return () => el.removeEventListener('scroll', checkScroll);
-  }, [checkScroll]);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+          const numericTarget = parseInt(target.replace(/\D/g, ''), 10);
+          if (isNaN(numericTarget)) { setDisplay(target); return; }
+          const duration = 2000;
+          const start = performance.now();
+          const animate = (now) => {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setDisplay(Math.round(numericTarget * eased).toLocaleString() + suffix);
+            if (progress < 1) requestAnimationFrame(animate);
+          };
+          requestAnimationFrame(animate);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [target, suffix]);
 
-  const scroll = (dir) => {
-    scrollRef.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
-  };
-
-  return (
-    <div className="landing-strip">
-      <div className="landing-strip__header">
-        <h2 className="landing-strip__title">{title}</h2>
-        <div className="landing-strip__arrows">
-          <button
-            className={`landing-strip__arrow ${!canScrollLeft ? 'landing-strip__arrow--disabled' : ''}`}
-            onClick={() => scroll(-1)}
-            aria-label="Scroll left"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M15 18l-6-6 6-6"/></svg>
-          </button>
-          <button
-            className={`landing-strip__arrow ${!canScrollRight ? 'landing-strip__arrow--disabled' : ''}`}
-            onClick={() => scroll(1)}
-            aria-label="Scroll right"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 6l6 6-6 6"/></svg>
-          </button>
-        </div>
-      </div>
-      <div ref={scrollRef} className="landing-strip__scroll">
-        {children}
-      </div>
-    </div>
-  );
+  return <span ref={ref}>{display}</span>;
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -95,42 +105,28 @@ const Landing = () => {
   const navigate = useNavigate();
   const { user, profile, profileLoading } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const heroImageRef = useRef(null);
 
-  // Post-OAuth redirect handling: detect OAuth callback hash and auto-route
+  // Post-OAuth redirect handling
   useEffect(() => {
     const hash = window.location.hash;
     const isOAuthCallback = hash && (hash.includes('access_token') || hash.includes('type=recovery'));
-
     if (isOAuthCallback && user && !profileLoading) {
-      if (profile) {
-        navigate('/dashboard', { replace: true });
-      } else {
-        navigate('/setup-profile', { replace: true });
-      }
+      if (profile) navigate('/dashboard', { replace: true });
+      else navigate('/setup-profile', { replace: true });
     }
   }, [user, profile, profileLoading, navigate]);
 
-  // Handler: navigate to dashboard if logged in, otherwise open auth modal
   const handleProtectedNav = (path) => {
-    if (user && profile) {
-      navigate(path);
-    } else {
-      setIsAuthModalOpen(true);
-    }
+    if (user && profile) navigate(path);
+    else setIsAuthModalOpen(true);
   };
 
-  // Subtle parallax on hero image
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (!heroImageRef.current) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 15;
-      const y = (e.clientY / window.innerHeight - 0.5) * 15;
-      heroImageRef.current.style.transform = `scale(1.08) translate(${x}px, ${y}px)`;
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  // Button ripple effect
+  const handleBtnMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--x', ((e.clientX - rect.left) / rect.width * 100) + '%');
+    e.currentTarget.style.setProperty('--y', ((e.clientY - rect.top) / rect.height * 100) + '%');
+  };
 
   // Intersection observer for scroll-reveal
   useEffect(() => {
@@ -143,9 +139,8 @@ const Landing = () => {
           }
         });
       },
-      { threshold: 0.15, rootMargin: '0px 0px -60px 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
     );
-
     document.querySelectorAll('.landing-reveal').forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
@@ -167,148 +162,194 @@ const Landing = () => {
         </div>
         <div className="landing-nav__actions">
           {user && profile ? (
-            <button onClick={() => navigate('/dashboard')} className="landing-btn landing-btn--primary" id="nav-dashboard-btn">
+            <button onClick={() => navigate('/dashboard')} className="landing-btn landing-btn--primary" id="nav-dashboard-btn" onMouseMove={handleBtnMouseMove}>
               DASHBOARD
             </button>
           ) : (
-            <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--outline" id="nav-signin-btn">
+            <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--outline" id="nav-signin-btn" onMouseMove={handleBtnMouseMove}>
               SIGN IN
             </button>
           )}
         </div>
       </nav>
 
-      {/* ─── HERO SECTION (SPLIT LAYOUT) ─── */}
+      {/* ═══ 1. HERO — CINEMATIC FULLSCREEN ═══ */}
       <section className="landing-hero" id="hero-section">
-        <div className="landing-hero__image-side">
-          <div className="landing-hero__image-wrapper">
-            <img
-              ref={heroImageRef}
-              src="/landing/hero.png"
-              alt="Cinematic founder portrait"
-              className="landing-hero__image"
-            />
-            <div className="landing-hero__image-overlay" />
+        <div className="landing-hero__bg">
+          <img src="/landing/cinematic/hero.png" alt="Cinematic founder" loading="eager" />
+        </div>
+        <div className="landing-hero__grain" />
+        <div className="landing-hero__overlay" />
+
+        {/* Floating glassmorphism cards */}
+        <div className="landing-hero__float landing-hero__float--1">
+          <span className="landing-hero__float-text">▲ 127% GROWTH</span>
+        </div>
+        <div className="landing-hero__float landing-hero__float--2">
+          <span className="landing-hero__float-text">◆ SERIES A READY</span>
+        </div>
+        <div className="landing-hero__float landing-hero__float--3">
+          <span className="landing-hero__float-text">● 24 ACTIVE NOW</span>
+        </div>
+
+        <div className="landing-hero__content">
+          <span className="landing-hero__label">#1 PLATFORM FOR BUILDERS</span>
+          <h1 className="landing-hero__heading">FOUNDERS<br/>KICK</h1>
+          <p className="landing-hero__subtext">
+            Build like a founder. Think like a brand.<br/>Execute like a machine.
+          </p>
+          <div className="landing-hero__buttons">
+            <button onClick={() => document.getElementById('builders-section')?.scrollIntoView({ behavior: 'smooth' })} className="landing-btn landing-btn--primary" id="hero-explore-btn" onMouseMove={handleBtnMouseMove}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              EXPLORE
+            </button>
+            <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--outline" id="hero-join-btn" onMouseMove={handleBtnMouseMove}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14"/></svg>
+              JOIN COMMUNITY
+            </button>
+          </div>
+          <div className="landing-hero__meta">
+            <div className="landing-hero__meta-item">
+              <span className="landing-hero__meta-value">10K+</span>
+              <span className="landing-hero__meta-label">founders</span>
+            </div>
+            <div className="landing-hero__meta-divider" />
+            <div className="landing-hero__meta-item">
+              <span className="landing-hero__meta-value">Global</span>
+              <span className="landing-hero__meta-label">network</span>
+            </div>
+            <div className="landing-hero__meta-divider" />
+            <div className="landing-hero__meta-item">
+              <span className="landing-hero__meta-value">Daily</span>
+              <span className="landing-hero__meta-label">insights</span>
+            </div>
           </div>
         </div>
-        <div className="landing-hero__content-side">
-          <div className="landing-hero__content">
-            <span className="landing-hero__label">#1 PLATFORM FOR BUILDERS</span>
-            <h1 className="landing-hero__heading">FOUNDERS<br/>KICK</h1>
-            <p className="landing-hero__subtext">
-              Build like a founder. Think like a brand.<br/>Execute like a machine.
-            </p>
-            <div className="landing-hero__buttons">
-              <button
-                onClick={() => {
-                  document.getElementById('content-strips')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="landing-btn landing-btn--primary"
-                id="hero-explore-btn"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                EXPLORE
-              </button>
-              <button
-                onClick={() => setIsAuthModalOpen(true)}
-                className="landing-btn landing-btn--outline"
-                id="hero-join-btn"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14"/></svg>
-                JOIN COMMUNITY
-              </button>
-            </div>
-            <div className="landing-hero__meta">
-              <div className="landing-hero__meta-item">
-                <span className="landing-hero__meta-value">10K+</span>
-                <span className="landing-hero__meta-label">founders</span>
-              </div>
-              <div className="landing-hero__meta-divider" />
-              <div className="landing-hero__meta-item">
-                <span className="landing-hero__meta-value">Global</span>
-                <span className="landing-hero__meta-label">network</span>
-              </div>
-              <div className="landing-hero__meta-divider" />
-              <div className="landing-hero__meta-item">
-                <span className="landing-hero__meta-value">Daily</span>
-                <span className="landing-hero__meta-label">insights</span>
-              </div>
-            </div>
-          </div>
+
+        <div className="landing-hero__scroll-hint">
+          <span className="landing-hero__scroll-text">SCROLL TO EXPLORE</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 9l6 6 6-6"/></svg>
         </div>
       </section>
 
-      {/* ─── CONTENT STRIPS (NETFLIX STYLE) ─── */}
-      <div id="content-strips" className="landing-strips">
-
-        {/* Trending Builders */}
-        <ContentStrip title="Trending Builders">
+      {/* ═══ 2. BUILDER ENERGY STRIP ═══ */}
+      <section className="landing-builders" id="builders-section">
+        <h2 className="landing-builders__title landing-reveal">Trending Builders</h2>
+        <div className="landing-builders__scroll">
           {FOUNDERS.map((f, i) => (
-            <div key={i} className="landing-card landing-card--founder landing-reveal" style={{ animationDelay: `${i * 0.08}s` }}>
-              <div className="landing-card__image-wrap">
-                <img src={f.img} alt={f.name} className="landing-card__image" loading="lazy" />
-                <div className="landing-card__gradient" />
+            <div key={i} className="landing-builder-card landing-reveal" style={{ transitionDelay: `${i * 0.1}s` }}>
+              <div className="landing-builder-card__img-wrap">
+                <img src={f.img} alt={f.name} className="landing-builder-card__img" loading="lazy" />
+                <div className="landing-builder-card__gradient" />
               </div>
-              <div className="landing-card__info">
-                <h3 className="landing-card__name">{f.name}</h3>
-                <p className="landing-card__tagline">{f.tagline}</p>
+              <div className="landing-builder-card__info">
+                <h3 className="landing-builder-card__name">{f.name}</h3>
+                <p className="landing-builder-card__tag">{f.tagline}</p>
               </div>
             </div>
           ))}
-        </ContentStrip>
+        </div>
+      </section>
 
-        {/* Startup Playbooks */}
-        <ContentStrip title="Startup Playbooks">
+      {/* ═══ 3. HOW FOUNDERS THINK ═══ */}
+      <section className="landing-thinking" id="thinking-section">
+        <h2 className="landing-thinking__section-title landing-reveal">
+          How Founders<br/>Think
+        </h2>
+        {THINKING.map((t, i) => (
+          <div key={i} className={`landing-thinking__block ${i % 2 !== 0 ? 'landing-thinking__block--reverse' : ''}`}>
+            <div className={`landing-thinking__image landing-reveal ${i % 2 === 0 ? 'landing-reveal--left' : 'landing-reveal--right'}`}>
+              <img src={t.img} alt={t.quote.slice(0, 30)} loading="lazy" />
+            </div>
+            <div className={`landing-thinking__text landing-reveal ${i % 2 === 0 ? 'landing-reveal--right' : 'landing-reveal--left'}`}>
+              <p className="landing-thinking__quote">{t.quote}</p>
+              <p className="landing-thinking__desc">{t.desc}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* ═══ 4. FEATURE EXPERIENCE — APPLE STYLE ═══ */}
+      <section className="landing-features" id="features-section">
+        {FEATURES.map((f, i) => (
+          <div key={i} className="landing-feature-section">
+            <span className="landing-feature__number landing-reveal">{f.num}</span>
+            <h2 className="landing-feature__heading landing-reveal" style={{ whiteSpace: 'pre-line' }}>
+              {f.heading}
+            </h2>
+            <p className="landing-feature__sub landing-reveal">{f.sub}</p>
+            <div className="landing-feature__line landing-reveal" />
+          </div>
+        ))}
+      </section>
+
+      {/* ═══ 5. VIDEO / MOTION SECTION ═══ */}
+      <section className="landing-video" id="video-section">
+        <div className="landing-video__bg">
+          <img src="/landing/cinematic/video_bg.png" alt="Cinematic cityscape" loading="lazy" />
+        </div>
+        <div className="landing-video__overlay" />
+        <div className="landing-video__content landing-reveal">
+          <div className="landing-video__play">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <h2 className="landing-video__text">This is not content.<br/>This is execution.</h2>
+          <p className="landing-video__sub">Watch the founder story</p>
+        </div>
+      </section>
+
+      {/* ═══ 6. PLAYBOOK GRID — EDITORIAL ═══ */}
+      <section className="landing-playbooks" id="playbooks-section">
+        <h2 className="landing-playbooks__title landing-reveal">Startup Playbooks</h2>
+        <div className="landing-playbooks__grid">
           {PLAYBOOKS.map((p, i) => (
-            <div key={i} className="landing-card landing-card--playbook landing-reveal" style={{ animationDelay: `${i * 0.08}s` }}>
-              <div className="landing-card__image-wrap">
-                <img src={p.img} alt={p.title} className="landing-card__image" loading="lazy" />
-                <div className="landing-card__gradient" />
-              </div>
-              <div className="landing-card__info">
-                <span className="landing-card__category">{p.category}</span>
-                <h3 className="landing-card__name">{p.title}</h3>
+            <div key={i} className={`landing-playbook-card landing-reveal ${p.large ? 'landing-playbook-card--lg' : ''}`} style={{ transitionDelay: `${i * 0.1}s` }}>
+              <img src={p.img} alt={p.title} className="landing-playbook-card__img" loading="lazy" />
+              <div className="landing-playbook-card__overlay">
+                <span className="landing-playbook-card__cat">{p.category}</span>
+                <h3 className="landing-playbook-card__name">{p.title}</h3>
               </div>
             </div>
           ))}
-        </ContentStrip>
+        </div>
+      </section>
 
-        {/* Live Opportunities */}
-        <ContentStrip title="Live Opportunities">
-          {OPPORTUNITIES.map((o, i) => (
-            <div key={i} className="landing-card landing-card--opportunity landing-reveal" style={{ animationDelay: `${i * 0.08}s` }}>
-              <div className="landing-card__opp-icon">
-                {o.type === 'Hackathon' && (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                )}
-                {o.type === 'Collab' && (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-                )}
-                {o.type === 'Accelerator' && (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                )}
-                {o.type === 'Internship' && (
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
-                )}
-              </div>
-              <span className="landing-card__opp-type">{o.type}</span>
-              <h3 className="landing-card__name">{o.title}</h3>
-              <p className="landing-card__tagline">{o.desc}</p>
+      {/* ═══ 7. COMMUNITY PROOF ═══ */}
+      <section className="landing-community" id="community-section">
+        <h2 className="landing-community__title landing-reveal">
+          A Global Network<br/>of Builders
+        </h2>
+        <div className="landing-community__stats">
+          {STATS.map((s, i) => (
+            <div key={i} className="landing-stat landing-reveal" style={{ transitionDelay: `${i * 0.12}s` }}>
+              <span className="landing-stat__number">
+                <AnimatedNumber
+                  target={s.number.replace(/[^0-9]/g, '')}
+                  suffix={s.number.replace(/[0-9]/g, '')}
+                />
+              </span>
+              <span className="landing-stat__label">{s.label}</span>
             </div>
           ))}
-        </ContentStrip>
-      </div>
+        </div>
+      </section>
 
-      {/* ─── ABOUT STRIP (CINEMATIC TEXT BLOCK) ─── */}
-      <section className="landing-about landing-reveal" id="about-section">
-        <div className="landing-about__inner">
-          <h2 className="landing-about__heading">
-            FoundersKick is where builders stop consuming<br/>and start creating.
-          </h2>
-          <p className="landing-about__body">
-            We connect ambitious founders with the tools, people, and playbooks they need to
-            go from zero to one. No fluff. No noise. Just execution at scale.
-          </p>
+      {/* ═══ 8. FINAL CTA ═══ */}
+      <section className="landing-cta" id="cta-section">
+        <div className="landing-cta__bg">
+          <img src="/landing/cinematic/cta_bg.png" alt="Inspirational silhouette" loading="lazy" />
+        </div>
+        <div className="landing-cta__blur" />
+        <div className="landing-cta__content landing-reveal">
+          <h2 className="landing-cta__heading">READY TO<br/>BUILD?</h2>
+          <div className="landing-cta__buttons">
+            <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--accent" id="cta-join-btn" onMouseMove={handleBtnMouseMove}>
+              JOIN NOW
+            </button>
+            <button onClick={() => handleProtectedNav('/dashboard/explore')} className="landing-btn landing-btn--outline" id="cta-explore-btn" onMouseMove={handleBtnMouseMove}>
+              EXPLORE
+            </button>
+          </div>
         </div>
       </section>
 
