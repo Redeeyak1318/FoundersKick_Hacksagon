@@ -180,6 +180,7 @@ const Landing = () => {
         </div>
         <div className="landing-hero__grain" />
         <div className="landing-hero__overlay" />
+        <div className="landing-hero__overlay-left" />
 
         {/* Floating glassmorphism cards — positioned in right-side negative space */}
         <div className="landing-hero__float landing-hero__float--1">
@@ -197,8 +198,11 @@ const Landing = () => {
             {/* Eyebrow */}
             <span className="landing-hero__label">#1 PLATFORM FOR BUILDERS</span>
 
-            {/* Main heading — single line for clean visual weight */}
-            <h1 className="landing-hero__heading">FOUNDERSKICK</h1>
+            {/* Main heading — two-line split for premium compact feel */}
+            <h1 className="landing-hero__heading">
+              <span className="landing-hero__heading-line">FOUNDERS</span>
+              <span className="landing-hero__heading-line">KICK</span>
+            </h1>
 
             {/* Subheading */}
             <p className="landing-hero__subtext">

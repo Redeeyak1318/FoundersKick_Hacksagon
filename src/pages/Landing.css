@@ -55,7 +55,7 @@
 /* ═══ 1. HERO — CINEMATIC FULLSCREEN ═══ */
 .landing-hero {
   position:relative; width:100%; height:100vh; min-height:700px;
-  overflow:hidden; display:flex; align-items:flex-end;
+  overflow:hidden; display:flex; align-items:center;
 }
 
 /* ── Background Image ── */
@@ -65,7 +65,7 @@
 .landing-hero__bg img {
   width:100%; height:100%; object-fit:cover;
   object-position:center 20%;
-  filter:grayscale(100%) contrast(1.15) brightness(.65);
+  filter:grayscale(100%) contrast(1.15) brightness(.55);
   animation:kenBurns 25s ease-in-out infinite alternate;
 }
 @keyframes kenBurns {
@@ -79,85 +79,99 @@
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ── Dark overlay — directional gradient protects bottom-left text zone ── */
+/* ── Dark overlay — base ambient darkening ── */
 .landing-hero__overlay {
   position:absolute; inset:0; z-index:2;
   background:
-    /* Bottom fade — strongest where text sits */
-    linear-gradient(to top, #000 0%, rgba(0,0,0,.85) 15%, rgba(0,0,0,.45) 40%, rgba(0,0,0,.15) 60%, rgba(0,0,0,.3) 100%),
-    /* Left-side directional darken for text contrast */
-    linear-gradient(to right, rgba(0,0,0,.5) 0%, rgba(0,0,0,.15) 50%, transparent 70%);
+    linear-gradient(to top, rgba(0,0,0,.7) 0%, rgba(0,0,0,.3) 30%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.25) 100%);
 }
 
-/* ── Container — constrains content width ── */
+/* ── Left-side directional gradient — text readability zone ── */
+.landing-hero__overlay-left {
+  position:absolute; inset:0; z-index:2;
+  background:
+    linear-gradient(to right, rgba(0,0,0,.88) 0%, rgba(0,0,0,.72) 22%, rgba(0,0,0,.4) 40%, rgba(0,0,0,.12) 55%, transparent 68%);
+}
+
+/* ── Container — generous left padding, vertically centered ── */
 .landing-hero__container {
   position:relative; z-index:5; width:100%;
-  max-width:1160px; margin:0 auto;
-  padding:0 clamp(1.5rem,4vw,4rem) clamp(4rem,8vh,6rem);
+  max-width:1400px; margin:0 auto;
+  padding:0 clamp(2rem,10vw,10rem);
 }
 
-/* ── Content block — left-aligned text stack ── */
+/* ── Content block — left-aligned vertical stack in left third ── */
 .landing-hero__content {
-  text-align:left; max-width:680px;
+  text-align:left; max-width:480px;
+  display:flex; flex-direction:column;
+  gap:0; /* managed via individual margins for 12pt scale */
 }
 
 /* ── Eyebrow label ── */
 .landing-hero__label {
-  display:inline-block; font-family:var(--font-m); font-size:10px;
-  letter-spacing:.35em; color:var(--c-g500);
-  margin-bottom:24px; padding:8px 16px;
-  border:1px solid rgba(255,255,255,.1);
+  display:inline-flex; align-items:center;
+  font-family:var(--font-m); font-size:10px;
+  letter-spacing:.4em; color:rgba(255,255,255,.55);
+  margin-bottom:28px; padding:7px 14px;
+  border:1px solid rgba(255,255,255,.08);
   backdrop-filter:blur(8px); background:rgba(255,255,255,.03);
-  text-transform:uppercase;
+  text-transform:uppercase; width:fit-content;
+  border-radius:2px;
 }
 
-/* ── Main heading (H1) ── */
+/* ── Main heading (H1) — two-line split ── */
 .landing-hero__heading {
   font-family:var(--font-d);
-  font-size:clamp(3rem,8vw,6.5rem);
+  font-size:clamp(2.6rem,5.8vw,5rem);
   font-weight:900;
   letter-spacing:-.04em;
-  line-height:.92;
-  margin:0 0 24px;
+  line-height:.88;
+  margin:0 0 28px;
   text-transform:uppercase;
   color:var(--c-white);
+  display:flex; flex-direction:column;
+}
+.landing-hero__heading-line {
+  display:block;
 }
 
 /* ── Subheading ── */
 .landing-hero__subtext {
-  font-size:clamp(14px,1.1vw,17px); font-weight:300;
-  line-height:1.75; color:var(--c-g300);
-  letter-spacing:.02em; margin-bottom:32px;
-  max-width:440px;
+  font-size:clamp(14px,1.05vw,16px); font-weight:300;
+  line-height:1.85; color:var(--c-g300);
+  letter-spacing:.025em; margin-bottom:36px;
+  max-width:420px;
+  opacity:.85;
 }
 
 /* ── CTA Buttons ── */
 .landing-hero__buttons {
   display:flex; flex-wrap:wrap; gap:14px;
-  justify-content:flex-start; margin-bottom:40px;
+  justify-content:flex-start; margin-bottom:48px;
 }
 
 /* ── Meta stats row ── */
 .landing-hero__meta {
-  display:flex; align-items:center; gap:24px;
+  display:flex; align-items:center; gap:28px;
   justify-content:flex-start;
-  padding-top:24px;
-  border-top:1px solid rgba(255,255,255,.08);
+  padding-top:28px;
+  border-top:1px solid rgba(255,255,255,.06);
 }
 .landing-hero__meta-item {
-  display:flex; flex-direction:column; gap:2px;
+  display:flex; flex-direction:column; gap:3px;
   align-items:flex-start;
 }
 .landing-hero__meta-value {
-  font-family:var(--font-d); font-size:14px;
-  font-weight:700; letter-spacing:.05em;
+  font-family:var(--font-d); font-size:13px;
+  font-weight:700; letter-spacing:.06em;
+  color:rgba(255,255,255,.9);
 }
 .landing-hero__meta-label {
-  font-size:11px; color:var(--c-g700);
-  text-transform:lowercase; letter-spacing:.02em;
+  font-size:10px; color:var(--c-g700);
+  text-transform:lowercase; letter-spacing:.03em;
 }
 .landing-hero__meta-divider {
-  width:1px; height:28px; background:rgba(255,255,255,.1);
+  width:1px; height:24px; background:rgba(255,255,255,.08);
 }
 
 /* ── Floating glassmorphism cards — right side negative space ── */
@@ -168,15 +182,15 @@
   padding:14px 18px;
 }
 .landing-hero__float--1 {
-  top:16%; right:6%;
+  top:18%; right:7%;
   animation:heroFloat 6s ease-in-out infinite;
 }
 .landing-hero__float--2 {
-  top:38%; right:3%;
+  top:42%; right:4%;
   animation:heroFloat 8s ease-in-out infinite reverse;
 }
 .landing-hero__float--3 {
-  bottom:30%; right:10%;
+  bottom:28%; right:11%;
   animation:heroFloat 7s ease-in-out 1s infinite;
 }
 @keyframes heroFloat {
@@ -184,8 +198,8 @@
   50%     { transform:translateY(-12px) rotate(1deg); }
 }
 .landing-hero__float-text {
-  font-size:11px; color:var(--c-g500);
-  letter-spacing:.1em; font-family:var(--font-m);
+  font-size:10px; color:rgba(255,255,255,.45);
+  letter-spacing:.12em; font-family:var(--font-m);
 }
 
 /* ═══ 2. BUILDER ENERGY STRIP ═══ */
@@ -422,25 +436,30 @@
 /* RESPONSIVE */
 @media(max-width:640px) {
   /* Hero: center-align on small screens for visual balance */
-  .landing-hero { align-items:flex-end; }
-  .landing-hero__container { padding-bottom:3rem; }
-  .landing-hero__content { text-align:center; max-width:100%; }
-  .landing-hero__heading { font-size:2.8rem; letter-spacing:-.02em; }
-  .landing-hero__subtext { max-width:100%; }
+  .landing-hero { align-items:center; }
+  .landing-hero__container { padding:0 clamp(1.5rem,6vw,3rem); }
+  .landing-hero__content { text-align:center; max-width:100%; align-items:center; }
+  .landing-hero__heading { font-size:2.6rem; letter-spacing:-.02em; align-items:center; }
+  .landing-hero__label { margin-left:auto; margin-right:auto; }
+  .landing-hero__subtext { max-width:100%; text-align:center; }
   .landing-hero__buttons { flex-direction:column; justify-content:center; }
   .landing-hero__meta { justify-content:center; flex-wrap:wrap; gap:16px; }
   .landing-hero__meta-item { align-items:center; }
   .landing-btn { width:100%; justify-content:center; }
   .landing-hero__float { display:none; }
+  .landing-hero__overlay-left { background:rgba(0,0,0,.5); }
   /* Other sections */
   .landing-community__stats { gap:20px; }
   .landing-stat { padding:24px 28px; }
   .landing-thinking__image img { height:280px; }
 }
 @media(min-width:641px) and (max-width:900px) {
-  .landing-hero__heading { font-size:clamp(2.8rem,7vw,4.5rem); }
+  .landing-hero__heading { font-size:clamp(2.6rem,6vw,4rem); }
+  .landing-hero__container { padding:0 clamp(2rem,6vw,5rem); }
+  .landing-hero__content { max-width:400px; }
   .landing-hero__float--2 { display:none; }
 }
 @media(min-width:1440px) {
-  .landing-hero__heading { font-size:7.5rem; }
+  .landing-hero__heading { font-size:6rem; }
+  .landing-hero__container { padding:0 clamp(4rem,10vw,12rem); }
 }
