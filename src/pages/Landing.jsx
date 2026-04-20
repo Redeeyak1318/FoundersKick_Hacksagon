@@ -226,28 +226,26 @@ const Landing = () => {
           </div>
         </div>
 
-        <div className="landing-hero__scroll-hint">
-          <span className="landing-hero__scroll-text">SCROLL TO EXPLORE</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 9l6 6 6-6"/></svg>
-        </div>
       </section>
 
       {/* ═══ 2. BUILDER ENERGY STRIP ═══ */}
       <section className="landing-builders" id="builders-section">
         <h2 className="landing-builders__title landing-reveal">Trending Builders</h2>
-        <div className="landing-builders__scroll">
-          {FOUNDERS.map((f, i) => (
-            <div key={i} className="landing-builder-card landing-reveal" style={{ transitionDelay: `${i * 0.1}s` }}>
-              <div className="landing-builder-card__img-wrap">
-                <img src={f.img} alt={f.name} className="landing-builder-card__img" loading="lazy" />
-                <div className="landing-builder-card__gradient" />
+        <div className="landing-builders__scroll-wrapper">
+          <div className="landing-builders__scroll">
+            {FOUNDERS.map((f, i) => (
+              <div key={i} className="landing-builder-card landing-reveal" style={{ transitionDelay: `${i * 0.1}s` }}>
+                <div className="landing-builder-card__img-wrap">
+                  <img src={f.img} alt={f.name} className="landing-builder-card__img" loading="lazy" />
+                  <div className="landing-builder-card__gradient" />
+                </div>
+                <div className="landing-builder-card__info">
+                  <h3 className="landing-builder-card__name">{f.name}</h3>
+                  <p className="landing-builder-card__tag">{f.tagline}</p>
+                </div>
               </div>
-              <div className="landing-builder-card__info">
-                <h3 className="landing-builder-card__name">{f.name}</h3>
-                <p className="landing-builder-card__tag">{f.tagline}</p>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
