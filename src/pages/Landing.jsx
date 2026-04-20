@@ -60,6 +60,19 @@ const STATS = [
   { number: '24/7', label: 'Community' },
 ];
 
+const HOW_STEPS = [
+  { num: '01', title: 'Create Your Profile', desc: 'Share your skills, experience, and what you\'re building. Our AI understands your unique founder DNA.' },
+  { num: '02', title: 'Get Matched', desc: 'Intelligent algorithms connect you with co-founders, mentors, and builders who complement your strengths.' },
+  { num: '03', title: 'Build Together', desc: 'Collaborate with tools, playbooks, and a community that accelerates your journey from idea to launch.' },
+];
+
+const WHY_POINTS = [
+  'AI-powered matching that actually understands founder chemistry',
+  'Curated community — no noise, only serious builders',
+  'Playbooks from founders who\'ve been there, done that',
+  'Real-time collaboration tools built for early-stage teams',
+];
+
 /* ═══════════════════════════════════════════════════════════════
    ANIMATED COUNTER COMPONENT
    ═══════════════════════════════════════════════════════════════ */
@@ -173,7 +186,7 @@ const Landing = () => {
         </div>
       </nav>
 
-      {/* ═══ 1. HERO — CINEMATIC FULLSCREEN ═══ */}
+      {/* ═══ 1. HERO — CINEMATIC FULLSCREEN (Phase 1) ═══ */}
       <section className="landing-hero" id="hero-section">
         <div className="landing-hero__bg">
           <img src="/landing/cinematic/hero.png" alt="Cinematic founder" loading="eager" />
@@ -182,7 +195,6 @@ const Landing = () => {
         <div className="landing-hero__overlay" />
         <div className="landing-hero__overlay-left" />
 
-        {/* Floating glassmorphism cards — positioned in right-side negative space */}
         <div className="landing-hero__float landing-hero__float--1">
           <span className="landing-hero__float-text">▲ 127% GROWTH</span>
         </div>
@@ -195,21 +207,14 @@ const Landing = () => {
 
         <div className="landing-hero__container">
           <div className="landing-hero__content">
-            {/* Eyebrow */}
             <span className="landing-hero__label">#1 PLATFORM FOR BUILDERS</span>
-
-            {/* Main heading — two-line split for premium compact feel */}
             <h1 className="landing-hero__heading">
               <span className="landing-hero__heading-line">FOUNDERS</span>
               <span className="landing-hero__heading-line">KICK</span>
             </h1>
-
-            {/* Subheading */}
             <p className="landing-hero__subtext">
               Build like a founder. Think like a brand.<br />Execute like a machine.
             </p>
-
-            {/* CTA buttons — properly grouped */}
             <div className="landing-hero__buttons">
               <button onClick={() => document.getElementById('builders-section')?.scrollIntoView({ behavior: 'smooth' })} className="landing-btn landing-btn--primary" id="hero-explore-btn" onMouseMove={handleBtnMouseMove}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -220,8 +225,6 @@ const Landing = () => {
                 JOIN COMMUNITY
               </button>
             </div>
-
-            {/* Meta stats row */}
             <div className="landing-hero__meta">
               <div className="landing-hero__meta-item">
                 <span className="landing-hero__meta-value">10K+</span>
@@ -242,7 +245,7 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* ═══ 2. BUILDER ENERGY STRIP ═══ */}
+      {/* ═══ 2. BUILDER ENERGY STRIP (Phase 1) ═══ */}
       <section className="landing-builders" id="builders-section">
         <h2 className="landing-builders__title landing-reveal">Trending Builders</h2>
         <div className="landing-builders__scroll-wrapper">
@@ -263,7 +266,7 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* ═══ 3. HOW FOUNDERS THINK ═══ */}
+      {/* ═══ 3. HOW FOUNDERS THINK (Phase 1→2) ═══ */}
       <section className="landing-thinking" id="thinking-section">
         <h2 className="landing-thinking__section-title landing-reveal">
           How Founders<br/>Think
@@ -281,7 +284,28 @@ const Landing = () => {
         ))}
       </section>
 
-      {/* ═══ 4. FEATURE EXPERIENCE — APPLE STYLE ═══ */}
+      {/* ═══ 4. WHAT IS FOUNDERSKICK — Editorial Statement (Phase 2) ═══ */}
+      <section className="landing-what" id="what-section">
+        <div className="landing-what__inner">
+          <div className="landing-what__image landing-reveal landing-reveal--left">
+            <img src="/landing/cinematic/what_is.png" alt="Founders collaborating" loading="lazy" />
+          </div>
+          <div className="landing-what__text landing-reveal landing-reveal--right">
+            <span className="landing-what__eyebrow">What is FoundersKick</span>
+            <h2 className="landing-what__heading">
+              The platform where builders<br />become founders.
+            </h2>
+            <p className="landing-what__body">
+              FoundersKick is not another networking app. It's a curated ecosystem where
+              technical builders, creative thinkers, and ambitious operators find each other —
+              and build something that matters.
+            </p>
+            <div className="landing-what__accent-line" />
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 5. FEATURE EXPERIENCE (Phase 2) ═══ */}
       <section className="landing-features" id="features-section">
         {FEATURES.map((f, i) => (
           <div key={i} className="landing-feature-section">
@@ -295,7 +319,7 @@ const Landing = () => {
         ))}
       </section>
 
-      {/* ═══ 5. VIDEO / MOTION SECTION ═══ */}
+      {/* ═══ 6. VIDEO / MOTION (Phase 2) ═══ */}
       <section className="landing-video" id="video-section">
         <div className="landing-video__bg">
           <img src="/landing/cinematic/video_bg.png" alt="Cinematic cityscape" loading="lazy" />
@@ -310,7 +334,58 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* ═══ 6. PLAYBOOK GRID — EDITORIAL ═══ */}
+      {/* ═══ 7. HOW IT WORKS — Structured (Phase 2→3) ═══ */}
+      <section className="landing-howitworks" id="howitworks-section">
+        <div className="landing-howitworks__inner">
+          <div className="landing-howitworks__header landing-reveal">
+            <span className="landing-howitworks__eyebrow">How It Works</span>
+            <h2 className="landing-howitworks__title">Three steps to your<br />next breakthrough.</h2>
+          </div>
+          <div className="landing-howitworks__steps">
+            {HOW_STEPS.map((s, i) => (
+              <div key={i} className="landing-howitworks__step landing-reveal" style={{ transitionDelay: `${i * 0.12}s` }}>
+                <span className="landing-howitworks__step-num">{s.num}</span>
+                <h3 className="landing-howitworks__step-title">{s.title}</h3>
+                <p className="landing-howitworks__step-desc">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="landing-howitworks__image landing-reveal">
+            <img src="/landing/cinematic/how_works.png" alt="Collaboration workspace" loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 8. WHY FOUNDERSKICK — Product Clarity (Phase 3) ═══ */}
+      <section className="landing-why" id="why-section">
+        <div className="landing-why__inner">
+          <div className="landing-why__text landing-reveal landing-reveal--left">
+            <span className="landing-why__eyebrow">Why FoundersKick</span>
+            <h2 className="landing-why__heading">
+              Built for builders who<br />refuse to settle.
+            </h2>
+            <p className="landing-why__body">
+              Every feature is designed to reduce friction between having an idea
+              and shipping a product. No fluff. No gatekeeping.
+            </p>
+            <ul className="landing-why__list">
+              {WHY_POINTS.map((point, i) => (
+                <li key={i} className="landing-why__list-item">
+                  <svg className="landing-why__list-icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="landing-why__image landing-reveal landing-reveal--right">
+            <img src="/landing/cinematic/why_fk.png" alt="Professional workspace" loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 9. PLAYBOOK GRID (Phase 2→3) ═══ */}
       <section className="landing-playbooks" id="playbooks-section">
         <h2 className="landing-playbooks__title landing-reveal">Startup Playbooks</h2>
         <div className="landing-playbooks__grid">
@@ -326,7 +401,7 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* ═══ 7. COMMUNITY PROOF ═══ */}
+      {/* ═══ 10. COMMUNITY PROOF — Stats (Phase 3) ═══ */}
       <section className="landing-community" id="community-section">
         <h2 className="landing-community__title landing-reveal">
           A Global Network<br/>of Builders
@@ -346,17 +421,37 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* ═══ 8. FINAL CTA ═══ */}
-      <section className="landing-cta" id="cta-section">
-        <div className="landing-cta__bg">
-          <img src="/landing/cinematic/cta_bg.png" alt="Inspirational silhouette" loading="lazy" />
+      {/* ═══ 11. COMMUNITY BUILDERS — Visual (Phase 3) ═══ */}
+      <section className="landing-builders-visual" id="builders-visual-section">
+        <div className="landing-builders-visual__inner">
+          <div className="landing-builders-visual__image landing-reveal landing-reveal--left">
+            <img src="/landing/cinematic/community.png" alt="Builder community event" loading="lazy" />
+          </div>
+          <div className="landing-builders-visual__text landing-reveal landing-reveal--right">
+            <h2 className="landing-builders-visual__heading">
+              Join thousands of builders<br />shaping the future.
+            </h2>
+            <p className="landing-builders-visual__body">
+              From solo hackers to funded teams, FoundersKick brings together
+              the most ambitious builders across 50+ cities worldwide.
+            </p>
+            <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--clean" id="builders-visual-join-btn" onMouseMove={handleBtnMouseMove}>
+              JOIN THE COMMUNITY
+            </button>
+          </div>
         </div>
-        <div className="landing-cta__blur" />
+      </section>
+
+      {/* ═══ 12. FINAL CTA — Cleanest Section (Phase 3) ═══ */}
+      <section className="landing-cta" id="cta-section">
         <div className="landing-cta__content landing-reveal">
-          <h2 className="landing-cta__heading">READY TO<br/>BUILD?</h2>
+          <h2 className="landing-cta__heading">Ready to Build<br />Something Real?</h2>
+          <p className="landing-cta__sub">
+            Stop waiting for the perfect moment. The best founders start before they're ready.
+          </p>
           <div className="landing-cta__buttons">
             <button onClick={() => setIsAuthModalOpen(true)} className="landing-btn landing-btn--accent" id="cta-join-btn" onMouseMove={handleBtnMouseMove}>
-              JOIN NOW
+              GET STARTED
             </button>
             <button onClick={() => handleProtectedNav('/dashboard/explore')} className="landing-btn landing-btn--outline" id="cta-explore-btn" onMouseMove={handleBtnMouseMove}>
               EXPLORE
