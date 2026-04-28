@@ -1,49 +1,57 @@
 import React from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { Briefcase, Users, Rocket } from 'lucide-react';
 import RecommendedProfiles from '../components/RecommendedProfiles';
+
+const QUICK_STATS = [
+  { label: 'Projects', value: '—', icon: Briefcase },
+  { label: 'Connections', value: '—', icon: Users },
+  { label: 'Launches', value: '—', icon: Rocket },
+];
 
 const DashboardHome = () => {
   const { profile } = useOutletContext();
 
   return (
-    <div className="max-w-3xl mx-auto px-6 pt-12 pb-20 animate-fade-in">
-      <div className="flex flex-col items-center justify-center text-center">
+    <div className="max-w-3xl mx-auto px-6 pt-10 pb-20">
 
-        <div className="w-16 h-16 border border-red-600/30 rounded-2xl flex items-center justify-center mb-8 glow-red">
-          <div className="w-6 h-6 bg-red-600/60 rounded-lg" />
-        </div>
-
-        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-3">
-          Dashboard
+      {/* Greeting */}
+      <div className="mb-10">
+        <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+          Welcome back
         </p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
-          WELCOME{profile?.name ? `, ${profile.name.split(' ')[0].toUpperCase()}` : ''}
+        <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+          {profile?.name ? profile.name.split(' ')[0] : 'Dashboard'}
         </h1>
-        <p className="font-mono text-sm mt-4 max-w-md leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          Your startup command center. <br />
-          Build, connect, and launch — all from one place.
+        <p className="text-sm mt-2 max-w-md leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          Your startup command center — build, connect, and launch from one place.
         </p>
+      </div>
 
-        <div className="h-px w-48 bg-gradient-to-r from-transparent via-red-600/30 to-transparent mt-10" />
-
-
-        <div className="grid grid-cols-3 gap-8 mt-12">
-          {[
-            { label: 'Projects', value: '—' },
-            { label: 'Connections', value: '—' },
-            { label: 'Launches', value: '—' },
-          ].map((stat) => (
-            <div key={stat.label} className="flex flex-col items-center gap-1">
-              <span className="font-bebas text-3xl" style={{ color: 'var(--text-ghost)' }}>{stat.value}</span>
-              <span className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: 'var(--text-muted)' }}>
+      {/* Quick stats */}
+      <div className="grid grid-cols-3 gap-4 mb-10">
+        {QUICK_STATS.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="flex flex-col items-center gap-3 py-6 px-4 rounded-xl"
+              style={{
+                backgroundColor: 'var(--card-bg)',
+                border: '1px solid var(--border-primary)',
+              }}
+            >
+              <Icon size={20} strokeWidth={1.75} style={{ color: 'var(--text-secondary)' }} />
+              <span className="text-xl font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>{stat.value}</span>
+              <span className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: 'var(--text-secondary)' }}>
                 {stat.label}
               </span>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-
+      {/* Recommended profiles */}
       <RecommendedProfiles limit={5} />
     </div>
   );

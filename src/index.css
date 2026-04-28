@@ -10,123 +10,141 @@
   /* ── DARK THEME (default) ─────────────────────────────────────────── */
   :root,
   :root[data-theme="dark"] {
-    --accent-red: #ff2d2d;
-    --accent-red-rgb: 255, 45, 45;
+    --accent: #3B82F6;
+    --accent-rgb: 59, 130, 246;
+    --accent-hover: #60A5FA;
+    --accent-muted: #2563EB;
+    /* Legacy alias — keeps existing Tailwind red classes working in landing */
+    --accent-red: #3B82F6;
+    --accent-red-rgb: 59, 130, 246;
 
-    /* Backgrounds */
-    --bg-primary: #0b0b0b;
-    --bg-secondary: #111111;
-    --bg-tertiary: #161616;
-    --bg-elevated: #1a1a1a;
-    --bg-surface: rgba(255, 255, 255, 0.04);
-    --bg-surface-hover: rgba(255, 255, 255, 0.06);
-    --bg-surface-active: rgba(255, 255, 255, 0.08);
-    --bg-overlay: rgba(0, 0, 0, 0.80);
-    --bg-dropdown: rgba(18, 18, 18, 0.97);
-    --bg-input: rgba(255, 255, 255, 0.06);
-    --bg-nav: rgba(8, 8, 8, 0.75);
-    --card-bg: #111111;
+    /* Backgrounds — true dark with solid card separation */
+    --bg-primary: #0B0F14;
+    --bg-secondary: #111827;
+    --bg-tertiary: #1A2233;
+    --bg-elevated: #1E293B;
+    --bg-surface: #111827;
+    --bg-surface-hover: #1A2233;
+    --bg-surface-active: #1E293B;
+    --bg-overlay: rgba(0, 0, 0, 0.75);
+    --bg-dropdown: #111827;
+    --bg-input: #1A2233;
+    --bg-nav: rgba(11, 15, 20, 0.92);
+    --card-bg: #111827;
 
-    --text-primary: #ffffff;
-    --text-secondary: #b3b3b3;
-    --text-tertiary: #a3a3a3;
-    --text-muted: #8a8a8a;
-    --text-faint: #737373;
-    --text-ghost: #5c5c5c;
-    --text-placeholder: #6b6b6b;
+    /* Text — high contrast, WCAG-friendly */
+    --text-primary: #E6EAF0;
+    --text-secondary: #AAB2BF;
+    --text-tertiary: #8E99A8;
+    --text-muted: #6B7280;
+    --text-faint: #4B5563;
+    --text-ghost: #374151;
+    --text-placeholder: #4B5563;
 
-    /* Borders — visible but subtle */
-    --border-primary: rgba(255, 255, 255, 0.14);
-    --border-secondary: rgba(255, 255, 255, 0.08);
-    --border-hover: rgba(255, 255, 255, 0.25);
-    --border-active: rgba(255, 255, 255, 0.20);
+    /* Borders — solid, visible */
+    --border-primary: #1F2937;
+    --border-secondary: #1A2233;
+    --border-hover: #374151;
+    --border-active: rgba(59, 130, 246, 0.4);
 
-    /* Shadows */
-    --shadow-elevated: 0 16px 48px rgba(0, 0, 0, 0.6);
-    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+    /* Shadows — subtle */
+    --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.5);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
 
     /* Dot pattern */
-    --dot-color: rgba(255, 255, 255, 0.05);
+    --dot-color: rgba(255, 255, 255, 0.03);
 
     /* Scrollbar */
     --scrollbar-bg: transparent;
-    --scrollbar-thumb: var(--accent-red);
+    --scrollbar-thumb: var(--accent);
   }
 
   /* ── LIGHT THEME ──────────────────────────────────────────────────── */
   :root[data-theme="light"] {
-    --accent-red: #c62828;
-    --accent-red-rgb: 198, 40, 40;
-    --accent-hover: #8e0000;
+    --accent: #2563EB;
+    --accent-rgb: 37, 99, 235;
+    --accent-hover: #1D4ED8;
+    --accent-muted: #3B82F6;
+    --accent-red: #2563EB;
+    --accent-red-rgb: 37, 99, 235;
 
-    /* Backgrounds — stronger card separation */
-    --bg-primary: #f4f4f6;
-    --bg-secondary: #ffffff;
-    --bg-tertiary: #eaeaed;
-    --bg-elevated: #ffffff;
-    --bg-surface: rgba(255, 255, 255, 0.85);
-    --bg-surface-hover: rgba(255, 255, 255, 1);
-    --bg-surface-active: rgba(0, 0, 0, 0.05);
-    --bg-overlay: rgba(0, 0, 0, 0.50);
-    --bg-dropdown: rgba(255, 255, 255, 0.99);
-    --bg-input: rgba(0, 0, 0, 0.05);
-    --bg-nav: rgba(255, 255, 255, 0.88);
-    --card-bg: #f5f5f5;
+    /* Backgrounds — clean white with card separation */
+    --bg-primary: #FAFAFA;
+    --bg-secondary: #FFFFFF;
+    --bg-tertiary: #F3F4F6;
+    --bg-elevated: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-surface-hover: #F9FAFB;
+    --bg-surface-active: #F3F4F6;
+    --bg-overlay: rgba(0, 0, 0, 0.45);
+    --bg-dropdown: #FFFFFF;
+    --bg-input: #F3F4F6;
+    --bg-nav: rgba(250, 250, 250, 0.95);
+    --card-bg: #FFFFFF;
 
-    /* Text — Maximum contrast for demo-ready readability */
-    --text-primary: #000000;
-    --text-secondary: #1a1a1a;
-    --text-tertiary: #222222;
-    --text-muted: #333333;
-    --text-faint: #444444;
-    --text-ghost: #555555;
-    --text-placeholder: #666666;
+    /* Text — strong dark, readable */
+    --text-primary: #111827;
+    --text-secondary: #374151;
+    --text-tertiary: #4B5563;
+    --text-muted: #6B7280;
+    --text-faint: #9CA3AF;
+    --text-ghost: #D1D5DB;
+    --text-placeholder: #9CA3AF;
 
-    /* Borders — visible card edges */
-    --border-primary: rgba(0, 0, 0, 0.18);
-    --border-secondary: rgba(0, 0, 0, 0.12);
-    --border-hover: rgba(0, 0, 0, 0.30);
-    --border-active: rgba(0, 0, 0, 0.25);
+    /* Borders — visible, solid */
+    --border-primary: #E5E7EB;
+    --border-secondary: #F3F4F6;
+    --border-hover: #D1D5DB;
+    --border-active: rgba(37, 99, 235, 0.35);
 
-    /* Shadows — visible card shadows */
-    --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.16);
-    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.12);
+    /* Shadows — clean */
+    --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.08);
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
 
     /* Dot pattern */
-    --dot-color: rgba(0, 0, 0, 0.05);
+    --dot-color: rgba(0, 0, 0, 0.03);
 
     /* Scrollbar */
     --scrollbar-bg: transparent;
-    --scrollbar-thumb: var(--accent-red);
+    --scrollbar-thumb: var(--accent);
   }
 
-  /* ── Light-theme Tailwind red overrides ──────────────────────────── */
-  /* Make Tailwind red classes more readable on light backgrounds */
-  :root[data-theme="light"] .text-red-300 { color: #c62828 !important; }
-  :root[data-theme="light"] .text-red-400 { color: #b71c1c !important; }
-  :root[data-theme="light"] .text-red-500 { color: #9b0000 !important; }
-  :root[data-theme="light"] .text-red-600 { color: #c62828 !important; }
-  :root[data-theme="light"] .border-red-400 { border-color: #b71c1c !important; }
-  :root[data-theme="light"] .border-red-500 { border-color: #9b0000 !important; }
-  :root[data-theme="light"] .hover\:text-red-300:hover { color: #c62828 !important; }
-  :root[data-theme="light"] .hover\:text-red-400:hover { color: #b71c1c !important; }
-  :root[data-theme="light"] .hover\:text-red-500:hover { color: #9b0000 !important; }
-  :root[data-theme="light"] .hover\:border-red-400:hover { border-color: #b71c1c !important; }
-  :root[data-theme="light"] .hover\:border-red-500:hover { border-color: #9b0000 !important; }
-  :root[data-theme="light"] .group-hover\:text-red-500:hover { color: #9b0000 !important; }
-  :root[data-theme="light"] .group:hover .group-hover\:text-red-300 { color: #c62828 !important; }
-  :root[data-theme="light"] .group:hover .group-hover\:text-red-400 { color: #b71c1c !important; }
+  /* ── Light-theme Tailwind accent overrides ─────────────────────── */
+  :root[data-theme="light"] .text-red-300 { color: #2563EB !important; }
+  :root[data-theme="light"] .text-red-400 { color: #1D4ED8 !important; }
+  :root[data-theme="light"] .text-red-500 { color: #1E40AF !important; }
+  :root[data-theme="light"] .text-red-600 { color: #1E3A8A !important; }
+  :root[data-theme="light"] .border-red-400 { border-color: #1D4ED8 !important; }
+  :root[data-theme="light"] .border-red-500 { border-color: #1E40AF !important; }
+  :root[data-theme="light"] .hover\:text-red-300:hover { color: #2563EB !important; }
+  :root[data-theme="light"] .hover\:text-red-400:hover { color: #1D4ED8 !important; }
+  :root[data-theme="light"] .hover\:text-red-500:hover { color: #1E40AF !important; }
+  :root[data-theme="light"] .hover\:border-red-400:hover { border-color: #1D4ED8 !important; }
+  :root[data-theme="light"] .hover\:border-red-500:hover { border-color: #1E40AF !important; }
+  :root[data-theme="light"] .group-hover\:text-red-500:hover { color: #1E40AF !important; }
+  :root[data-theme="light"] .group:hover .group-hover\:text-red-300 { color: #2563EB !important; }
+  :root[data-theme="light"] .group:hover .group-hover\:text-red-400 { color: #1D4ED8 !important; }
 
-  /* ── Light-theme Tailwind opacity text overrides ────────────────── */
-  /* Prevent Tailwind opacity-based text from being unreadable on light */
-  :root[data-theme="light"] .text-red-400\/80 { color: #b71c1c !important; }
-  :root[data-theme="light"] .text-red-400\/70 { color: #b71c1c !important; }
-  :root[data-theme="light"] .text-red-400\/60 { color: #c62828 !important; }
-  :root[data-theme="light"] .text-red-400\/50 { color: #c62828 !important; }
-  :root[data-theme="light"] .text-red-400\/40 { color: #c62828 !important; }
-  :root[data-theme="light"] .text-red-500\/70 { color: #9b0000 !important; }
-  :root[data-theme="light"] .text-red-500\/60 { color: #9b0000 !important; }
-  :root[data-theme="light"] .text-red-500\/50 { color: #9b0000 !important; }
+  /* ── Light-theme Tailwind opacity overrides ─────────────────────── */
+  :root[data-theme="light"] .text-red-400\/80 { color: #1D4ED8 !important; }
+  :root[data-theme="light"] .text-red-400\/70 { color: #1D4ED8 !important; }
+  :root[data-theme="light"] .text-red-400\/60 { color: #2563EB !important; }
+  :root[data-theme="light"] .text-red-400\/50 { color: #2563EB !important; }
+  :root[data-theme="light"] .text-red-400\/40 { color: #2563EB !important; }
+  :root[data-theme="light"] .text-red-500\/70 { color: #1E40AF !important; }
+  :root[data-theme="light"] .text-red-500\/60 { color: #1E40AF !important; }
+  :root[data-theme="light"] .text-red-500\/50 { color: #1E40AF !important; }
+
+  /* ── Dark-theme: map red utility classes to blue accent ─────────── */
+  :root[data-theme="dark"] .text-red-300 { color: #60A5FA !important; }
+  :root[data-theme="dark"] .text-red-400 { color: #3B82F6 !important; }
+  :root[data-theme="dark"] .text-red-500 { color: #2563EB !important; }
+  :root[data-theme="dark"] .text-red-400\/80 { color: #3B82F6 !important; }
+  :root[data-theme="dark"] .text-red-400\/70 { color: #3B82F6 !important; }
+  :root[data-theme="dark"] .text-red-400\/40 { color: #60A5FA !important; }
+  :root[data-theme="dark"] .text-red-500\/70 { color: #2563EB !important; }
+  :root[data-theme="dark"] .text-red-500\/60 { color: #3B82F6 !important; }
+  :root[data-theme="dark"] .text-red-500\/50 { color: #3B82F6 !important; }
 
   /* ── Landing page dark-mode scoping ─────────────────────────────── */
   /* Landing page always stays dark — override theme variables locally */
@@ -244,11 +262,11 @@
   }
 
   .glow-red {
-    box-shadow: 0 0 20px rgba(var(--accent-red-rgb), 0.3);
+    box-shadow: none;
   }
 
   .radial-ui {
-    background: radial-gradient(circle, rgba(var(--accent-red-rgb), 0.05) 0%, transparent 70%);
+    background: none;
   }
 
   .dot-pattern {
@@ -330,11 +348,11 @@
 }
 
 .theme-moon {
-  color: #6366f1;
+  color: #6B7280;
 }
 
 :root[data-theme="light"] .theme-moon {
-  color: #818cf8;
+  color: #9CA3AF;
 }
 
 .theme-toggle-thumb {
@@ -348,14 +366,12 @@
 
 .theme-toggle-thumb.dark {
   left: calc(100% - 24px);
-  background: #6366f1;
-  box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+  background: #6B7280;
 }
 
 .theme-toggle-thumb.light {
   left: 3px;
-  background: #f59e0b;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  background: #E8A830;
 }
 
 /* ── Themed utility classes ────────────────────────────────────────── */

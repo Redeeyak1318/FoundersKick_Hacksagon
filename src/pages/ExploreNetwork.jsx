@@ -68,27 +68,23 @@ const ExploreNetwork = () => {
 
       {/* Header */}
       <div className="mb-10">
-        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
-          Discover People
-        </p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
-          EXPLORE NETWORK
+        <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>Discover People</p>
+        <h1 className="text-2xl tracking-tight" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+          Explore Network
         </h1>
-        <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
+        <div className="h-px mt-4" style={{ backgroundColor: 'var(--border-primary)' }} />
       </div>
 
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center min-h-[30vh]">
-          <div className="w-8 h-8 border border-red-600/40 flex items-center justify-center animate-pulse">
-            <div className="w-4 h-4 bg-red-600/60" />
-          </div>
+          <div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: 'var(--border-secondary)', borderTopColor: 'var(--accent)' }} />
         </div>
       )}
 
       {!loading && (
         <>
-          <p className="font-mono text-[10px] mb-6 tracking-wider" style={{ color: 'var(--text-faint)' }}>
+          <p className="font-mono text-[10px] mb-6 tracking-wider font-medium" style={{ color: 'var(--text-secondary)' }}>
             {profiles.length} {profiles.length === 1 ? 'person' : 'people'} in the ecosystem
           </p>
 
@@ -98,7 +94,7 @@ const ExploreNetwork = () => {
           {/* Divider */}
           <div className="flex items-center gap-4 mt-10 mb-6">
             <div className="h-px flex-1" style={{ background: 'linear-gradient(to right, transparent, var(--border-secondary), transparent)' }} />
-            <span className="font-mono text-[8px] tracking-[0.4em] uppercase" style={{ color: 'var(--text-ghost)' }}>
+            <span className="font-mono text-[8px] tracking-[0.4em] uppercase font-semibold" style={{ color: 'var(--text-secondary)' }}>
               All People
             </span>
             <div className="h-px flex-1" style={{ background: 'linear-gradient(to right, transparent, var(--border-secondary), transparent)' }} />
@@ -107,11 +103,8 @@ const ExploreNetwork = () => {
           {/* Profile Grid */}
           {profiles.length === 0 ? (
             <div className="flex flex-col items-center justify-center min-h-[30vh] text-center">
-              <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" style={{ border: '1px solid var(--border-primary)' }}>
-                <span className="text-2xl opacity-30">🌐</span>
-              </div>
-              <p className="font-mono text-sm mb-2" style={{ color: 'var(--text-muted)' }}>No one else is here yet 🌱</p>
-              <p className="font-mono text-[10px] max-w-xs" style={{ color: 'var(--text-ghost)' }}>
+              <p className="text-sm font-medium mb-2" style={{ color: 'var(--text-primary)' }}>No one else is here yet</p>
+              <p className="text-xs max-w-xs" style={{ color: 'var(--text-secondary)' }}>
                 Invite fellow founders and builders to grow the ecosystem.
               </p>
             </div>
@@ -125,9 +118,9 @@ const ExploreNetwork = () => {
                   <div
                     key={p.id}
                     onClick={() => navigate(`/dashboard/profile/${p.id}`)}
-                    className="rounded-2xl backdrop-blur-sm p-6 transition-all duration-300 group cursor-pointer hover:scale-[1.01]"
+                    className="rounded-2xl p-6 transition-all duration-300 group cursor-pointer"
                     style={{
-                      backgroundColor: 'var(--bg-surface)',
+                      backgroundColor: 'var(--card-bg)',
                       border: '1px solid var(--border-primary)',
                     }}
                     onMouseEnter={(e) => {
@@ -137,17 +130,17 @@ const ExploreNetwork = () => {
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.borderColor = 'var(--border-primary)';
-                      e.currentTarget.style.backgroundColor = 'var(--bg-surface)';
+                      e.currentTarget.style.backgroundColor = 'var(--card-bg)';
                       e.currentTarget.style.boxShadow = 'none';
                     }}
                   >
                     {/* Name + Connect */}
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-bebas text-xl tracking-wide group-hover:text-red-400 transition-colors truncate" style={{ color: 'var(--text-primary)' }}>
+                        <h3 className="text-base font-semibold tracking-wide truncate" style={{ color: 'var(--text-primary)' }}>
                           {p.name || 'Unnamed'}
                         </h3>
-                        <p className="font-mono text-[10px] mt-0.5" style={{ color: 'var(--text-faint)' }}>
+                        <p className="font-mono text-[10px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                           @{p.username || 'user'}
                         </p>
                       </div>
@@ -164,7 +157,8 @@ const ExploreNetwork = () => {
                         ) : (
                           <button
                             onClick={(e) => handleConnect(e, p)}
-                            className="shrink-0 ml-3 font-mono text-[9px] px-4 py-1.5 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_12px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                            className="shrink-0 ml-3 text-xs px-4 py-1.5 border rounded-full transition-all duration-200 cursor-pointer"
+                            style={{ borderColor: 'var(--border-primary)', color: 'var(--text-muted)' }}
                           >
                             Connect
                           </button>
@@ -173,7 +167,7 @@ const ExploreNetwork = () => {
                     </div>
 
                     {/* Role */}
-                    <p className="font-mono text-[11px] mb-3" style={{ color: 'var(--text-muted)' }}>
+                    <p className="font-mono text-[11px] mb-3" style={{ color: 'var(--text-secondary)' }}>
                       {p.role || 'Builder'}
                     </p>
 
@@ -187,7 +181,7 @@ const ExploreNetwork = () => {
                             style={{
                               backgroundColor: 'var(--bg-surface)',
                               border: '1px solid var(--border-primary)',
-                              color: 'var(--text-muted)',
+                              color: 'var(--text-secondary)',
                             }}
                           >
                             {skill}

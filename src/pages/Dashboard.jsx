@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
+import { Home, Search as SearchIcon, Package, Globe, Users, MessageSquare, Rocket, LogOut, Menu } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import ThemeToggle from '../components/ThemeToggle';
 import AIModeToggle from '../components/AIModeToggle';
 import { useAuth } from '../backend/auth/AuthContext';
 
 const SIDEBAR_LINKS = [
-  { label: 'Dashboard', path: '/dashboard', icon: '🏠', exact: true },
-  { label: 'Explore Startups', path: '/dashboard/explore', icon: '🔍' },
-  { label: 'My Startups', path: '/dashboard/my-startups', icon: '📦' },
-  { label: 'Explore Network', path: '/dashboard/explore-network', icon: '🌐' },
-  { label: 'My Network', path: '/dashboard/my-network', icon: '🤝' },
-  { label: 'Messages', path: '/dashboard/messages', icon: '💬' },
+  { label: 'Dashboard', path: '/dashboard', icon: Home, exact: true },
+  { label: 'Explore Startups', path: '/dashboard/explore', icon: SearchIcon },
+  { label: 'My Startups', path: '/dashboard/my-startups', icon: Package },
+  { label: 'Explore Network', path: '/dashboard/explore-network', icon: Globe },
+  { label: 'My Network', path: '/dashboard/my-network', icon: Users },
+  { label: 'Messages', path: '/dashboard/messages', icon: MessageSquare },
 ];
 
 const Dashboard = () => {
@@ -27,19 +28,14 @@ const Dashboard = () => {
     }
   }, [profile]);
 
-
-
   if (!profile) return null;
 
   return (
-    <div className="min-h-screen relative overflow-hidden" style={{ backgroundColor: 'var(--bg-primary)' }}>
+    <div className="min-h-screen relative" style={{ backgroundColor: 'var(--bg-primary)' }}>
 
-      <div className="fixed inset-0 dot-pattern opacity-20 pointer-events-none z-0" />
-      <div className="scanline" />
-
-
+      {/* ── Top nav ─── */}
       <nav
-        className="fixed top-0 w-full z-50 px-6 py-4 md:px-12 flex justify-between items-center backdrop-blur-md"
+        className="fixed top-0 w-full z-50 px-6 py-3 md:px-10 flex justify-between items-center backdrop-blur-md"
         style={{
           backgroundColor: 'var(--bg-nav)',
           borderBottom: '1px solid var(--border-secondary)',
@@ -47,49 +43,58 @@ const Dashboard = () => {
       >
         <div className="flex items-center gap-4">
           <button
-            className="md:hidden font-mono hover:opacity-80 transition-colors mr-2 cursor-pointer"
+            className="md:hidden transition-colors mr-2 cursor-pointer"
             style={{ color: 'var(--text-muted)' }}
             onClick={() => setSidebarOpen(!sidebarOpen)}
           >
-            ☰
+            <Menu size={18} strokeWidth={1.5} />
           </button>
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/dashboard')}>
             <img
               src="/logo.svg"
               alt="FoundersKick Logo"
-              className="w-9 h-9 object-contain flex-shrink-0"
+              className="w-8 h-8 object-contain flex-shrink-0"
             />
-            <span className="font-bebas text-2xl tracking-widest" style={{ color: 'var(--text-primary)' }}>FOUNDERSKICK</span>
+            <span className="text-sm font-semibold tracking-wide" style={{ color: 'var(--text-primary)' }}>FoundersKick</span>
           </div>
         </div>
+
         <div className="flex items-center gap-3">
-          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-          <span className="font-mono text-[9px] tracking-tighter uppercase hidden sm:inline" style={{ color: 'var(--text-ghost)' }}>Dashboard</span>
-
-          {aiMode && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-600/30 bg-red-600/[0.07] font-mono text-[9px] tracking-wider uppercase text-red-400/80 animate-pulse shadow-[0_0_16px_rgba(255,45,45,0.1)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-              AI Mode Active
-            </span>
-          )}
-
           <SearchBar />
-
           <ThemeToggle />
 
           <button
             onClick={() => navigate('/dashboard/launch')}
-            className="font-mono text-[10px] px-4 py-2 border border-red-600/30 text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest rounded-full"
+            className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-lg border transition-all"
+            style={{
+              borderColor: 'var(--border-primary)',
+              color: 'var(--text-secondary)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-hover)';
+              e.currentTarget.style.color = 'var(--text-primary)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-primary)';
+              e.currentTarget.style.color = 'var(--text-secondary)';
+            }}
           >
-            🚀 Launch
+            <Rocket size={14} strokeWidth={1.75} />
+            <span>Launch</span>
           </button>
 
           <button
             onClick={() => navigate('/dashboard/profile')}
-            className="w-9 h-9 rounded-full border-2 border-red-600/50 bg-red-600/10 flex items-center justify-center ml-2 hover:border-red-500 hover:shadow-[0_0_16px_rgba(255,45,45,0.3)] transition-all duration-300 cursor-pointer group"
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-primary)',
+            }}
             title="View Profile"
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--border-hover)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-primary)'; }}
           >
-            <span className="font-bebas text-sm text-red-400 group-hover:text-red-300 transition-colors">
+            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
               {profile.name ? profile.name.charAt(0).toUpperCase() : 'U'}
             </span>
           </button>
@@ -99,26 +104,26 @@ const Dashboard = () => {
               await signOut();
               navigate('/', { replace: true });
             }}
-            className="font-mono text-[10px] px-4 py-2 border transition-all uppercase tracking-widest"
+            className="text-xs px-3 py-2 rounded-lg border transition-all"
             style={{
               borderColor: 'var(--border-primary)',
-              color: 'var(--text-muted)',
+              color: 'var(--text-secondary)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(var(--accent-red-rgb), 0.6)';
-              e.currentTarget.style.color = 'var(--accent-red)';
+              e.currentTarget.style.borderColor = 'var(--border-hover)';
+              e.currentTarget.style.color = 'var(--text-primary)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = 'var(--border-primary)';
-              e.currentTarget.style.color = 'var(--text-muted)';
+              e.currentTarget.style.color = 'var(--text-secondary)';
             }}
           >
-            Logout
+            <LogOut size={14} strokeWidth={1.75} />
           </button>
         </div>
       </nav>
 
-
+      {/* ── Mobile overlay ─── */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-30 md:hidden"
@@ -127,12 +132,12 @@ const Dashboard = () => {
         />
       )}
 
+      {/* ── Sidebar ─── */}
       {!aiMode && (
         <aside
           className={`
-            fixed top-[73px] left-0 bottom-0 w-56 z-40
-            backdrop-blur-lg
-            flex flex-col py-8 px-4 gap-2
+            fixed top-[57px] left-0 bottom-0 w-52 z-40
+            flex flex-col py-6 px-3 gap-1
             transition-transform duration-300
             md:translate-x-0
             ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -142,45 +147,49 @@ const Dashboard = () => {
             borderRight: '1px solid var(--border-secondary)',
           }}
         >
-          <p className="font-mono text-[8px] tracking-[0.4em] uppercase mb-4 px-3" style={{ color: 'var(--text-ghost)' }}>
+          <p className="text-[10px] tracking-widest uppercase mb-3 px-3 font-semibold" style={{ color: 'var(--text-secondary)' }}>
             Navigation
           </p>
 
           {SIDEBAR_LINKS.map((link) => {
-            const isActive = link.exact
-              ? location.pathname === link.path
-              : location.pathname === link.path;
+            const isActive = location.pathname === link.path;
+            const Icon = link.icon;
             return (
               <button
                 key={link.path}
                 onClick={() => { navigate(link.path); setSidebarOpen(false); }}
                 className={`
-                  flex items-center gap-3 px-3 py-2.5 rounded-xl font-mono text-[11px] tracking-wider uppercase
-                  transition-all duration-200 cursor-pointer text-left w-full
+                  flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] tracking-wide
+                  transition-all duration-150 cursor-pointer text-left w-full
                   ${isActive
-                    ? 'bg-red-600/10 border border-red-600/30 text-red-400 shadow-[0_0_16px_rgba(255,45,45,0.08)]'
-                    : 'border border-transparent hover:bg-[var(--bg-surface-hover)]'
+                    ? ''
+                    : 'hover:bg-[var(--bg-surface-hover)]'
                   }
                 `}
-                style={!isActive ? { color: 'var(--text-muted)' } : undefined}
-                onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-tertiary)'; }}
-                onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-muted)'; }}
+                style={{
+                  backgroundColor: isActive ? 'var(--bg-surface)' : undefined,
+                  color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  borderLeft: isActive ? '2px solid var(--accent)' : '2px solid transparent',
+                  fontWeight: isActive ? 600 : 400,
+                }}
+                onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-primary)'; }}
+                onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = 'var(--text-secondary)'; }}
               >
-                <span className="text-sm">{link.icon}</span>
+                <Icon size={16} strokeWidth={1.75} />
                 <span>{link.label}</span>
               </button>
             );
           })}
 
           <div className="mt-auto">
-            <div className="h-px mb-4" style={{ backgroundColor: 'var(--border-secondary)' }} />
+            <div className="h-px mb-3" style={{ backgroundColor: 'var(--border-secondary)' }} />
             <AIModeToggle />
           </div>
         </aside>
       )}
 
-
-      <div className={`relative z-10 pt-20 ${aiMode ? '' : 'md:pl-56'}`}>
+      {/* ── Main content ─── */}
+      <div className={`relative z-10 pt-[57px] ${aiMode ? '' : 'md:pl-52'}`}>
         <Outlet context={{ profile }} />
       </div>
     </div>

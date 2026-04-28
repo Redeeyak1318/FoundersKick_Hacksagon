@@ -24,43 +24,38 @@ const ExploreStartups = () => {
   return (
     <div className="max-w-4xl mx-auto px-6 pt-8 pb-20 animate-fade-in">
 
-      {/* Header */}
       <div className="mb-10">
-        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">Discover</p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
-          EXPLORE STARTUPS
+        <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>Discover</p>
+        <h1 className="text-2xl tracking-tight" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+          Explore Startups
         </h1>
-        <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
+        <div className="h-px mt-4" style={{ backgroundColor: 'var(--border-primary)' }} />
       </div>
 
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center min-h-[30vh]">
-          <div className="w-8 h-8 border border-red-600/40 flex items-center justify-center animate-pulse">
-            <div className="w-4 h-4 bg-red-600/60" />
-          </div>
+          <div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: 'var(--border-secondary)', borderTopColor: 'var(--accent)' }} />
         </div>
       )}
 
       {!loading && startups.length === 0 ? (
         <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" style={{ border: '1px solid var(--border-primary)' }}>
-            <span className="text-2xl opacity-30">🚀</span>
-          </div>
-          <p className="font-mono text-sm mb-2" style={{ color: 'var(--text-muted)' }}>No startups yet. Be the first to launch 🚀</p>
-          <p className="font-mono text-[10px] max-w-xs mb-8" style={{ color: 'var(--text-ghost)' }}>
+          <p className="text-sm font-medium mb-2" style={{ color: 'var(--text-primary)' }}>No startups yet. Be the first to launch.</p>
+          <p className="text-xs max-w-xs mb-6" style={{ color: 'var(--text-secondary)' }}>
             Your next big idea could be the one everyone's been waiting for.
           </p>
           <button
             onClick={() => navigate('/dashboard/launch')}
-            className="font-mono text-[10px] px-8 py-3 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.97]"
+            className="text-sm font-medium px-6 py-2.5 rounded-lg border transition-all"
+            style={{ borderColor: 'var(--border-primary)', color: 'var(--text-secondary)' }}
           >
-            🚀 Launch Your Startup
+            Launch Your Startup
           </button>
         </div>
       ) : !loading && (
         <>
-          <p className="font-mono text-[10px] mb-6 tracking-wider" style={{ color: 'var(--text-faint)' }}>
+          <p className="font-mono text-[10px] mb-6 tracking-wider font-medium" style={{ color: 'var(--text-secondary)' }}>
             {startups.length} startup{startups.length !== 1 ? 's' : ''} in the ecosystem
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

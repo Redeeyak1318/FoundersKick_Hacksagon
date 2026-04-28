@@ -19,9 +19,9 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl backdrop-blur-sm p-6 md:p-8 transition-all duration-300 group ${onClick ? 'cursor-pointer' : ''}`}
+      className={`rounded-2xl p-6 md:p-8 transition-all duration-300 group ${onClick ? 'cursor-pointer' : ''}`}
       style={{
-        backgroundColor: 'var(--bg-surface)',
+        backgroundColor: 'var(--card-bg)',
         border: '1px solid var(--border-primary)',
       }}
       onMouseEnter={(e) => {
@@ -30,7 +30,7 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = 'var(--border-primary)';
-        e.currentTarget.style.backgroundColor = 'var(--bg-surface)';
+        e.currentTarget.style.backgroundColor = 'var(--card-bg)';
       }}
     >
 
@@ -39,11 +39,11 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
         <div className="flex-1 min-w-0">
           <h3
             className="font-bebas text-2xl tracking-wide group-hover:text-red-400 transition-colors truncate"
-            style={{ color: 'var(--text-primary)' }}
+            style={{ color: 'var(--text-primary)', fontWeight: 600 }}
           >
             {startup.name}
           </h3>
-          <p className="font-mono text-xs mt-1 truncate" style={{ color: 'var(--text-muted)' }}>
+          <p className="font-mono text-xs mt-1 truncate" style={{ color: 'var(--text-secondary)' }}>
             {startup.tagline}
           </p>
         </div>
@@ -57,7 +57,7 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
 
 
       {startup.description && (
-        <p className="font-mono text-xs leading-relaxed line-clamp-2 mb-4" style={{ color: 'var(--text-muted)' }}>
+        <p className="font-mono text-xs leading-relaxed line-clamp-2 mb-4" style={{ color: 'var(--text-secondary)' }}>
           {startup.description}
         </p>
       )}
@@ -66,18 +66,18 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
       {showSolution && (
         <div className="mt-3">
           {isPublicSolution && startup.solution ? (
-            <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-secondary)' }}>
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-green-500/60 mb-2">
+            <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-primary)' }}>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase mb-2" style={{ color: 'var(--accent)' }}>
                 🌐 Solution
               </p>
-              <p className="font-mono text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--text-muted)' }}>
+              <p className="font-mono text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--text-secondary)' }}>
                 {startup.solution}
               </p>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-4 py-3 rounded-xl" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-secondary)' }}>
-              <span className="text-amber-400/60 text-sm">🔒</span>
-              <span className="font-mono text-[10px] text-amber-400/50 tracking-wider uppercase">
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl" style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-primary)' }}>
+              <span className="text-amber-400 text-sm">🔒</span>
+              <span className="font-mono text-[10px] tracking-wider uppercase" style={{ color: 'var(--text-muted)' }}>
                 Solution hidden
               </span>
             </div>
@@ -88,7 +88,7 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
 
       <div className="flex items-center justify-between mt-4 pt-3" style={{ borderTop: '1px solid var(--border-secondary)' }}>
         {createdAt ? (
-          <p className="font-mono text-[9px] tracking-wider" style={{ color: 'var(--text-ghost)' }}>
+          <p className="font-mono text-[9px] tracking-wider" style={{ color: 'var(--text-muted)' }}>
             Launched {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </p>
         ) : <div />}

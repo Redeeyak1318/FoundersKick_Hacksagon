@@ -96,41 +96,32 @@ const MyNetwork = () => {
 
       {/* Header */}
       <div className="mb-10">
-        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
-          Your Circle
-        </p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none" style={{ color: 'var(--text-primary)' }}>
-          MY NETWORK
+        <p className="text-sm mb-1" style={{ color: 'var(--text-muted)' }}>Your Circle</p>
+        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          My Network
         </h1>
-        <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
+        <div className="h-px mt-4" style={{ backgroundColor: 'var(--border-secondary)' }} />
       </div>
 
       {/* Tabs */}
       <div className="flex items-center gap-3 mb-8">
         {[
-          { key: 'connected', label: 'Connected', icon: '🤝', count: connections.length },
-          { key: 'requests', label: 'Requests', icon: '📬', count: receivedRequests.length + sentRequests.length },
+          { key: 'connected', label: 'Connected', count: connections.length },
+          { key: 'requests', label: 'Requests', count: receivedRequests.length + sentRequests.length },
         ].map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`
-              flex items-center gap-2 px-5 py-2.5 rounded-full border font-mono text-[10px] tracking-widest uppercase
-              transition-all duration-300 cursor-pointer
-              ${activeTab === tab.key
-                ? 'border-red-600/60 bg-red-600/10 text-red-400 shadow-[0_0_20px_rgba(255,45,45,0.1)]'
-                : ''
-              }
-            `}
-            style={activeTab !== tab.key ? {
-              borderColor: 'var(--border-primary)',
-              color: 'var(--text-muted)',
-            } : undefined}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border text-sm transition-all duration-200 cursor-pointer"
+            style={{
+              borderColor: activeTab === tab.key ? 'var(--border-active)' : 'var(--border-primary)',
+              backgroundColor: activeTab === tab.key ? 'var(--bg-surface)' : 'transparent',
+              color: activeTab === tab.key ? 'var(--text-primary)' : 'var(--text-muted)',
+            }}
           >
-            <span className="text-sm">{tab.icon}</span>
             <span>{tab.label}</span>
             {tab.count > 0 && (
-              <span className="ml-1 w-5 h-5 rounded-full bg-red-600/20 border border-red-600/40 flex items-center justify-center text-[9px] text-red-400">
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style={{ backgroundColor: 'var(--bg-surface-active)', color: 'var(--text-muted)' }}>
                 {tab.count}
               </span>
             )}
@@ -141,9 +132,7 @@ const MyNetwork = () => {
       {/* Loading */}
       {loading && (
         <div className="flex items-center justify-center min-h-[30vh]">
-          <div className="w-8 h-8 border border-red-600/40 flex items-center justify-center animate-pulse">
-            <div className="w-4 h-4 bg-red-600/60" />
-          </div>
+          <div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: 'var(--border-secondary)', borderTopColor: 'var(--accent)' }} />
         </div>
       )}
 
@@ -151,18 +140,16 @@ const MyNetwork = () => {
       {!loading && activeTab === 'connected' && (
         connections.length === 0 ? (
           <div className="flex flex-col items-center justify-center min-h-[40vh] text-center">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6" style={{ border: '1px solid var(--border-primary)' }}>
-              <span className="text-2xl opacity-30">🤝</span>
-            </div>
-            <p className="font-mono text-sm mb-2" style={{ color: 'var(--text-muted)' }}>Start building your network 🤝</p>
-            <p className="font-mono text-[10px] max-w-xs mb-8" style={{ color: 'var(--text-ghost)' }}>
+            <p className="text-sm mb-2" style={{ color: 'var(--text-muted)' }}>Start building your network</p>
+            <p className="text-xs max-w-xs mb-6" style={{ color: 'var(--text-muted)' }}>
               Connect with builders, founders, and creators who share your vision.
             </p>
             <button
               onClick={() => navigate('/dashboard/explore-network')}
-              className="font-mono text-[10px] px-8 py-3 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.03] active:scale-[0.97]"
+              className="text-sm px-6 py-2.5 rounded-lg border transition-all"
+              style={{ borderColor: 'var(--border-primary)', color: 'var(--text-muted)' }}
             >
-              🌐 Explore Network
+              Explore Network
             </button>
           </div>
         ) : (
@@ -191,8 +178,8 @@ const MyNetwork = () => {
                   }}
                 >
                   <div className="flex items-center gap-4 flex-1 min-w-0">
-                    <div className="w-10 h-10 rounded-full border border-red-600/30 bg-red-600/10 flex items-center justify-center shrink-0">
-                      <span className="font-bebas text-sm text-red-400">
+                    <div className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--bg-surface-active)', border: '1px solid var(--border-primary)' }}>
+                      <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
                         {other.name ? other.name.charAt(0).toUpperCase() : '?'}
                       </span>
                     </div>
@@ -209,9 +196,10 @@ const MyNetwork = () => {
                     {score > 0 && <MatchBadge score={score} />}
                     <button
                       onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/chat/${other.id}`); }}
-                      className="px-3 py-1 rounded-full border border-emerald-500/30 font-mono text-[9px] tracking-widest uppercase text-emerald-400/70 bg-emerald-500/10 hover:border-emerald-400 hover:text-emerald-300 hover:bg-emerald-600/15 hover:shadow-[0_0_12px_rgba(16,185,129,0.15)] transition-all duration-300 cursor-pointer"
+                      className="px-3 py-1 rounded-full border text-xs transition-all duration-200 cursor-pointer"
+                      style={{ borderColor: 'var(--border-primary)', color: 'var(--text-muted)' }}
                     >
-                      💬 Chat
+                      Chat
                     </button>
                     <span className="px-3 py-1 rounded-full border border-green-500/20 font-mono text-[9px] tracking-widest uppercase text-green-400/60 bg-green-500/10">
                       Connected
@@ -239,7 +227,7 @@ const MyNetwork = () => {
 
             {receivedRequests.length === 0 ? (
               <div className="rounded-xl p-6 text-center" style={{ border: '1px solid var(--border-secondary)', backgroundColor: 'var(--bg-surface)' }}>
-                <p className="font-mono text-[11px]" style={{ color: 'var(--text-faint)' }}>No incoming requests yet — your network is growing 🌱</p>
+                <p className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>No incoming requests yet — your network is growing.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -312,7 +300,7 @@ const MyNetwork = () => {
 
             {sentRequests.length === 0 ? (
               <div className="rounded-xl p-6 text-center" style={{ border: '1px solid var(--border-secondary)', backgroundColor: 'var(--bg-surface)' }}>
-                <p className="font-mono text-[11px]" style={{ color: 'var(--text-faint)' }}>No outgoing requests yet — explore the network to connect 🌐</p>
+                <p className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>No outgoing requests yet — explore the network to connect.</p>
               </div>
             ) : (
               <div className="space-y-3">

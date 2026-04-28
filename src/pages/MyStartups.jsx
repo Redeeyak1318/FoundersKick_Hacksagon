@@ -209,11 +209,11 @@ const MyStartups = () => {
 
 
       <div className="mb-10">
-        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">Your Ventures</p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
-          MY STARTUPS
+        <p className="text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Your Ventures</p>
+        <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          My Startups
         </h1>
-        <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
+        <div className="h-px mt-4" style={{ backgroundColor: 'var(--border-primary)' }} />
       </div>
 
 
@@ -260,13 +260,14 @@ const MyStartups = () => {
               <div className="w-16 h-16 border border-[var(--border-primary)] rounded-2xl flex items-center justify-center mb-6">
                 <span className="text-2xl opacity-30">📦</span>
               </div>
-              <p className="font-mono text-sm text-[var(--text-muted)] mb-2">No startups launched yet. Your journey starts here 🚀</p>
-              <p className="font-mono text-[10px] text-[var(--text-ghost)] mb-8 max-w-xs">
+              <p className="text-sm font-medium mb-2" style={{ color: 'var(--text-primary)' }}>No startups launched yet. Your journey starts here 🚀</p>
+              <p className="text-xs mb-8 max-w-xs" style={{ color: 'var(--text-secondary)' }}>
                 Start your journey by launching your first startup idea.
               </p>
               <button
                 onClick={() => navigate('/dashboard/launch')}
-                className="font-mono text-[10px] px-8 py-3 border border-red-600/40 rounded-full text-red-400/80 hover:border-red-500 hover:text-red-300 hover:shadow-[0_0_16px_rgba(255,45,45,0.15)] transition-all uppercase tracking-widest cursor-pointer"
+                className="text-sm font-medium px-8 py-3 border rounded-full transition-all uppercase tracking-widest cursor-pointer"
+                style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}
               >
                 🚀 Launch Your First Startup
               </button>
@@ -315,7 +316,7 @@ const MyStartups = () => {
                   {/* Team Members */}
                   {startup.startup_members && startup.startup_members.length > 0 && (
                     <div className="mt-3 ml-4 border-l-2 border-[var(--border-secondary)] pl-4 space-y-2">
-                      <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)] mb-2">
+                      <p className="font-mono text-[9px] tracking-[0.3em] uppercase mb-2" style={{ color: 'var(--text-secondary)' }}>
                         Team ({startup.startup_members.length})
                       </p>
                       {startup.startup_members.map((member) => (
@@ -326,8 +327,8 @@ const MyStartups = () => {
                             </span>
                           </div>
                           <div>
-                            <span className="font-mono text-[11px] text-[var(--text-tertiary)]">{member.profiles?.name || 'Unknown'}</span>
-                            <span className="font-mono text-[9px] text-[var(--text-faint)] ml-2">• {member.role}</span>
+                            <span className="font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>{member.profiles?.name || 'Unknown'}</span>
+                            <span className="font-mono text-[9px] ml-2" style={{ color: 'var(--text-muted)' }}>• {member.role}</span>
                           </div>
                         </div>
                       ))}
@@ -354,8 +355,8 @@ const MyStartups = () => {
             </div>
 
             {receivedRequests.length === 0 ? (
-              <div className="border border-[var(--border-secondary)] rounded-xl bg-[var(--bg-surface)] p-6 text-center">
-                <p className="font-mono text-[11px] text-[var(--text-faint)]">No incoming requests yet — your startups are waiting for collaborators 🌟</p>
+              <div className="border border-[var(--border-primary)] rounded-xl bg-[var(--card-bg)] p-6 text-center">
+                <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>No incoming requests yet — your startups are waiting for collaborators 🌟</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -435,8 +436,8 @@ const MyStartups = () => {
             </div>
 
             {sentRequests.length === 0 ? (
-              <div className="border border-[var(--border-secondary)] rounded-xl bg-[var(--bg-surface)] p-6 text-center">
-                <p className="font-mono text-[11px] text-[var(--text-faint)]">No outgoing requests yet — explore startups to get involved 🚀</p>
+              <div className="border border-[var(--border-primary)] rounded-xl bg-[var(--card-bg)] p-6 text-center">
+                <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>No outgoing requests yet — explore startups to get involved 🚀</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -514,7 +515,7 @@ const MyStartups = () => {
 
             {/* ── Core Info ── */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Core Details</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-secondary)]">Core Details</p>
               <div>
                 <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">
                   Name <span className="text-red-500">*</span>
@@ -568,7 +569,7 @@ const MyStartups = () => {
 
             {/* ── Solution + Visibility ── */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Solution</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-secondary)]">Solution</p>
               <div>
                 <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Solution</label>
                 <textarea value={editForm.solution} onChange={(e) => updateField('solution', e.target.value)} rows={3}
@@ -584,7 +585,7 @@ const MyStartups = () => {
 
             {/* ── Location ── */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Location</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-secondary)]">Location</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">State</label>
@@ -603,7 +604,7 @@ const MyStartups = () => {
 
             {/* ── Contact ── */}
             <div className="space-y-4">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-faint)]">Contact Details</p>
+              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-secondary)]">Contact Details</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] block mb-1.5">Email</label>
