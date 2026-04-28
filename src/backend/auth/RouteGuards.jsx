@@ -19,17 +19,38 @@ function AuthLoadingScreen() {
 }
 
 /**
- * GuestRoute: ALWAYS shows children (landing page).
- * The landing page is always the first thing users see.
- * Sign-in is triggered explicitly via the AuthModal.
+ * GuestRoute: Shows the landing page for guests.
+ * 
+ * After OAuth login:
+ *   - If justSignedIn flag is set, redirect to /dashboard or /setup-profile
+ *   - This handles the post-OAuth redirect seamlessly
+ * 
+ * For already-authenticated users visiting "/" directly:
+ *   - Show the landing page (no auto-redirect)
+ *   - Landing page conditionally shows "Dashboard" button instead of "Sign In"
  */
 export function GuestRoute({ children }) {
-  const { initializing } = useAuth();
+  const { initializing, user, profile, profileLoading, justSignedIn, clearJustSignedIn } = useAuth();
 
-  // Only block on auth initialization
+  // Block on auth initialization
   if (initializing) return <AuthLoadingScreen />;
 
-  // Always show the landing page — users must explicitly navigate away
+  // Post-OAuth redirect: user just signed in via OAuth
+  if (user && justSignedIn) {
+    // Wait for profile to finish loading before routing
+    if (profileLoading) return <AuthLoadingScreen />;
+
+    // Clear the flag so future visits to "/" won't redirect
+    clearJustSignedIn();
+
+    if (profile) {
+      return <Navigate to="/dashboard" replace />;
+    } else {
+      return <Navigate to="/setup-profile" replace />;
+    }
+  }
+
+  // Normal case: show landing page (even if authenticated)
   return children;
 }
 

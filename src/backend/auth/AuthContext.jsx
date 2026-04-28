@@ -9,6 +9,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [justSignedIn, setJustSignedIn] = useState(false);
   const initCompleted = useRef(false);
   const profileFetchId = useRef(0); // Track latest fetch to ignore stale results
 
@@ -19,6 +20,11 @@ export function AuthProvider({ children }) {
       console.log('[AuthContext] ✅ Initialization complete — setting initializing = false');
       setInitializing(false);
     }
+  }, []);
+
+  // ── Clear justSignedIn flag (called by RouteGuards after redirect) ──
+  const clearJustSignedIn = useCallback(() => {
+    setJustSignedIn(false);
   }, []);
 
   // ── Load profile (fire-and-forget — never blocks auth init) ──────────
@@ -90,6 +96,15 @@ export function AuthProvider({ children }) {
     console.log('[AuthContext] 🔄 Auth initialization starting...');
     let isMounted = true;
 
+    // ── Detect if this page load is an OAuth callback ──────────────────
+    // Supabase OAuth returns with hash fragments (access_token) or 
+    // query params (code) depending on the flow
+    const hash = window.location.hash;
+    const searchParams = new URLSearchParams(window.location.search);
+    const isOAuthCallback =
+      (hash && (hash.includes('access_token') || hash.includes('type=recovery'))) ||
+      searchParams.has('code');
+
     // ── 1. getSession() — primary init path ────────────────────────────
     const initAuth = async () => {
       try {
@@ -141,12 +156,20 @@ export function AuthProvider({ children }) {
             if (!profileFetchId.current) {
               loadProfile(session.user.id);
             }
+            // If this is an OAuth callback, set justSignedIn
+            if (isOAuthCallback) {
+              console.log('[AuthContext] 🔑 OAuth callback detected on INITIAL_SESSION — setting justSignedIn');
+              setJustSignedIn(true);
+            }
           }
           finishInit();
         } else if (event === 'SIGNED_IN') {
           console.log('[AuthContext] SIGNED_IN — setting user and fetching profile');
           setUser(session.user);
           loadProfile(session.user.id);
+          // Mark as just signed in — GuestRoute will handle the redirect
+          console.log('[AuthContext] 🔑 SIGNED_IN event — setting justSignedIn = true');
+          setJustSignedIn(true);
           finishInit();
         } else if (event === 'TOKEN_REFRESHED') {
           console.log('[AuthContext] TOKEN_REFRESHED — updating user reference');
@@ -158,6 +181,7 @@ export function AuthProvider({ children }) {
           setUser(null);
           setProfile(null);
           setProfileLoading(false);
+          setJustSignedIn(false);
           profileFetchId.current++; // Cancel any in-flight profile fetches
           localStorage.removeItem('userProfile');
           window.__AUTH_PROFILE = null;
@@ -195,8 +219,10 @@ export function AuthProvider({ children }) {
     user,
     profile,
     profileLoading,
+    justSignedIn,
     signOut,
     refreshProfile,
+    clearJustSignedIn,
   };
 
   return (

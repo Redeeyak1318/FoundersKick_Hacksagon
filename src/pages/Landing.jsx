@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AuthModal from '../components/AuthModal';
 import { useAuth } from '../backend/auth/AuthContext';
@@ -118,16 +118,6 @@ const Landing = () => {
   const navigate = useNavigate();
   const { user, profile, profileLoading } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-
-  // Post-OAuth redirect handling
-  useEffect(() => {
-    const hash = window.location.hash;
-    const isOAuthCallback = hash && (hash.includes('access_token') || hash.includes('type=recovery'));
-    if (isOAuthCallback && user && !profileLoading) {
-      if (profile) navigate('/dashboard', { replace: true });
-      else navigate('/setup-profile', { replace: true });
-    }
-  }, [user, profile, profileLoading, navigate]);
 
   const handleProtectedNav = (path) => {
     if (user && profile) navigate(path);
