@@ -103,14 +103,17 @@ const RecommendedProfiles = ({ limit = 5, compact = false }) => {
               style={{
                 backgroundColor: 'var(--card-bg)',
                 border: '1px solid var(--border-primary)',
+                boxShadow: 'var(--shadow-card)',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = 'var(--border-hover)';
                 e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)';
+                e.currentTarget.style.boxShadow = 'var(--shadow-card-hover)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = 'var(--border-primary)';
                 e.currentTarget.style.backgroundColor = 'var(--card-bg)';
+                e.currentTarget.style.boxShadow = 'var(--shadow-card)';
               }}
             >
               <div className="flex items-center gap-4 px-5 py-4">

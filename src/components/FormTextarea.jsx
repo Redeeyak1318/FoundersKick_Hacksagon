@@ -5,11 +5,11 @@ const FormTextarea = ({ label, id, value, onChange, placeholder, required = fals
     <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
-        className="font-mono text-[9px] tracking-[0.3em] uppercase"
-        style={{ color: 'var(--text-muted)' }}
+        className="text-[11px] tracking-[0.15em] uppercase font-semibold"
+        style={{ color: 'var(--text-secondary)' }}
       >
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="ml-1" style={{ color: 'var(--accent)' }}>*</span>}
       </label>
       <textarea
         id={id}
@@ -17,11 +17,20 @@ const FormTextarea = ({ label, id, value, onChange, placeholder, required = fals
         onChange={onChange}
         placeholder={placeholder}
         rows={rows}
-        className="w-full rounded-xl px-4 py-3 font-mono text-sm focus:outline-none focus:border-red-600/50 focus:shadow-[0_0_16px_rgba(255,45,45,0.08)] transition-all duration-300 resize-none custom-scroll"
+        className="w-full rounded-xl px-4 py-3 text-sm focus:outline-none transition-all duration-200 resize-none custom-scroll"
         style={{
           backgroundColor: 'var(--bg-input)',
           border: '1px solid var(--border-primary)',
-          color: 'var(--text-secondary)',
+          color: 'var(--text-primary)',
+          boxShadow: 'var(--shadow-button)',
+        }}
+        onFocus={(e) => {
+          e.target.style.borderColor = 'var(--border-active)';
+          e.target.style.boxShadow = 'var(--shadow-accent-glow)';
+        }}
+        onBlur={(e) => {
+          e.target.style.borderColor = 'var(--border-primary)';
+          e.target.style.boxShadow = 'var(--shadow-button)';
         }}
       />
     </div>

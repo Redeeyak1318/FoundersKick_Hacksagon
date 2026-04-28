@@ -19,18 +19,21 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl p-6 md:p-8 transition-all duration-300 group ${onClick ? 'cursor-pointer' : ''}`}
+      className={`rounded-2xl p-6 md:p-8 transition-all duration-200 group ${onClick ? 'cursor-pointer' : ''}`}
       style={{
         backgroundColor: 'var(--card-bg)',
         border: '1px solid var(--border-primary)',
+        boxShadow: 'var(--shadow-card)',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = 'var(--border-hover)';
         e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)';
+        e.currentTarget.style.boxShadow = 'var(--shadow-card-hover)';
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = 'var(--border-primary)';
         e.currentTarget.style.backgroundColor = 'var(--card-bg)';
+        e.currentTarget.style.boxShadow = 'var(--shadow-card)';
       }}
     >
 
@@ -38,7 +41,7 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1 min-w-0">
           <h3
-            className="font-bebas text-2xl tracking-wide group-hover:text-red-400 transition-colors truncate"
+            className="text-xl font-bold tracking-wide transition-colors truncate group-hover:text-[var(--accent)]"
             style={{ color: 'var(--text-primary)', fontWeight: 600 }}
           >
             {startup.name}

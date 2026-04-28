@@ -38,7 +38,8 @@ const Dashboard = () => {
         className="fixed top-0 w-full z-50 px-6 py-3 md:px-10 flex justify-between items-center backdrop-blur-md"
         style={{
           backgroundColor: 'var(--bg-nav)',
-          borderBottom: '1px solid var(--border-secondary)',
+          borderBottom: '1px solid var(--border-primary)',
+          boxShadow: 'var(--shadow-button)',
         }}
       >
         <div className="flex items-center gap-4">
@@ -65,36 +66,47 @@ const Dashboard = () => {
 
           <button
             onClick={() => navigate('/dashboard/launch')}
-            className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-lg border transition-all"
+            className="hidden sm:flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg transition-all duration-200"
             style={{
-              borderColor: 'var(--border-primary)',
-              color: 'var(--text-secondary)',
+              border: '1px solid var(--border-accent-subtle)',
+              color: 'var(--accent)',
+              backgroundColor: 'rgba(var(--accent-rgb), 0.06)',
+              boxShadow: 'var(--shadow-button)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--border-hover)';
-              e.currentTarget.style.color = 'var(--text-primary)';
+              e.currentTarget.style.borderColor = 'var(--border-active)';
+              e.currentTarget.style.backgroundColor = 'rgba(var(--accent-rgb), 0.12)';
+              e.currentTarget.style.boxShadow = 'var(--shadow-accent-glow)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--border-primary)';
-              e.currentTarget.style.color = 'var(--text-secondary)';
+              e.currentTarget.style.borderColor = 'var(--border-accent-subtle)';
+              e.currentTarget.style.backgroundColor = 'rgba(var(--accent-rgb), 0.06)';
+              e.currentTarget.style.boxShadow = 'var(--shadow-button)';
             }}
           >
-            <Rocket size={14} strokeWidth={1.75} />
+            <Rocket size={14} strokeWidth={2} />
             <span>Launch</span>
           </button>
 
           <button
             onClick={() => navigate('/dashboard/profile')}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer"
             style={{
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-primary)',
+              backgroundColor: 'rgba(var(--accent-rgb), 0.08)',
+              border: '1px solid var(--border-accent-subtle)',
+              boxShadow: 'var(--shadow-button)',
             }}
             title="View Profile"
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--border-hover)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-primary)'; }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-active)';
+              e.currentTarget.style.boxShadow = 'var(--shadow-accent-glow)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = 'var(--border-accent-subtle)';
+              e.currentTarget.style.boxShadow = 'var(--shadow-button)';
+            }}
           >
-            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+            <span className="text-xs font-bold" style={{ color: 'var(--accent)' }}>
               {profile.name ? profile.name.charAt(0).toUpperCase() : 'U'}
             </span>
           </button>
@@ -104,10 +116,11 @@ const Dashboard = () => {
               await signOut();
               navigate('/', { replace: true });
             }}
-            className="text-xs px-3 py-2 rounded-lg border transition-all"
+            className="text-xs px-3 py-2 rounded-lg transition-all duration-200"
             style={{
-              borderColor: 'var(--border-primary)',
-              color: 'var(--text-secondary)',
+              border: '1px solid var(--border-primary)',
+              color: 'var(--text-muted)',
+              boxShadow: 'var(--shadow-button)',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = 'var(--border-hover)';
@@ -115,10 +128,10 @@ const Dashboard = () => {
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = 'var(--border-primary)';
-              e.currentTarget.style.color = 'var(--text-secondary)';
+              e.currentTarget.style.color = 'var(--text-muted)';
             }}
           >
-            <LogOut size={14} strokeWidth={1.75} />
+            <LogOut size={14} strokeWidth={2} />
           </button>
         </div>
       </nav>

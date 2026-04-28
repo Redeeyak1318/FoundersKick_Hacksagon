@@ -47,11 +47,11 @@ const CustomSelect = ({
       {label && (
         <label
           htmlFor={id}
-          className="font-mono text-[9px] tracking-[0.3em] uppercase"
-          style={{ color: 'var(--text-muted)' }}
+          className="text-[11px] tracking-[0.15em] uppercase font-semibold"
+          style={{ color: 'var(--text-secondary)' }}
         >
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="ml-1" style={{ color: 'var(--accent)' }}>*</span>}
         </label>
       )}
 
@@ -64,14 +64,15 @@ const CustomSelect = ({
           relative w-full text-left rounded-xl px-4 py-3
           font-mono text-sm transition-all duration-300 cursor-pointer
           ${open
-            ? 'border-red-600/50 shadow-[0_0_16px_rgba(255,45,45,0.08)]'
+            ? ''
             : ''
           }
         `}
         style={{
           backgroundColor: 'var(--bg-input)',
-          border: `1px solid ${open ? 'rgba(var(--accent-red-rgb), 0.5)' : 'var(--border-primary)'}`,
-          color: displayValue ? 'var(--text-secondary)' : 'var(--text-faint)',
+          border: `1px solid ${open ? 'var(--border-active)' : 'var(--border-primary)'}`,
+          color: displayValue ? 'var(--text-primary)' : 'var(--text-placeholder)',
+          boxShadow: open ? 'var(--shadow-accent-glow)' : 'var(--shadow-button)',
         }}
       >
         <span className="block truncate pr-6">
@@ -92,7 +93,7 @@ const CustomSelect = ({
 
       {open && (
         <div
-          className="relative z-50 w-full mt-1 rounded-xl backdrop-blur-xl max-h-60 overflow-y-auto custom-scroll animate-fade-in"
+          className="relative z-50 w-full mt-1 rounded-xl max-h-60 overflow-y-auto custom-scroll animate-fade-in"
           style={{
             backgroundColor: 'var(--bg-dropdown)',
             border: '1px solid var(--border-primary)',
@@ -111,15 +112,19 @@ const CustomSelect = ({
                     w-full text-left px-4 py-2.5 font-mono text-[12px] tracking-wider
                     transition-all duration-150 cursor-pointer
                     ${isSelected
-                      ? 'bg-red-600/15 text-red-400 border-l-2 border-red-500'
+                      ? 'border-l-2'
                       : 'border-l-2 border-transparent'
                     }
                   `}
-                  style={!isSelected ? {
-                    color: 'var(--text-tertiary)',
-                  } : undefined}
-                  onMouseEnter={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)'; e.currentTarget.style.color = 'var(--text-secondary)'; } }}
-                  onMouseLeave={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'var(--text-tertiary)'; } }}
+                  style={isSelected ? {
+                    backgroundColor: 'rgba(var(--accent-rgb), 0.1)',
+                    color: 'var(--accent)',
+                    borderColor: 'var(--accent)',
+                  } : {
+                    color: 'var(--text-secondary)',
+                  }}
+                  onMouseEnter={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'var(--bg-surface-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; } }}
+                  onMouseLeave={(e) => { if (!isSelected) { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; } }}
                 >
                   {opt}
                 </button>

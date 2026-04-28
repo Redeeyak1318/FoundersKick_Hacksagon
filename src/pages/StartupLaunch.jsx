@@ -135,8 +135,8 @@ const StartupLaunch = () => {
   const ErrorMsg = ({ field }) => {
     if (!errors[field]) return null;
     return (
-      <p className="font-mono text-[9px] text-red-400/90 mt-1.5 tracking-wider flex items-center gap-1">
-        <span className="text-red-500">✦</span> {errors[field]}
+      <p className="text-[10px] mt-1.5 tracking-wide flex items-center gap-1" style={{ color: 'var(--accent)' }}>
+        <span style={{ color: 'var(--accent)' }}>✦</span> {errors[field]}
       </p>
     );
   };
@@ -146,13 +146,13 @@ const StartupLaunch = () => {
 
       {/* Header */}
       <div className="mb-10">
-        <p className="font-mono text-[10px] tracking-[0.4em] uppercase text-red-500/70 mb-2">
+        <p className="text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
           New Venture
         </p>
-        <h1 className="font-bebas text-5xl md:text-7xl tracking-tight leading-none">
-          LAUNCH YOUR STARTUP
+        <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          Launch Your Startup
         </h1>
-        <div className="h-px bg-gradient-to-r from-red-600/40 to-transparent mt-4" />
+        <div className="h-px mt-4" style={{ backgroundColor: 'var(--border-primary)' }} />
       </div>
 
       {/* Steps */}
@@ -161,19 +161,34 @@ const StartupLaunch = () => {
           <button
             key={step}
             onClick={() => { if (step === 1 || canProceed) setSection(step); }}
-            className={`
-              flex items-center gap-3 px-5 py-2.5 rounded-full border transition-all duration-300 cursor-pointer
-              ${section === step
-                ? 'border-red-600/60 bg-red-600/10 text-red-400 shadow-[0_0_20px_rgba(255,45,45,0.1)]'
-                : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)]'
-              }
-            `}
+            className="flex items-center gap-3 px-5 py-2.5 rounded-full transition-all duration-200 cursor-pointer"
+            style={{
+              border: section === step
+                ? '1px solid var(--border-active)'
+                : '1px solid var(--border-primary)',
+              backgroundColor: section === step
+                ? 'rgba(var(--accent-rgb), 0.08)'
+                : 'transparent',
+              color: section === step
+                ? 'var(--accent)'
+                : 'var(--text-muted)',
+              boxShadow: section === step ? 'var(--shadow-accent-glow)' : 'none',
+            }}
           >
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono border ${section === step ? 'border-red-600 text-red-400' : 'border-[var(--border-hover)] text-[var(--text-muted)]'
-              }`}>
+            <span
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono"
+              style={{
+                border: section === step
+                  ? '1px solid var(--accent)'
+                  : '1px solid var(--border-hover)',
+                color: section === step
+                  ? 'var(--accent)'
+                  : 'var(--text-muted)',
+              }}
+            >
               {step}
             </span>
-            <span className="font-mono text-[10px] tracking-widest uppercase">
+            <span className="text-[11px] tracking-wide uppercase font-medium">
               {step === 1 ? 'Startup Details' : 'Solution & Contact'}
             </span>
           </button>
@@ -182,7 +197,14 @@ const StartupLaunch = () => {
 
       {/* Section 1 */}
       {section === 1 && (
-        <div className="border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm p-8 md:p-10 space-y-6">
+        <div
+          className="rounded-2xl p-8 md:p-10 space-y-6"
+          style={{
+            backgroundColor: 'var(--card-bg)',
+            border: '1px solid var(--border-primary)',
+            boxShadow: 'var(--shadow-card)',
+          }}
+        >
           <FormInput label="Startup Name" id="startup-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. NeuralSync" required />
           <FormInput label="Tagline" id="startup-tagline" value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="One-liner that captures your vision" required />
           <FormTextarea label="Description" id="startup-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does your startup do? Describe in detail..." required />
@@ -193,7 +215,7 @@ const StartupLaunch = () => {
 
           {/* Location */}
           <div className="space-y-3">
-            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Location</span>
+            <span className="text-[11px] tracking-[0.15em] uppercase font-semibold" style={{ color: 'var(--text-secondary)' }}>Location</span>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormSelect label="State" id="startup-state" value={locState} onChange={(e) => setLocState(e.target.value)} options={STATES} placeholder="Select state..." />
               <FormInput label="District" id="startup-district" value={locDistrict} onChange={(e) => setLocDistrict(e.target.value)} placeholder="Enter district..." />
@@ -202,8 +224,8 @@ const StartupLaunch = () => {
 
           {/* Role Selector */}
           <div className="flex flex-col gap-3">
-            <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">
-              Your Role <span className="text-red-500 ml-1">*</span>
+            <span className="text-[11px] tracking-[0.15em] uppercase font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              Your Role <span className="ml-1" style={{ color: 'var(--accent)' }}>*</span>
             </span>
             <div className="flex flex-wrap gap-2">
               {ROLES.map((r) => (
@@ -220,9 +242,40 @@ const StartupLaunch = () => {
                 onChange={(e) => setCustomRoleInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomRole(); } }}
                 placeholder="Add a custom role..."
-                className="flex-1 bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-xl px-4 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-red-600/50 transition-all duration-300"
+                className="flex-1 rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-all duration-200"
+                style={{
+                  backgroundColor: 'var(--bg-input)',
+                  border: '1px solid var(--border-primary)',
+                  color: 'var(--text-primary)',
+                  boxShadow: 'var(--shadow-button)',
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = 'var(--border-active)';
+                  e.target.style.boxShadow = 'var(--shadow-accent-glow)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'var(--border-primary)';
+                  e.target.style.boxShadow = 'var(--shadow-button)';
+                }}
               />
-              <button type="button" onClick={addCustomRole} className="px-5 py-2.5 border border-[var(--border-primary)] rounded-xl font-mono text-[10px] tracking-widest uppercase text-[var(--text-tertiary)] hover:border-red-600/50 hover:text-red-400 transition-all cursor-pointer">
+              <button
+                type="button"
+                onClick={addCustomRole}
+                className="px-5 py-2.5 rounded-xl text-[11px] tracking-wide uppercase transition-all duration-200 cursor-pointer"
+                style={{
+                  border: '1px solid var(--border-primary)',
+                  color: 'var(--text-secondary)',
+                  boxShadow: 'var(--shadow-button)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--border-active)';
+                  e.currentTarget.style.color = 'var(--accent)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--border-primary)';
+                  e.currentTarget.style.color = 'var(--text-secondary)';
+                }}
+              >
                 Add
               </button>
             </div>
@@ -232,13 +285,16 @@ const StartupLaunch = () => {
             <button
               disabled={!canProceed}
               onClick={() => setSection(2)}
-              className={`
-                font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer
-                ${canProceed
-                  ? 'border border-red-600/60 text-red-400 hover:bg-red-600/10 hover:shadow-[0_0_24px_rgba(255,45,45,0.15)]'
-                  : 'border border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
-                }
-              `}
+              className="text-sm px-8 py-3 rounded-full uppercase tracking-wide font-semibold transition-all duration-200 cursor-pointer"
+              style={{
+                border: canProceed
+                  ? '1px solid var(--border-active)'
+                  : '1px solid var(--border-primary)',
+                color: canProceed ? 'var(--accent)' : 'var(--text-faint)',
+                backgroundColor: canProceed ? 'rgba(var(--accent-rgb), 0.06)' : 'transparent',
+                boxShadow: canProceed ? 'var(--shadow-button)' : 'none',
+                cursor: canProceed ? 'pointer' : 'not-allowed',
+              }}
             >
               Next →
             </button>
@@ -249,9 +305,16 @@ const StartupLaunch = () => {
       {/* Section 2 */}
       {section === 2 && (
         <div className="space-y-8">
-          <div className="border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm p-8 md:p-10 space-y-6">
+          <div
+            className="rounded-2xl p-8 md:p-10 space-y-6"
+            style={{
+              backgroundColor: 'var(--card-bg)',
+              border: '1px solid var(--border-primary)',
+              boxShadow: 'var(--shadow-card)',
+            }}
+          >
             <div className="flex items-center justify-between mb-2">
-              <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)]">Solution</p>
+              <p className="text-[11px] tracking-[0.15em] uppercase font-semibold" style={{ color: 'var(--text-secondary)' }}>Solution</p>
             </div>
             <div>
               <FormTextarea label="Your Solution" id="startup-solution" value={solution} onChange={(e) => { setSolution(e.target.value); if (errors.solution) setErrors((prev) => ({ ...prev, solution: '' })); }} placeholder="Describe how you plan to solve the problem..." rows={5} required />
@@ -260,8 +323,15 @@ const StartupLaunch = () => {
             <VisibilityToggle isPublic={isPublicSolution} onToggle={() => setIsPublicSolution(!isPublicSolution)} />
           </div>
 
-          <div className="border border-[var(--border-primary)] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm p-8 md:p-10 space-y-6">
-            <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-[var(--text-muted)] mb-2">Contact Details</p>
+          <div
+            className="rounded-2xl p-8 md:p-10 space-y-6"
+            style={{
+              backgroundColor: 'var(--card-bg)',
+              border: '1px solid var(--border-primary)',
+              boxShadow: 'var(--shadow-card)',
+            }}
+          >
+            <p className="text-[11px] tracking-[0.15em] uppercase font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Contact Details</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <FormInput label="Email" id="contact-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((prev) => ({ ...prev, email: '' })); }} placeholder="you@startup.com" required />
@@ -280,20 +350,40 @@ const StartupLaunch = () => {
           <div className="flex items-center justify-between pt-4">
             <button
               onClick={() => setSection(1)}
-              className="font-mono text-[10px] px-6 py-3 border border-[var(--border-primary)] rounded-full text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-tertiary)] transition-all uppercase tracking-widest cursor-pointer"
+              className="text-sm px-6 py-3 rounded-full font-medium transition-all duration-200 uppercase tracking-wide cursor-pointer"
+              style={{
+                border: '1px solid var(--border-primary)',
+                color: 'var(--text-muted)',
+                boxShadow: 'var(--shadow-button)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = 'var(--border-hover)';
+                e.currentTarget.style.color = 'var(--text-primary)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'var(--border-primary)';
+                e.currentTarget.style.color = 'var(--text-muted)';
+              }}
             >
               ← Back
             </button>
             <button
               onClick={handleLaunch}
               disabled={launching}
-              className={`font-mono text-[10px] px-8 py-3 rounded-full uppercase tracking-widest transition-all duration-300 cursor-pointer border ${
-                launching
-                  ? 'border-[var(--border-primary)] text-[var(--text-faint)] cursor-not-allowed'
-                  : 'border-red-600 bg-red-600/10 text-red-400 hover:bg-red-600/20 hover:shadow-[0_0_30px_rgba(255,45,45,0.2)]'
-              }`}
+              className="text-sm px-8 py-3 rounded-full uppercase tracking-wide font-semibold transition-all duration-200 cursor-pointer"
+              style={{
+                border: launching
+                  ? '1px solid var(--border-primary)'
+                  : '1px solid var(--accent)',
+                color: launching ? 'var(--text-faint)' : 'var(--accent)',
+                backgroundColor: launching
+                  ? 'transparent'
+                  : 'rgba(var(--accent-rgb), 0.08)',
+                boxShadow: launching ? 'none' : 'var(--shadow-accent-glow)',
+                cursor: launching ? 'not-allowed' : 'pointer',
+              }}
             >
-              {launching ? '⌛ Launching...' : '🚀 Launch Startup'}
+              {launching ? 'Launching...' : 'Launch Startup'}
             </button>
           </div>
         </div>
