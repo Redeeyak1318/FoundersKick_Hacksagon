@@ -9,6 +9,9 @@ import './Landing.css';
 gsap.registerPlugin(Observer);
 
 const TOTAL_SECTIONS = 5;
+const ANIMATION_DURATION = 0.8;
+const ANIMATION_EASE = 'power2.out';
+const DEBOUNCE_MS = 600;
 
 /* ═══════════════════════════════════════════════════════════════
    SECTION COMPONENT — Stacked full-screen section
@@ -48,6 +51,8 @@ const Landing = () => {
   // Mutable refs for animation state
   const isAnimatingRef = useRef(false);
   const currentIndexRef = useRef(0);
+  const containerElRef = useRef(null);
+  const debounceTimerRef = useRef(null);
 
   // Section refs
   const heroRef = useRef(null);
@@ -161,44 +166,48 @@ const Landing = () => {
     currentIndexRef.current = targetIndex;
     setCurrentSection(targetIndex);
 
-    // Position incoming section off-screen
+    // Disable pointer events during animation
+    const container = containerElRef.current;
+    if (container) container.classList.add('fk-animating');
+
+    // Position incoming section off-screen (use yPercent only — no subpixel gaps)
     gsap.set(nextEl, {
       yPercent: direction === 'down' ? 100 : -100,
       scale: 1.02,
-      opacity: 0,
+      opacity: 0.95,
       visibility: 'visible',
       zIndex: 2,
-      filter: 'blur(4px)',
+      force3D: true,
     });
     gsap.set(currentEl, { zIndex: 1 });
 
     const tl = gsap.timeline({
-      defaults: { duration: 1, ease: 'power2.inOut' },
+      defaults: { duration: ANIMATION_DURATION, ease: ANIMATION_EASE, force3D: true, overwrite: 'auto' },
       onComplete: () => {
-        gsap.set(currentEl, { visibility: 'hidden', zIndex: 0 });
-        gsap.set(nextEl, { zIndex: 1, filter: 'blur(0px)' });
+        gsap.set(currentEl, { visibility: 'hidden', zIndex: 0, force3D: true });
+        gsap.set(nextEl, { zIndex: 1, force3D: true });
         isAnimatingRef.current = false;
+        // Re-enable pointer events
+        if (container) container.classList.remove('fk-animating');
       },
     });
 
-    // Outgoing section
+    // Outgoing section — slides fully out, no gap
     tl.to(currentEl, {
-      yPercent: direction === 'down' ? -40 : 40,
+      yPercent: direction === 'down' ? -100 : 100,
       scale: 0.98,
-      opacity: 0,
-      filter: 'blur(3px)',
+      opacity: 0.95,
     }, 0);
 
-    // Incoming section
+    // Incoming section — slides in flush
     tl.to(nextEl, {
       yPercent: 0,
       scale: 1,
       opacity: 1,
-      filter: 'blur(0px)',
     }, 0);
 
     // Entry animations start slightly after the slide begins
-    tl.add(() => playEntryAnimation(targetIndex), 0.4);
+    tl.add(() => playEntryAnimation(targetIndex), 0.35);
   }, [getSectionEl, playEntryAnimation]);
 
   /* ─── INITIALIZE SECTIONS ─── */
@@ -207,25 +216,37 @@ const Landing = () => {
       const el = getSectionEl(i);
       if (!el) continue;
       if (i === 0) {
-        gsap.set(el, { yPercent: 0, opacity: 1, scale: 1, visibility: 'visible', zIndex: 1, filter: 'blur(0px)' });
+        gsap.set(el, { yPercent: 0, opacity: 1, scale: 1, visibility: 'visible', zIndex: 1, force3D: true });
       } else {
-        gsap.set(el, { yPercent: 100, opacity: 0, scale: 1.02, visibility: 'hidden', zIndex: 0, filter: 'blur(4px)' });
+        gsap.set(el, { yPercent: 100, opacity: 0, scale: 1.02, visibility: 'hidden', zIndex: 0, force3D: true });
       }
     }
     // Hero entry animations
     playEntryAnimation(0);
   }, [getSectionEl, playEntryAnimation]);
 
-  /* ─── GSAP OBSERVER ─── */
+  /* ─── GSAP OBSERVER — debounced, normalized ─── */
   useEffect(() => {
     const obs = Observer.create({
       type: 'wheel,touch,pointer',
-      onDown: () => goToSection(currentIndexRef.current + 1, 'down'),
-      onUp: () => goToSection(currentIndexRef.current - 1, 'up'),
-      tolerance: 50,
+      wheelSpeed: 1,
+      tolerance: 10,
       preventDefault: true,
+      onDown: () => {
+        if (debounceTimerRef.current) return;
+        goToSection(currentIndexRef.current + 1, 'down');
+        debounceTimerRef.current = setTimeout(() => { debounceTimerRef.current = null; }, DEBOUNCE_MS);
+      },
+      onUp: () => {
+        if (debounceTimerRef.current) return;
+        goToSection(currentIndexRef.current - 1, 'up');
+        debounceTimerRef.current = setTimeout(() => { debounceTimerRef.current = null; }, DEBOUNCE_MS);
+      },
     });
-    return () => obs.kill();
+    return () => {
+      obs.kill();
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
   }, [goToSection]);
 
   /* ─── KEYBOARD NAVIGATION ─── */
@@ -256,7 +277,7 @@ const Landing = () => {
   };
 
   return (
-    <div className="fk-landing fk-snap-container font-sans">
+    <div ref={containerElRef} className="fk-landing fk-snap-container font-sans">
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
 
       {/* ─── FIXED NAV ─── */}
