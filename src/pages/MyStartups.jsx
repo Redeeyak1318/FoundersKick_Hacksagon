@@ -323,12 +323,12 @@ const MyStartups = () => {
                         <div key={member.id} className="flex items-center gap-3 py-1.5">
                           <div className="w-6 h-6 rounded-full border border-green-500/30 bg-green-500/10 flex items-center justify-center shrink-0">
                             <span className="font-mono text-[8px] text-green-400">
-                              {member.profiles?.name ? member.profiles.name.charAt(0).toUpperCase() : '?'}
+                              {(member.profiles?.username || member.profiles?.name || '?').charAt(0).toUpperCase()}
                             </span>
                           </div>
-                          <div>
-                            <span className="font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>{member.profiles?.name || 'Unknown'}</span>
-                            <span className="font-mono text-[9px] ml-2" style={{ color: 'var(--text-muted)' }}>• {member.role}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[11px] text-red-400/70">@{member.profiles?.username || 'unknown'}</span>
+                            <span className="px-2 py-0.5 rounded-full border border-green-500/20 bg-green-500/10 font-mono text-[7px] tracking-widest uppercase text-green-400/70">{member.role}</span>
                           </div>
                         </div>
                       ))}
@@ -365,60 +365,71 @@ const MyStartups = () => {
                   return (
                     <div
                       key={req.id}
-                      className={`border rounded-xl bg-[var(--bg-surface)] p-5 flex items-center justify-between transition-all duration-500 ${acceptingReqId === req.id
+                      className={`border rounded-xl bg-[var(--bg-surface)] p-5 transition-all duration-500 ${acceptingReqId === req.id
                           ? 'border-green-500/40 bg-green-600/[0.06] scale-[0.98]'
                           : rejectingReqId === req.id
                             ? 'border-red-500/30 bg-red-600/[0.04] opacity-60 scale-[0.98]'
                             : 'border-[var(--border-primary)] hover:border-[var(--border-hover)]'
                         }`}
                     >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <p className="font-mono text-sm text-[var(--text-tertiary)] truncate">
-                            {req.startup?.name || 'Unknown Startup'}
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <p className="font-mono text-sm text-[var(--text-tertiary)] truncate">
+                              {req.startup?.name || 'Unknown Startup'}
+                            </p>
+                            <span className={`shrink-0 px-2 py-0.5 rounded-full font-mono text-[8px] tracking-widest uppercase ${isInvite
+                                ? 'border border-blue-500/30 text-blue-400/70 bg-blue-500/10'
+                                : 'border border-amber-500/30 text-amber-400/70 bg-amber-500/10'
+                              }`}>
+                              {isInvite ? 'Invite' : 'Application'}
+                            </span>
+                          </div>
+                          <p className="font-mono text-[10px] text-[var(--text-muted)] mt-1">
+                            From <span className="text-red-400/60">@{req.sender?.username || req.sender?.name || 'Unknown'}</span>
+                            {' '}applying as <span className="text-blue-400/60">{req.role}</span>
                           </p>
-                          <span className={`shrink-0 px-2 py-0.5 rounded-full font-mono text-[8px] tracking-widest uppercase ${isInvite
-                              ? 'border border-blue-500/30 text-blue-400/70 bg-blue-500/10'
-                              : 'border border-amber-500/30 text-amber-400/70 bg-amber-500/10'
-                            }`}>
-                            {isInvite ? 'Invite Received' : 'Join Request'}
-                          </span>
                         </div>
-                        <p className="font-mono text-[10px] text-[var(--text-muted)] mt-1">
-                          From <span className="text-red-400/60">{req.sender?.name || 'Unknown'}</span>
-                          {' '}as <span className="text-blue-400/60">{req.role}</span>
-                        </p>
+                        <div className="flex items-center gap-2 shrink-0 ml-4">
+                          {req.status !== 'PENDING' ? (
+                            <span className={`px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${STATUS_STYLE[req.status]}`}>
+                              {req.status}
+                            </span>
+                          ) : acceptingReqId === req.id ? (
+                            <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
+                              ✓ Accepted!
+                            </span>
+                          ) : rejectingReqId === req.id ? (
+                            <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
+                              Declined
+                            </span>
+                          ) : (
+                            <>
+                              <button
+                                onClick={() => handleAccept(req)}
+                                className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                              >
+                                Accept
+                              </button>
+                              <button
+                                onClick={() => handleReject(req)}
+                                className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
+                              >
+                                Reject
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0 ml-4">
-                        {req.status !== 'PENDING' ? (
-                          <span className={`px-3 py-1 rounded-full border font-mono text-[9px] tracking-widest uppercase ${STATUS_STYLE[req.status]}`}>
-                            {req.status}
-                          </span>
-                        ) : acceptingReqId === req.id ? (
-                          <span className="font-mono text-[9px] px-4 py-1.5 border border-green-500/50 rounded-full text-green-400 bg-green-600/15 tracking-widest uppercase animate-pulse">
-                            ✓ Accepted!
-                          </span>
-                        ) : rejectingReqId === req.id ? (
-                          <span className="font-mono text-[9px] px-4 py-1.5 border border-red-500/40 rounded-full text-red-400/80 bg-red-600/10 tracking-widest uppercase animate-pulse">
-                            Declined
-                          </span>
-                        ) : (
-                          <>
-                            <button
-                              onClick={() => handleAccept(req)}
-                              className="font-mono text-[9px] px-4 py-1.5 border border-green-500/40 rounded-full text-green-400/80 hover:border-green-400 hover:text-green-300 hover:shadow-[0_0_12px_rgba(34,197,94,0.15)] transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
-                            >
-                              Accept
-                            </button>
-                            <button
-                              onClick={() => handleReject(req)}
-                              className="font-mono text-[9px] px-4 py-1.5 border border-red-500/30 rounded-full text-red-400/60 hover:border-red-400 hover:text-red-300 transition-all duration-300 uppercase tracking-widest cursor-pointer hover:scale-[1.05] active:scale-[0.95]"
-                            >
-                              Reject
-                            </button>
-                          </>
-                        )}
-                      </div>
+                      {/* Pitch Message */}
+                      {req.message && (
+                        <div className="mt-3 pt-3 border-t border-[var(--border-secondary)]">
+                          <p className="font-mono text-[8px] tracking-[0.25em] uppercase text-[var(--text-faint)] mb-1.5">Pitch</p>
+                          <p className="font-mono text-[11px] text-[var(--text-secondary)] leading-relaxed italic">
+                            "{req.message}"
+                          </p>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

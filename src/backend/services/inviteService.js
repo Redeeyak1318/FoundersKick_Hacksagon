@@ -7,7 +7,7 @@ export async function getReceivedInvites(userId) {
     .from('invites')
     .select(`
       *,
-      startup:startup_id(id, name, tagline, stage),
+      startup:startup_id(id, name, tagline, stage, open_roles, is_public_solution),
       sender:sender_id(id, name, username)
     `)
     .eq('receiver_id', userId)
@@ -27,7 +27,7 @@ export async function getSentInvites(userId) {
     .from('invites')
     .select(`
       *,
-      startup:startup_id(id, name, tagline, stage),
+      startup:startup_id(id, name, tagline, stage, open_roles, is_public_solution),
       receiver:receiver_id(id, name, username)
     `)
     .eq('sender_id', userId)
@@ -40,7 +40,7 @@ export async function getSentInvites(userId) {
   return data || [];
 }
 
-export async function sendJoinRequest({ senderId, receiverId, startupId, role }) {
+export async function sendJoinRequest({ senderId, receiverId, startupId, role, message }) {
   if (!supabase) return { data: null, error: new Error('Not authenticated') };
 
   if (senderId === receiverId) {
@@ -54,6 +54,7 @@ export async function sendJoinRequest({ senderId, receiverId, startupId, role })
       sender_id: senderId,
       receiver_id: receiverId,
       role: role,
+      message: message || null,
       type: 'join_request',
       status: 'PENDING',
     })

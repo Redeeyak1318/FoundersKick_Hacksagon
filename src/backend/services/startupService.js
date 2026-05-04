@@ -97,6 +97,7 @@ export async function createStartup(userId, startupData) {
       market: startupData.market,
       solution: startupData.solution,
       is_public_solution: startupData.isPublicSolution ?? true,
+      open_roles: startupData.openRoles || [],
       location_state: startupData.locationState,
       location_district: startupData.locationDistrict,
       contact_email: startupData.contactEmail,
@@ -133,6 +134,7 @@ export async function updateStartup(startupId, updates) {
   if (updates.market !== undefined) payload.market = updates.market;
   if (updates.solution !== undefined) payload.solution = updates.solution;
   if (updates.isPublicSolution !== undefined) payload.is_public_solution = updates.isPublicSolution;
+  if (updates.openRoles !== undefined) payload.open_roles = updates.openRoles;
   if (updates.locationState !== undefined) payload.location_state = updates.locationState;
   if (updates.locationDistrict !== undefined) payload.location_district = updates.locationDistrict;
   if (updates.contactEmail !== undefined) payload.contact_email = updates.contactEmail;

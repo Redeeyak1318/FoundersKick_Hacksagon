@@ -10,6 +10,7 @@ import Chip from '../components/Chip';
 
 const STAGES = ['Idea', 'Validation', 'MVP', 'Early Traction', 'Growth'];
 const ROLES = ['Founder', 'Co-Founder', 'Owner', 'Developer', 'Designer', 'Marketer'];
+const HIRING_ROLES = ['Frontend Developer', 'Backend Developer', 'Full-Stack Developer', 'Designer', 'Marketing', 'Sales', 'Operations', 'Co-Founder', 'Content Creator'];
 
 const STATES = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
@@ -52,6 +53,10 @@ const StartupLaunch = () => {
   const [instagram, setInstagram] = useState('');
   const [linkedin, setLinkedin] = useState('');
   const [facebook, setFacebook] = useState('');
+
+  // Open Roles (hiring)
+  const [openRoles, setOpenRoles] = useState([]);
+  const [customHiringInput, setCustomHiringInput] = useState('');
 
   // Validation
   const [errors, setErrors] = useState({});
@@ -119,6 +124,7 @@ const StartupLaunch = () => {
       contactInstagram: instagram.trim(),
       contactLinkedin: linkedin.trim(),
       contactFacebook: facebook.trim(),
+      openRoles,
     });
 
     setLaunching(false);
@@ -279,6 +285,97 @@ const StartupLaunch = () => {
                 Add
               </button>
             </div>
+          </div>
+
+          {/* Open Roles (Hiring) */}
+          <div className="flex flex-col gap-3">
+            <span className="text-[11px] tracking-[0.15em] uppercase font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              Open Positions <span className="text-[var(--text-faint)] text-[9px] ml-1 normal-case tracking-normal">(roles you're hiring for)</span>
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {HIRING_ROLES.map((r) => (
+                <Chip
+                  key={r}
+                  label={r}
+                  selected={openRoles.includes(r)}
+                  onClick={() => setOpenRoles((prev) => prev.includes(r) ? prev.filter(x => x !== r) : [...prev, r])}
+                />
+              ))}
+              {openRoles.filter(r => !HIRING_ROLES.includes(r)).map((r) => (
+                <Chip
+                  key={r}
+                  label={r}
+                  selected
+                  removable
+                  onClick={() => {}}
+                  onRemove={() => setOpenRoles((prev) => prev.filter(x => x !== r))}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-3 mt-1">
+              <input
+                type="text"
+                value={customHiringInput}
+                onChange={(e) => setCustomHiringInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const trimmed = customHiringInput.trim();
+                    if (trimmed && !openRoles.includes(trimmed)) {
+                      setOpenRoles(prev => [...prev, trimmed]);
+                    }
+                    setCustomHiringInput('');
+                  }
+                }}
+                placeholder="Add a custom position..."
+                className="flex-1 rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-all duration-200"
+                style={{
+                  backgroundColor: 'var(--bg-input)',
+                  border: '1px solid var(--border-primary)',
+                  color: 'var(--text-primary)',
+                  boxShadow: 'var(--shadow-button)',
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = 'var(--border-active)';
+                  e.target.style.boxShadow = 'var(--shadow-accent-glow)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'var(--border-primary)';
+                  e.target.style.boxShadow = 'var(--shadow-button)';
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const trimmed = customHiringInput.trim();
+                  if (trimmed && !openRoles.includes(trimmed)) {
+                    setOpenRoles(prev => [...prev, trimmed]);
+                  }
+                  setCustomHiringInput('');
+                }}
+                className="px-5 py-2.5 rounded-xl text-[11px] tracking-wide uppercase transition-all duration-200 cursor-pointer"
+                style={{
+                  border: '1px solid var(--border-primary)',
+                  color: 'var(--text-secondary)',
+                  boxShadow: 'var(--shadow-button)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--border-active)';
+                  e.currentTarget.style.color = 'var(--accent)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--border-primary)';
+                  e.currentTarget.style.color = 'var(--text-secondary)';
+                }}
+              >
+                Add
+              </button>
+            </div>
+            {openRoles.length > 0 && (
+              <p className="font-mono text-[9px] text-green-400/50 tracking-wider">
+                ✓ {openRoles.length} position{openRoles.length > 1 ? 's' : ''} listed
+              </p>
+            )}
           </div>
 
           <div className="flex justify-end pt-4">

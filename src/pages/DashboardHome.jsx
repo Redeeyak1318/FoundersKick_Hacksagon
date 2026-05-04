@@ -21,7 +21,14 @@ const DashboardHome = () => {
           Welcome back
         </p>
         <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-          {profile?.name ? profile.name.split(' ')[0] : 'Dashboard'}
+          <span
+            style={{
+              color: 'var(--accent)',
+              opacity: 0.9,
+            }}
+          >
+            @{profile?.username || 'User'}
+          </span>
         </h1>
         <p className="text-sm mt-2 max-w-md leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
           Your startup command center — build, connect, and launch from one place.

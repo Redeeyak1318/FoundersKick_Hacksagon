@@ -90,11 +90,18 @@ const StartupCard = ({ startup, showSolution = true, onClick, matchScore = 0 }) 
 
 
       <div className="flex items-center justify-between mt-4 pt-3" style={{ borderTop: '1px solid var(--border-secondary)' }}>
-        {createdAt ? (
-          <p className="font-mono text-[9px] tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            Launched {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-          </p>
-        ) : <div />}
+        <div className="flex items-center gap-3">
+          {createdAt ? (
+            <p className="font-mono text-[9px] tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              Launched {new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            </p>
+          ) : <div />}
+          {startup.open_roles && startup.open_roles.length > 0 && (
+            <span className="px-2.5 py-0.5 rounded-full border border-amber-500/20 bg-amber-500/[0.06] font-mono text-[8px] tracking-wider text-amber-400/60">
+              {startup.open_roles.length} open position{startup.open_roles.length > 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
 
         {matchScore > 0 && <MatchBadge score={matchScore} />}
       </div>

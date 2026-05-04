@@ -107,7 +107,7 @@ const Dashboard = () => {
             }}
           >
             <span className="text-xs font-bold" style={{ color: 'var(--accent)' }}>
-              {profile.name ? profile.name.charAt(0).toUpperCase() : 'U'}
+              {(profile.username || profile.name || 'U').charAt(0).toUpperCase()}
             </span>
           </button>
 
